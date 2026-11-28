@@ -102,25 +102,12 @@ withDefaults(
   font-size: 0.7rem;
   opacity: 0.65;
 }
-.spinner {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  border-top-color: var(--primary);
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 .table-wrap {
   flex: 1;
   min-height: 0;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   -webkit-overflow-scrolling: touch;
 }
@@ -197,13 +184,5 @@ withDefaults(
 .table-wrap:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 </style>

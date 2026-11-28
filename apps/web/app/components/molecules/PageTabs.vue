@@ -83,7 +83,7 @@ function onKeydown(event: KeyboardEvent) {
   display: flex;
   gap: 0.25rem;
   padding: 0.2rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -95,7 +95,7 @@ function onKeydown(event: KeyboardEvent) {
   font-size: 0.85rem;
   padding: 0 0.5rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fg);
   cursor: pointer;

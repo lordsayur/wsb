@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.18",
+  "version": "4.0.0-beta.19",
   "entries": [
+    {
+      "version": "4.0.0-beta.19",
+      "date": "2026-11-28",
+      "changes": [
+        "Design tokens (radius, spacing, type, danger/success), shared PageShell and Banner, a centred desktop deck column, and the pnpm slop UI gate with the no-ui-slop skill."
+      ]
+    },
     {
       "version": "4.0.0-beta.18",
       "date": "2026-11-14",

@@ -153,8 +153,8 @@ onBeforeUnmount(() => {
   width: 100%;
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: #0b1020;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
   cursor: zoom-in;
   overflow: hidden;
 }
@@ -173,7 +173,8 @@ onBeforeUnmount(() => {
   bottom: 0.5rem;
   display: inline-flex;
   padding: 0.25rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
+  /* slop-ok: zoom hint sits on an arbitrary photo, so it needs a fixed dark chip */
   background: rgb(0 0 0 / 55%);
   color: #e2e8f0;
   opacity: 0;
@@ -184,6 +185,7 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 .lightbox {
+  /* slop-ok: the viewer scrim is near-black in both themes */
   width: 100vw;
   max-width: 100vw;
   height: 100dvh;
@@ -194,6 +196,7 @@ onBeforeUnmount(() => {
   background: rgb(4 8 16 / 96%);
 }
 .lightbox::backdrop {
+  /* slop-ok: the viewer scrim is near-black in both themes */
   background: rgb(4 8 16 / 85%);
 }
 .stage {
@@ -230,9 +233,9 @@ onBeforeUnmount(() => {
   max-height: 100%;
   width: auto;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: #0b1020;
+  background: var(--surface-2);
   user-select: none;
 }
 .zoomed .full {
@@ -240,6 +243,7 @@ onBeforeUnmount(() => {
   max-height: none;
 }
 .caption {
+  /* slop-ok: caption sits on the near-black viewer scrim */
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -266,7 +270,7 @@ onBeforeUnmount(() => {
   font-size: 0.8rem;
   font-weight: 700;
   padding: 0.35rem 0.7rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid rgb(255 255 255 / 25%);
   background: transparent;
   color: inherit;

@@ -124,7 +124,7 @@ useSeoMeta({ title: () => t('admin.settings.title'), robots: 'noindex' })
   gap: 0.85rem;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .divider {

@@ -90,15 +90,15 @@ function current(to: string) {
   flex: 0 0 15rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem 0.75rem;
+  gap: var(--space-5);
+  padding: 1.25rem var(--space-4);
   border-inline-end: 1px solid var(--border);
   background: var(--surface);
   overflow-y: auto;
 }
 .brand {
-  margin: 0 0 0.5rem;
-  padding: 0 0.5rem;
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-3);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -108,14 +108,14 @@ function current(to: string) {
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
 }
 .link {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   padding: 0.55rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--fg);
   font-size: 0.9rem;
   text-decoration: none;
@@ -151,7 +151,7 @@ function current(to: string) {
 .account {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-4);
   min-width: 0;
 }
 .email {
@@ -165,8 +165,8 @@ function current(to: string) {
   font: inherit;
   font-size: 0.85rem;
   min-height: var(--control-h);
-  padding: 0 0.75rem;
-  border-radius: 8px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--fg);
@@ -176,7 +176,7 @@ function current(to: string) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1.5rem 1.25rem 3rem;
+  padding: var(--space-6) 1.25rem 3rem;
 }
 @media (max-width: 720px) {
   .shell {
@@ -186,8 +186,8 @@ function current(to: string) {
     flex: 0 0 auto;
     flex-direction: row;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem;
+    gap: var(--space-3);
+    padding: var(--space-3);
     border-inline-end: none;
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
@@ -206,7 +206,7 @@ function current(to: string) {
     margin-inline-start: auto;
   }
   .content {
-    padding: 1rem 0.75rem 3rem;
+    padding: var(--space-5) var(--space-4) 3rem;
   }
 }
 </style>

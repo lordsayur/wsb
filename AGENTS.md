@@ -109,6 +109,14 @@ Bug fix = root cause, not symptom. Mark deliberate corner-cuts with a
 `ponytail:` comment naming the ceiling and upgrade path. Non-trivial logic
 leaves one small runnable check behind.
 
+## No UI slop
+
+UI work follows the **no-ui-slop** skill (`.agents/skills/no-ui-slop/`): work
+from the existing tokens in `apps/web/app/assets/css/theme.css`, design every
+state, no decorative gradients/glassmorphism/emoji-as-icons, and check the
+rendered result at 390px and 1440px. `pnpm slop` enforces the mechanical half
+(`pnpm slop:fix` applies the safe rewrites); see `specs/testing/spec.md`.
+
 ## Graphify
 
 A queryable knowledge graph is available through the MCP server in `.mcp.json`

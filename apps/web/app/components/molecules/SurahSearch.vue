@@ -98,7 +98,7 @@ input {
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .results {
   list-style: none;
@@ -108,7 +108,7 @@ input {
   flex-direction: column;
   gap: 0.1rem;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .results button {
@@ -122,7 +122,7 @@ input {
   color: var(--fg);
   background: transparent;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 .results button.active,

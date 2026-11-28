@@ -143,6 +143,15 @@ export const Failed: Story = {
   },
 }
 
+export const Busy: Story = {
+  args: { busy: true },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('button[type="submit"]'),
+    ).toBeDisabled()
+  },
+}
+
 export const AttachLabel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)

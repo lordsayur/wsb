@@ -21,6 +21,7 @@ import { provideHomeDeck, type HomeRow } from '~/composables/useHomeDeck'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePrayerNotifications } from '~/composables/usePrayerNotifications'
 import { usePrayerTimes } from '~/composables/usePrayerTimes'
+import { usePwaInstall } from '~/composables/usePwaInstall'
 import { usePwaUpdate } from '~/composables/usePwaUpdate'
 import { usePullToRefresh } from '~/composables/usePullToRefresh'
 import { useSettings } from '~/composables/useSettings'
@@ -83,6 +84,10 @@ const paletteOptions = computed(() => [
 ])
 
 const { needRefresh, reload, dismiss } = usePwaUpdate()
+
+// specs/web/spec.md — install: a browser visitor sees one prompt, and the
+// menu keeps an install entry after they dismiss it.
+const install = usePwaInstall()
 
 // specs/notifications/spec.md — the menu's notification entry carries a dot
 // while anything is unread. The check is best-effort and never blocks the day.
@@ -429,6 +434,8 @@ const footerProps = computed(() => ({
   shareRawLabel: t('share.raw'),
   shareCopiedLabel: t('share.copied'),
   shareCopied: shareCopied.value,
+  installLabel: t('action.install'),
+  showInstall: install.showMenuEntry.value,
   notificationLabel: notificationLabel.value,
   notificationsEnabled: notificationsEnabled.value,
   notificationsSupported,
@@ -458,6 +465,7 @@ const footerHandlers = {
   reloadData: reloadCurrent,
   reloadApp: reloadApp,
   privacy: openPrivacy,
+  install: install.requestInstall,
   toggleNotifications: toggleNotifications,
 }
 
@@ -555,7 +563,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         :aria-controls="fsMenu ? 'fs-dock' : undefined"
         @click="toggleDock"
       >
-        <Icon :name="fsMenu ? 'lucide:x' : 'lucide:settings-2'" aria-hidden="true" />
+        <Icon :name="fsMenu ? 'lucide:x' : 'lucide:settings'" aria-hidden="true" />
       </button>
 
       <div
@@ -632,7 +640,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   top: 0.5rem;
   z-index: 40;
   padding: 0.4rem 0.7rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-fg);
   font-size: 0.8rem;
@@ -663,7 +671,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   display: flex;
   align-items: center;
   padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.7rem;
   white-space: nowrap;
   background: var(--surface);
@@ -696,10 +704,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border-radius: 50%;
   font-size: 1.1rem;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   color: var(--fg);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
   cursor: pointer;
   opacity: 0.75;
   transition:
@@ -722,11 +729,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   max-inline-size: 34rem;
   margin-inline: auto;
   padding: 0.6rem;
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: var(--surface);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
 }
 .fs-actions {
   margin-block-start: 0.5rem;
@@ -742,7 +748,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   gap: 0.4rem;
   min-block-size: var(--control-h);
   padding-inline: 0.5rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: transparent;
   color: var(--fg);
@@ -765,9 +771,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     gap: 0.35rem;
   }
 }
+/* specs/web/spec.md — desktop: the deck keeps a centred reading measure instead
+   of stretching the phone layout across the monitor; the summary stays
+   full-bleed through `.is-full`. */
 @media (min-width: 768px) {
   .layout {
-    max-width: none;
+    max-width: var(--measure-deck);
+    padding: var(--space-6);
+    gap: var(--space-4);
   }
 }
 </style>

@@ -38,6 +38,8 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
 - **Owns:** rendering and platform glue only. Atomic-design components.
 - **Published language:** none. It reads core state and draws it.
 - **Invariant:** no business logic. If a rule lives here, it belongs in core.
+- **Visual contract:** `theme.css` tokens, enforced by `pnpm slop` (see
+  [`testing/spec.md`](./testing/spec.md)). Tooling only; no domain dependency.
 - **Depends on:** Prayer Times (core) and Data.
 
 ## Extension shell — presentation

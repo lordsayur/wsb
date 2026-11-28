@@ -41,9 +41,10 @@ withDefaults(
 .prayer-row {
   display: flex;
   align-items: center;
-  padding: 0.35rem 0.75rem;
-  border-radius: 0.375rem;
+  padding: 0.35rem var(--space-4);
+  border-radius: var(--radius-sm);
   border-bottom: 1px solid var(--border);
+  border-inline-start: 3px solid transparent;
   text-align: start;
 }
 .line {
@@ -75,10 +76,7 @@ withDefaults(
   font-weight: 700;
   background: color-mix(in srgb, var(--primary) 18%, transparent);
   border-bottom-color: transparent;
-  box-shadow: inset 3px 0 0 var(--primary);
-}
-:dir(rtl) .prayer-row.current {
-  box-shadow: inset -3px 0 0 var(--primary);
+  border-inline-start-color: var(--primary);
 }
 @media (max-width: 26rem) {
   .note {

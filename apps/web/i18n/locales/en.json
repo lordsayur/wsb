@@ -39,7 +39,8 @@
     "notifications": "Notifications",
     "about": "About",
     "feedback": "Feedback",
-    "home": "Home"
+    "home": "Home",
+    "install": "Install app"
   },
   "source": {
     "label": "Data source",
@@ -49,6 +50,22 @@
     "message": "A new version is available. Reload to update.",
     "reload": "Reload",
     "later": "Later"
+  },
+  "install": {
+    "message": "Install Waktu Sembahyang on your home screen for offline access.",
+    "action": "Install",
+    "notNow": "Not now",
+    "close": "Close",
+    "help": {
+      "title": "Install the app",
+      "step1": "Open your browser menu.",
+      "step2": "Choose \"Install app\" or \"Add to Home Screen\".",
+      "step3": "Confirm to install.",
+      "iosTitle": "Add to Home Screen",
+      "iosStep1": "Tap the Share button in Safari.",
+      "iosStep2": "Scroll and choose \"Add to Home Screen\".",
+      "iosStep3": "Tap \"Add\" to install."
+    }
   },
   "duration": {
     "hoursMinutes": "{hours}h {minutes}m",

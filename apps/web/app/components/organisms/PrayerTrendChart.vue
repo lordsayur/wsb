@@ -293,7 +293,7 @@ const points = computed(() =>
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--fg);
@@ -338,7 +338,7 @@ const points = computed(() =>
   column-gap: 0.35rem;
   padding: 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .y-axis {
@@ -416,19 +416,6 @@ const points = computed(() =>
   gap: 0.35rem;
   font-size: 0.7rem;
   opacity: 0.65;
-}
-.spinner {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  border-top-color: var(--primary);
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 /* The hidden table holds the same values for assistive tech. A table ignores
    width:1px when its columns demand more, so it is clipped in place instead of

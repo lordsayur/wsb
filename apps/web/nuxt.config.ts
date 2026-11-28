@@ -57,7 +57,11 @@ export default defineNuxtConfig({
       navigateFallback: "/",
     },
     client: {
-      installPrompt: false,
+      // specs/web/spec.md — a browser visitor is nudged to install the PWA,
+      // and can still install later from the menu. The dismissal is our own
+      // key, so `cancelInstall` is never called and the native prompt handle
+      // stays available.
+      installPrompt: true,
       periodicSyncForUpdates: 3600,
     },
     devOptions: {

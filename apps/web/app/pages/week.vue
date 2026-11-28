@@ -93,7 +93,7 @@ const allTimesTo = computed(() => prayerTimesLink(district.value))
   align-items: center;
   gap: 0.3rem;
   padding: 0.3rem 0.5rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   font-size: 0.75rem;
   font-weight: 600;

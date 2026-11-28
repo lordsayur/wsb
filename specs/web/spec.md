@@ -652,6 +652,23 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Dismissing hides the prompt for the current session without forcing a reload.
 - The browser checks for updates periodically (hourly) while the app is open.
 
+### Install
+
+- A visitor who arrives in the browser is prompted to install the app as a PWA.
+- Where the browser can install natively (`beforeinstallprompt`), the prompt's
+  action triggers the browser's own install dialog.
+- Where it cannot prompt natively (iOS Safari), the action opens localized
+  add-to-home-screen steps instead.
+- The prompt never shows once the app runs installed (standalone display), and
+  never competes with the update prompt: a waiting update wins the bottom of
+  the screen.
+- Dismissing the prompt remembers the choice on the device, and the prompt does
+  not return on later visits.
+- An "install app" entry stays in both menus (the deck footer's menu and every
+  other page's header menu) while the app is not installed, so a reader who
+  dismissed the prompt can install later.
+- Every string is a translation key in all four locales.
+
 ### Pull to refresh
 
 - Pulling down from the top on a touch device shows a resisted pull indicator
@@ -659,6 +676,34 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   threshold.
 - The gesture is ignored on form controls, links and buttons, and the
   indicator is hidden when idle.
+
+### Design system
+
+- `app/assets/css/theme.css` is the one source of visual values. Components
+  read its tokens and never carry a raw value for them: radius
+  (`--radius-sm|md|lg|xl|pill`), spacing (`--space-1`..`--space-6`), type
+  (`--text-xs`..`--text-xl`, `--text-hero`), page measures (`--measure-reading`,
+  `--measure-wide`, `--measure-deck`), and the semantic colours `--danger`,
+  `--danger-fg`, `--success` and `--surface-alt`, each defined per colour mode.
+- A custom property a component reads must be declared somewhere; an undeclared
+  one silently falls back and is a bug.
+- `PageShell` (atom) is the page frame for every static page: one `main` with a
+  `reading` (default) or `wide` measure. Pages do not hand-roll it.
+- `Banner` (molecule) is the fixed bottom banner; the update and install prompts
+  wrap it, and `raised` lifts it above the deck's floating menu.
+- `.visually-hidden`, `.spinner` and `@keyframes spin` are global utilities.
+- Required copy (labels, messages) is a required prop, so a forgotten string is
+  a type error rather than English leaking into a Malay UI.
+- Surfaces that mimic a physical object keep fixed colours: the wall scene and
+  its backdrop, the tasbih device and LCD, and near-black image-viewer scrims.
+  The UI slop gate (`specs/testing/spec.md`) exempts them with `slop-ok:`.
+- No glass blur on floating chrome; only a sticky bar over scrolling content may
+  blur what passes beneath it.
+- From 768px the deck keeps a centred `--measure-deck` column with larger
+  padding and a taller `--control-h`; the summary stays full-bleed at every
+  width. The slides stay stacked; side-by-side slides are out of scope.
+- The current entry's accent bar is one logical `border-inline-start`, so it
+  needs no right-to-left override.
 
 ### Components (atomic design)
 
@@ -820,6 +865,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Choosing a preset palette recolours the UI; a custom colour picks the
       custom palette.
 - [ ] The chosen mode, palette, and custom colour survive a reload.
+- [ ] A browser visitor is prompted to install the app; the action opens the
+      native install dialog where available, or add-to-home-screen steps on iOS.
+- [ ] Dismissing the install prompt hides it for later visits, and an "install
+      app" entry remains in both menus while the app is not installed.
+- [ ] The install prompt never shows once installed, and yields to the update
+      prompt while a new build waits.
 - [ ] Reload data refetches from the source; reload app reloads the page.
 - [ ] The data source link renders at the top of the page, small and muted.
 - [ ] The chosen district survives a reload.
@@ -919,6 +970,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] `/admin/notifications` publishes and deletes announcements behind the
       admin gate.
 - [ ] `/about` and `/changelog` carry no hard-coded version string.
+- [ ] No component carries a raw radius or a non-theme colour outside the
+      documented physical surfaces; `pnpm slop` is clean.
+- [ ] Above 768px the deck is a centred column, not a stretched phone layout,
+      while the summary stays full-bleed.
 - [ ] The footer menu offers `/feedback`, which needs no sign-in and is
       reachable from `/about` too.
 - [ ] Every non-deck page shows the same header: one menu whose items include
@@ -1087,3 +1142,9 @@ None published. Consumes core and the Data port.
   viewport and carries the basmalah and the page dots at its own top edge like
   the other slides, so the fullscreen action is gone. The daily and weekly
   slides read basmalah, then page dots, then the data-source note.
+- 2026-11-23 — prompt browser visitors to install the PWA (native prompt, or
+  iOS add-to-home-screen steps), remember a dismissal, and keep an install
+  entry in both menus so installing later is still possible.
+- 2026-11-28 — design system: radius, spacing, type and semantic colour tokens;
+  `PageShell` and `Banner` primitives; a centred deck column on desktop; the UI
+  slop gate keeps it that way.

@@ -310,7 +310,7 @@ defineExpose({ reset })
   gap: 0.9rem;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .kinds {
@@ -334,7 +334,7 @@ defineExpose({ reset })
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   font-size: 0.85rem;
   cursor: pointer;
@@ -368,7 +368,7 @@ textarea {
   font: inherit;
   font-size: 0.9rem;
   padding: 0.5rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--fg);
@@ -436,7 +436,7 @@ textarea {
   position: relative;
   width: 5rem;
   height: 5rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -457,7 +457,7 @@ textarea {
   height: 1.35rem;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
   cursor: pointer;
@@ -468,7 +468,7 @@ textarea {
   gap: 0.35rem;
   align-self: flex-start;
   padding: 0.4rem 0.7rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px dashed var(--border);
   font-size: 0.85rem;
   cursor: pointer;
@@ -486,11 +486,6 @@ textarea {
 }
 .spin {
   animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .honeypot {
   position: absolute;
@@ -511,7 +506,7 @@ textarea {
   font-weight: 700;
   padding: 0.5rem 0.9rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-fg);
   cursor: pointer;
@@ -532,7 +527,7 @@ textarea {
   font-size: 0.85rem;
 }
 .error {
-  color: #ef4444;
+  color: var(--danger);
 }
 .success {
   color: var(--primary);

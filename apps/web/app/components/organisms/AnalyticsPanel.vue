@@ -268,7 +268,7 @@ function eventName(value: string | undefined): string {
   display: flex;
   height: var(--control-h);
   padding: 0.2rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -278,7 +278,7 @@ function eventName(value: string | undefined): string {
   min-width: 2.4rem;
   padding: 0 0.4rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fg);
   cursor: pointer;
@@ -305,7 +305,7 @@ function eventName(value: string | undefined): string {
   gap: 0.15rem;
   padding: 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .kpi-label {
@@ -322,10 +322,10 @@ function eventName(value: string | undefined): string {
   font-variant-numeric: tabular-nums;
 }
 .kpi-change.up {
-  color: #4ade80;
+  color: var(--success);
 }
 .kpi-change.down {
-  color: #f87171;
+  color: var(--danger);
 }
 .kpi-change.flat {
   opacity: 0.6;
@@ -336,7 +336,7 @@ function eventName(value: string | undefined): string {
   gap: 0.5rem;
   padding: 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .grid {
@@ -398,7 +398,7 @@ function eventName(value: string | undefined): string {
   font-size: 0.85rem;
 }
 .state.error {
-  color: #f87171;
+  color: var(--danger);
 }
 .state.muted {
   opacity: 0.7;

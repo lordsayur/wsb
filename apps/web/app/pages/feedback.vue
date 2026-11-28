@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import FeedbackForm from '~/components/organisms/FeedbackForm.vue'
+import PageShell from '~/components/atoms/PageShell.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import { FEEDBACK_KINDS, TEMPLATE_SECTIONS } from '@wsb/data/feedback'
 import { useFeedback } from '~/composables/useFeedback'
@@ -47,78 +48,61 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="page">
-    <main class="content">
-      <PageHeader
-        :title="t('feedback.title')"
-        :intro="t('feedback.intro')"
-      />
+  <PageShell>
+    <PageHeader
+      :title="t('feedback.title')"
+      :intro="t('feedback.intro')"
+    />
 
-      <p class="note">{{ t('feedback.githubNote') }}</p>
+    <p class="note">{{ t('feedback.githubNote') }}</p>
 
-      <FeedbackForm
-        ref="form"
-        :kind-label="t('feedback.kindLabel')"
-        :kinds="kinds"
-        :title-field-label="t('feedback.fields.title')"
-        :body-field-label="t('feedback.fields.body')"
-        :contact-field-label="t('feedback.fields.contact')"
-        :title-placeholder="t('feedback.fields.titlePlaceholder')"
-        :contact-placeholder="t('feedback.fields.contactPlaceholder')"
-        :honeypot-label="t('feedback.fields.honeypot')"
-        :attachment-label="t('feedback.attachment.attachmentLabel')"
-        :attachment-alt="t('feedback.attachment.attachmentAlt')"
-        :attach-label="t('feedback.attachment.attachLabel')"
-        :uploading-label="t('feedback.attachment.uploadingLabel')"
-        :remove-attachment-label="t('feedback.attachment.removeAttachmentLabel')"
-        :attachment-error-label="t('feedback.attachment.attachmentErrorLabel')"
-        :attachment-errors="attachmentErrors"
-        :submit-label="t('feedback.submit')"
-        :sent-label="t('feedback.sent')"
-        :github-label="t('feedback.githubAction')"
-        :github-repo="repo"
-        :page="page"
-        :version="version"
-        :locale="locale"
-        :busy="busy"
-        :error="errorText"
-        :sent="sent"
-        @submit="submit"
-      />
+    <FeedbackForm
+      ref="form"
+      :kind-label="t('feedback.kindLabel')"
+      :kinds="kinds"
+      :title-field-label="t('feedback.fields.title')"
+      :body-field-label="t('feedback.fields.body')"
+      :contact-field-label="t('feedback.fields.contact')"
+      :title-placeholder="t('feedback.fields.titlePlaceholder')"
+      :contact-placeholder="t('feedback.fields.contactPlaceholder')"
+      :honeypot-label="t('feedback.fields.honeypot')"
+      :attachment-label="t('feedback.attachment.attachmentLabel')"
+      :attachment-alt="t('feedback.attachment.attachmentAlt')"
+      :attach-label="t('feedback.attachment.attachLabel')"
+      :uploading-label="t('feedback.attachment.uploadingLabel')"
+      :remove-attachment-label="t('feedback.attachment.removeAttachmentLabel')"
+      :attachment-error-label="t('feedback.attachment.attachmentErrorLabel')"
+      :attachment-errors="attachmentErrors"
+      :submit-label="t('feedback.submit')"
+      :sent-label="t('feedback.sent')"
+      :github-label="t('feedback.githubAction')"
+      :github-repo="repo"
+      :page="page"
+      :version="version"
+      :locale="locale"
+      :busy="busy"
+      :error="errorText"
+      :sent="sent"
+      @submit="submit"
+    />
 
-      <p class="privacy">
-        <NuxtLink to="/privacy">{{ t('feedback.privacyLink') }}</NuxtLink>
-        <span>{{ t('feedback.privacyNote') }}</span>
-      </p>
+    <p class="privacy">
+      <NuxtLink to="/privacy">{{ t('feedback.privacyLink') }}</NuxtLink>
+      <span>{{ t('feedback.privacyNote') }}</span>
+    </p>
 
-    </main>
-  </div>
+  </PageShell>
 </template>
 
 <style scoped>
-.page {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  justify-content: center;
-  padding: 0 1rem 2rem;
-  overflow-y: auto;
-}
-.content {
-  width: 100%;
-  max-width: 34rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-top: 0.75rem;
-}.note {
+.note {
   margin: 0;
   font-size: 0.9rem;
   opacity: 0.8;
 }
 .note {
   padding: 0.6rem 0.8rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
   font-size: 0.85rem;

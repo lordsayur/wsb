@@ -44,7 +44,7 @@ const emit = defineEmits<{ reveal: [] }>()
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .reveal-chip:disabled {

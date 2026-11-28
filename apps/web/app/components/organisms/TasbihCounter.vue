@@ -85,11 +85,13 @@ const emit = defineEmits<{ increment: []; decrement: []; reset: [] }>()
   stroke-width: 10;
 }
 .body-inner {
+  /* slop-ok: the device body is a physical colour */
   fill: color-mix(in srgb, var(--bg) 70%, #10161a);
   stroke: color-mix(in srgb, var(--fg) 10%, transparent);
   stroke-width: 2;
 }
 .well {
+  /* slop-ok: the device body is a physical colour */
   fill: #182024;
   stroke: color-mix(in srgb, var(--fg) 14%, transparent);
   stroke-width: 3;

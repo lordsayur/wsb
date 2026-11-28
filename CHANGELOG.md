@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.19 — 2026-11-28
+
+- Design tokens (radius, spacing, type, danger/success), shared PageShell and Banner, a centred desktop deck column, and the pnpm slop UI gate with the no-ui-slop skill.
+
 ## 4.0.0-beta.18 — 2026-11-14
 
 - Fix duplicate prayer notifications: each reminder fires once and remembers that it fired, so the timer no longer re-arms the same reminder for the rest of its second, and a reload or data refresh cannot repeat it.

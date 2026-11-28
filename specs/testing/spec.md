@@ -30,6 +30,30 @@ component tests.
 - Components must not depend on the Nuxt runtime. Shell dependencies are
   injected; stories provide fakes.
 
+### UI slop gate
+
+`pnpm slop` (`scripts/slop.mjs`, rules in `scripts/slop-rules.mjs`) scans
+`apps/web/app/**/*.vue` and the locale files, prints `path:line: rule — message`
+and exits 1 on any finding. CI runs it before the tests. The guidance behind it
+is the vendored `no-ui-slop` skill (`.agents/skills/no-ui-slop/`).
+
+| Rule | Flags | Fixable |
+| --- | --- | --- |
+| `off-scale-radius` | a raw `border-radius` instead of a `--radius-*` token | yes |
+| `off-token-colour` | a hex, `rgb()` or `hsl()` literal (neutral black and white scrims are fine) | no |
+| `undefined-token` | `var(--x)` where `--x` is declared nowhere | no |
+| `decorative-chrome` | `backdrop-filter` and `conic-gradient` | no |
+| `emoji-as-icon` | an emoji in markup or a locale value | no |
+| `placeholder-copy` | lorem ipsum, bare "Submit"/"Get started", filler words, stacked `!`, repeated em dashes in locale values | no |
+| `missing-state-story` | a component with a `loading`, `busy` or `error` prop that no story sets | no |
+
+- `pnpm slop:fix` rewrites only fixable findings; judgement calls stay report-only.
+- The wall scene files are exempt from colour rules (their colours match the
+  photographic textures). Anything else needs a `slop-ok: <reason>` comment on
+  the line, the line above, or in its rule block, and the reason is required
+  reading in review.
+- `scripts/slop-rules.test.mjs` pins each rule and asserts the repository is clean.
+
 ## Invariants
 
 - No story reaches the network.
@@ -43,8 +67,11 @@ component tests.
 - [x] A story asserts the district selector emits a selection.
 - [x] A story asserts the eight rows render in order.
 - [x] A story asserts the offline state renders with cached rows.
+- [x] `pnpm slop` finds no raw radius, off-theme colour, undeclared token, glass
+      blur, emoji icon, filler copy or unexercised state prop in the web app.
 - [ ] CI runs typecheck, tests (including stories) and build on every PR.
 
 ## Changelog
 
 - 2026-10-18 — initial, pipeline-first.
+- 2026-11-28 — add the UI slop gate.

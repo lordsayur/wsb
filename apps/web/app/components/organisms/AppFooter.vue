@@ -62,7 +62,7 @@
                 class="unread-dot"
                 aria-hidden="true"
               />
-              <span v-if="hasUnread" class="sr-only">{{ unreadLabel }}</span>
+              <span v-if="hasUnread" class="visually-hidden">{{ unreadLabel }}</span>
             </button>
             <button type="button" role="menuitem" @click="openTasbih">
               <Icon name="lucide:circle-dot-dashed" aria-hidden="true" />
@@ -75,6 +75,15 @@
             <button type="button" role="menuitem" @click="openDownloads">
               <Icon name="lucide:download" aria-hidden="true" />
               {{ downloadsLabel }}
+            </button>
+            <button
+              v-if="showInstall"
+              type="button"
+              role="menuitem"
+              @click="openInstall"
+            >
+              <Icon name="lucide:smartphone" aria-hidden="true" />
+              {{ installLabel }}
             </button>
             <button type="button" role="menuitem" @click="openAbout">
               <Icon name="lucide:info" aria-hidden="true" />
@@ -237,6 +246,9 @@ defineProps<{
   background: BackgroundStyle
   backgroundOptions: BackgroundOption[]
   downloadsLabel: string
+  installLabel: string
+  /** Install is offered only while the app is not already installed. */
+  showInstall?: boolean
   prayerTimesLabel: string
   notificationsLabel: string
   aboutLabel: string
@@ -269,6 +281,7 @@ const emit = defineEmits<{
   'update:background': [value: BackgroundStyle]
   share: [format: 'formatted' | 'raw']
   downloads: []
+  install: []
   prayerTimes: []
   notifications: []
   about: []
@@ -320,6 +333,11 @@ function openDownloads() {
 
 function openPrayerTimes() {
   emit('prayerTimes')
+  close()
+}
+
+function openInstall() {
+  emit('install')
   close()
 }
 
@@ -421,7 +439,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   width: var(--control-h);
   height: var(--control-h);
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   border: 1px solid var(--border);
   cursor: pointer;
@@ -438,7 +456,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--fg);
   border: 1px solid var(--border);
@@ -463,16 +481,23 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   font: inherit;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
   text-align: start;
-  padding: 0.4rem 0.5rem;
-  border-radius: 8px;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--fg);
+  border-radius: var(--radius-md);
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   cursor: pointer;
 }
-.menu-panel button:hover {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+.menu-panel button:hover,
+.menu-panel button:focus-visible {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+}
+/* Toggles keep an outline so the choices read as a group. */
+.menu-panel button[aria-pressed] {
+  border-color: var(--border);
 }
 .menu-panel button[aria-pressed="true"] {
   font-weight: 700;
@@ -490,19 +515,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 .unread-dot {
   width: 0.45rem;
   height: 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--primary);
   flex: none;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 </style>

@@ -103,7 +103,7 @@ function copyCommand() {
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.9rem 1rem;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
@@ -121,7 +121,7 @@ function copyCommand() {
 .status {
   font-size: 0.7rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--primary);
   color: var(--primary);
   white-space: nowrap;
@@ -153,9 +153,9 @@ function copyCommand() {
   overflow-x: auto;
   white-space: nowrap;
   padding: 0.4rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: var(--surface-alt, rgba(0, 0, 0, 0.04));
+  background: var(--surface-alt);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
 }
@@ -167,7 +167,7 @@ function copyCommand() {
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.4rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: transparent;
   color: inherit;
@@ -183,7 +183,7 @@ function copyCommand() {
   gap: 0.35rem;
   font-weight: 700;
   padding: 0.4rem 0.8rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   text-decoration: none;
   background: var(--primary);
   color: var(--primary-fg);

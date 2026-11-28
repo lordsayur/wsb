@@ -50,15 +50,13 @@ import { onGroupKeydown } from '~/utils/rovingFocus'
 const props = withDefaults(
   defineProps<{
     label: string
-    formattedLabel?: string
-    rawLabel?: string
+    formattedLabel: string
+    rawLabel: string
     copiedLabel?: string
     copied?: boolean
     holdMs?: number
   }>(),
   {
-    formattedLabel: 'Formatted text',
-    rawLabel: 'Raw text',
     copiedLabel: '',
     copied: false,
     holdMs: 450,
@@ -140,7 +138,7 @@ if (typeof document !== 'undefined') {
   width: var(--control-h);
   height: var(--control-h);
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   border: 1px solid var(--border);
   color: inherit;
@@ -159,7 +157,7 @@ if (typeof document !== 'undefined') {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.4rem;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--fg);
   border: 1px solid var(--border);
@@ -170,7 +168,7 @@ if (typeof document !== 'undefined') {
   font-size: 0.85rem;
   text-align: start;
   padding: 0.4rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   border: 0;
   color: inherit;
@@ -185,7 +183,7 @@ if (typeof document !== 'undefined') {
   bottom: calc(100% + 0.35rem);
   white-space: nowrap;
   padding: 0.25rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.7rem;
   background: var(--surface);
   color: var(--fg);

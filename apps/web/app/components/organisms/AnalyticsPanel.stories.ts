@@ -141,3 +141,12 @@ export const OtherEnvironmentsIncluded: Story = {
     await expect(toggle).toBeChecked()
   },
 }
+
+export const Busy: Story = {
+  args: { busy: true },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByLabelText('Termasuk pratonton dan pembangunan'),
+    ).toBeDisabled()
+  },
+}

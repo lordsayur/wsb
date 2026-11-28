@@ -108,7 +108,7 @@ const emit = defineEmits<{
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: transparent;
   cursor: pointer;
@@ -129,7 +129,7 @@ const emit = defineEmits<{
 .custom-swatch {
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--swatch);
   border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
 }
@@ -143,7 +143,7 @@ const emit = defineEmits<{
 .swatch span {
   width: 100%;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--swatch);
 }
 .swatch.active {
@@ -156,7 +156,7 @@ const emit = defineEmits<{
   align-items: center;
   gap: 0.35rem;
   padding: 2px 0.5rem 2px 2px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   cursor: pointer;
 }

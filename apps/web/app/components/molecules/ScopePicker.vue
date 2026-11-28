@@ -168,7 +168,7 @@ function read(event: Event): number {
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 .modes button.active {
@@ -195,7 +195,7 @@ select {
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .chosen {
   margin: 0;
@@ -207,7 +207,7 @@ select {
   font: inherit;
   font-weight: 600;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-fg);
   cursor: pointer;

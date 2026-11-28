@@ -28,6 +28,7 @@ const meta: Meta<typeof HomeSummary> = {
     nextName: 'Asar',
     nextTime: '15:18',
     countdown: '3 jam 13 minit lagi',
+    pagesLabel: 'Halaman utama',
     passedNote: '',
     nextSoon: false,
     pendingTime: '--:--',

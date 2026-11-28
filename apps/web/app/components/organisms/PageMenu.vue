@@ -41,6 +41,15 @@
             <span>{{ item.label }}</span>
           </NuxtLink>
           <hr class="divider" />
+          <button
+            v-if="install.showMenuEntry.value"
+            type="button"
+            role="menuitem"
+            @click="openInstall"
+          >
+            <Icon name="lucide:smartphone" aria-hidden="true" />
+            {{ t('action.install') }}
+          </button>
           <NuxtLink class="menu-item" to="/privacy" role="menuitem" @click="close()">
             <Icon name="lucide:shield-check" aria-hidden="true" />
             <span>{{ t('action.privacy') }}</span>
@@ -108,6 +117,7 @@ import { useI18n } from 'vue-i18n'
 import ThemeControls from '../molecules/ThemeControls.vue'
 import TimeFormatControls from '../molecules/TimeFormatControls.vue'
 import HandModeControls from '../molecules/HandModeControls.vue'
+import { usePwaInstall } from '~/composables/usePwaInstall'
 import { useSettings } from '~/composables/useSettings'
 import { useTheme } from '~/composables/useTheme'
 import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
@@ -117,6 +127,8 @@ const { t, locale, locales, setLocale } = useI18n()
 const localeList = computed(() => locales?.value ?? [])
 const { theme, setMode, setPalette, setCustom } = useTheme()
 const { timeFormat, setTimeFormat, handMode, setHandMode } = useSettings()
+// specs/web/spec.md — install stays reachable from every page's menu.
+const install = usePwaInstall()
 
 const items = computed(() => [
   { to: '/', icon: 'lucide:house', label: t('action.home') },
@@ -196,6 +208,11 @@ function chooseLocale(code: string) {
   void setLocale(code as typeof locale.value)
 }
 
+function openInstall() {
+  close(false)
+  void install.requestInstall()
+}
+
 function focusables() {
   return [
     ...(panelEl.value?.querySelectorAll<HTMLElement>(
@@ -257,7 +274,7 @@ onBeforeUnmount(() =>
   block-size: 2.1rem;
   padding: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--fg);
   font-size: 1.15rem;
@@ -280,7 +297,7 @@ onBeforeUnmount(() =>
   overflow-y: auto;
   padding: 0.35rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow);
   /* The panel hangs under the button on whichever side the menu took. */
@@ -302,7 +319,7 @@ onBeforeUnmount(() =>
   gap: 0.55rem;
   padding: 0.5rem 0.6rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--fg);
   font-size: 0.88rem;
@@ -341,7 +358,7 @@ onBeforeUnmount(() =>
 .languages button {
   padding: 0.35rem 0.7rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.82rem;
 }
 .languages button[aria-pressed='true'] {

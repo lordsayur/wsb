@@ -24,10 +24,7 @@ export interface PageOption {
   label: string
 }
 
-withDefaults(
-  defineProps<{ pages: PageOption[]; modelValue: string; label?: string }>(),
-  { label: 'Pages' },
-)
+defineProps<{ pages: PageOption[]; modelValue: string; label: string }>()
 
 const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
 </script>
@@ -59,13 +56,5 @@ const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
 .dot.is-current {
   background: var(--dot-color);
   transform: scale(1.25);
-}
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 </style>

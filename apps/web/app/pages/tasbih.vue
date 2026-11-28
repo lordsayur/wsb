@@ -286,7 +286,7 @@ useSeoMeta({
   width: 5rem;
   padding: 0.35rem 0.5rem;
   border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--surface-2) 80%, transparent);
   color: inherit;
   font: inherit;
@@ -295,7 +295,7 @@ useSeoMeta({
 .notify {
   padding: 0.35rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--primary) 15%, transparent);
   color: inherit;
   font: inherit;

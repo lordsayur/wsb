@@ -56,6 +56,8 @@ const meta: Meta<typeof AppFooter> = {
       { code: 'en', name: 'English' },
     ],
     downloadsLabel: 'Platform lain',
+    installLabel: 'Pasang aplikasi',
+    showInstall: true,
     prayerTimesLabel: 'Waktu sembahyang',
     notificationsLabel: 'Notifikasi',
     aboutLabel: 'Perihal',
@@ -84,6 +86,7 @@ const meta: Meta<typeof AppFooter> = {
     'onUpdate:background': fn(),
     onShare: fn(),
     onDownloads: fn(),
+    onInstall: fn(),
     onPrayerTimes: fn(),
     onNotifications: fn(),
     onAbout: fn(),
@@ -228,6 +231,28 @@ export const ReloadApp: Story = {
       canvas.getByRole('menuitem', { name: 'Muat semula aplikasi' }),
     )
     await expect(args.onReloadApp).toHaveBeenCalledTimes(1)
+  },
+}
+
+export const OpenInstall: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(
+      canvas.getByRole('menuitem', { name: 'Pasang aplikasi' }),
+    )
+    await expect(args.onInstall).toHaveBeenCalledTimes(1)
+  },
+}
+
+export const InstallHidden: Story = {
+  args: { showInstall: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await expect(
+      canvas.queryByRole('menuitem', { name: 'Pasang aplikasi' }),
+    ).toBeNull()
   },
 }
 

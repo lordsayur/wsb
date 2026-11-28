@@ -154,7 +154,7 @@ useSeoMeta({ title: () => t('admin.title'), robots: 'noindex' })
   gap: 0.75rem;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .row {
@@ -179,7 +179,7 @@ button {
   font: inherit;
   min-height: var(--control-h);
   padding: 0 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--fg);
@@ -201,6 +201,6 @@ button:disabled {
   margin: 0;
 }
 .status.error {
-  color: #f87171;
+  color: var(--danger);
 }
 </style>

@@ -53,7 +53,7 @@ const emit = defineEmits<{ 'update:format': [value: TimeFormat] }>()
   font: inherit;
   font-size: 0.85rem;
   padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: transparent;
   cursor: pointer;

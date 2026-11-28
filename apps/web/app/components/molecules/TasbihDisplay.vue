@@ -42,6 +42,7 @@ function line(segment: Segment) {
 
 <style scoped>
 .lcd {
+  /* slop-ok: LCD glass is a physical colour, the same in both themes */
   fill: #b9cda8;
   stroke: #7f9470;
   stroke-width: 2;
@@ -51,9 +52,11 @@ function line(segment: Segment) {
   stroke-width: 14;
 }
 .segment.ghost {
+  /* slop-ok: LCD glass is a physical colour, the same in both themes */
   stroke: rgb(43 58 47 / 12%);
 }
 .segment.lit {
+  /* slop-ok: LCD glass is a physical colour, the same in both themes */
   stroke: #2b3a2f;
 }
 </style>

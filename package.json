@@ -24,6 +24,8 @@
     "tui:build": "pnpm --filter wsb-tui build",
     "tui:binaries": "pnpm --filter wsb-tui run binaries",
     "tui:screenshot": "pnpm --filter wsb-tui run screenshot",
+    "slop": "node scripts/slop.mjs",
+    "slop:fix": "node scripts/slop.mjs --fix",
     "test:scripts": "node --test scripts/*.test.mjs",
     "version:bump": "node scripts/version.mjs bump",
     "version:stable": "node scripts/version.mjs bump --stable",

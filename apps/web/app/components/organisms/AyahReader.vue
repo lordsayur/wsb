@@ -132,7 +132,7 @@ const emit = defineEmits<{
   overscroll-behavior: contain;
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .texts:focus-visible {
@@ -154,7 +154,7 @@ const emit = defineEmits<{
 .facts span {
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .actions {
   display: flex;
@@ -169,7 +169,7 @@ const emit = defineEmits<{
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 .actions .primary {
@@ -184,7 +184,7 @@ const emit = defineEmits<{
 }
 .skeleton {
   height: 5rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: linear-gradient(
     90deg,
     var(--surface-2) 25%,
@@ -212,7 +212,7 @@ const emit = defineEmits<{
   color: var(--fg);
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.4rem 0.8rem;
   cursor: pointer;
 }

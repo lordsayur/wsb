@@ -30,7 +30,7 @@ withDefaults(
 }
 .tag {
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--primary);
   background: color-mix(in srgb, var(--primary) 16%, transparent);
   color: var(--primary);

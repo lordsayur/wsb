@@ -96,7 +96,7 @@ function edit(day: AdminDay, prayer: StoredPrayer, event: Event) {
   min-height: 2rem;
   width: 6.5rem;
   padding: 0 0.35rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--fg);

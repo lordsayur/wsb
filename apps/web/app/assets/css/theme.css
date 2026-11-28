@@ -1,7 +1,41 @@
 /* specs/web/spec.md — theme tokens. Components read these, never raw colours. */
+/* specs/web/spec.md — design system scales. Components pick from these steps;
+   a raw radius, gap or font size that is not on a step is a slop finding. */
 :root {
   /* Shared control height keeps the footer row aligned. */
   --control-h: 2.5rem;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  --space-1: 0.25rem;
+  --space-2: 0.4rem;
+  --space-3: 0.5rem;
+  --space-4: 0.75rem;
+  --space-5: 1rem;
+  --space-6: 1.5rem;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.85rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-hero: clamp(2.4rem, 10vh, 4.4rem);
+
+  /* Page measure: the reading column, and the wider one for tables. */
+  --measure-reading: 32rem;
+  --measure-wide: 64rem;
+  --measure-deck: 42rem;
+}
+
+/* Pointer-sized screens get a larger control row. */
+@media (min-width: 768px) {
+  :root {
+    --control-h: 2.75rem;
+  }
 }
 
 /* specs/web/spec.md — hand mode decides which physical side the menu controls
@@ -58,6 +92,10 @@
   --bg-glow: color-mix(in srgb, var(--primary) 9%, transparent);
   --surface: #23282c;
   --surface-2: #2c3237;
+  --surface-alt: color-mix(in srgb, var(--fg) 6%, transparent);
+  --danger: #f87171;
+  --danger-fg: #1c1917;
+  --success: #4ade80;
   --fg: #f4f4f1;
   --muted: color-mix(in srgb, var(--fg) 60%, transparent);
   --border: color-mix(in srgb, var(--fg) 16%, transparent);
@@ -73,6 +111,10 @@
   --bg-glow: color-mix(in srgb, var(--primary) 22%, transparent);
   --surface: #ffffff;
   --surface-2: #f3f0e8;
+  --surface-alt: color-mix(in srgb, var(--fg) 5%, transparent);
+  --danger: #dc2626;
+  --danger-fg: #ffffff;
+  --success: #16a34a;
   --fg: #1c1917;
   --muted: color-mix(in srgb, var(--fg) 58%, transparent);
   --border: color-mix(in srgb, var(--fg) 14%, transparent);
@@ -149,6 +191,42 @@ button {
 a {
   color: var(--primary);
   text-underline-offset: 2px;
+}
+/* A yellow accent on a pale page fails contrast, so light mode darkens link text. */
+:root[data-theme='light'] a {
+  color: color-mix(in srgb, var(--primary) 45%, var(--fg));
+}
+
+/* specs/web/spec.md — shared utilities. One screen-reader-only rule and one
+   spinner, so components stop re-declaring them. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-block-start-color: var(--primary);
+  animation: spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
 }
 
 /* specs/web/spec.md — the dashboard is always the whole screen, so nothing in

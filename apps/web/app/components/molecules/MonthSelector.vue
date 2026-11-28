@@ -59,7 +59,7 @@ const emit = defineEmits<{
   gap: 0.25rem;
   height: var(--control-h);
   padding: 0 0.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -72,7 +72,7 @@ const emit = defineEmits<{
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   border: 0;
   background: transparent;
   color: var(--fg);
@@ -97,7 +97,7 @@ const emit = defineEmits<{
 button.label {
   border: 0;
   padding: 0.2rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
 }

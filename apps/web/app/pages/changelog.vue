@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import PageShell from '~/components/atoms/PageShell.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import VersionBadge from '~/components/molecules/VersionBadge.vue'
 import { formatDate } from '@wsb/core'
@@ -24,59 +25,41 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="page">
-    <main class="content">
-      <PageHeader
-        :title="t('changelog.title')"
-        :intro="t('changelog.intro')"
-      >
-        <template #badge>
-          <VersionBadge
-            :version="APP_VERSION"
-            :beta="isBeta()"
-            :beta-label="t('about.beta')"
-          />
-        </template>
-      </PageHeader>
+  <PageShell>
+    <PageHeader
+      :title="t('changelog.title')"
+      :intro="t('changelog.intro')"
+    >
+      <template #badge>
+        <VersionBadge
+          :version="APP_VERSION"
+          :beta="isBeta()"
+          :beta-label="t('about.beta')"
+        />
+      </template>
+    </PageHeader>
 
-      <ol class="entries">
-        <li v-for="entry in entries" :key="entry.version" class="entry">
-          <header class="entry-head">
-            <h2 class="version">
-              {{ entry.version }}
-              <span v-if="entry.current" class="current">
-                {{ t('changelog.current') }}
-              </span>
-            </h2>
-            <time class="date" :datetime="entry.date">{{ entry.dateLabel }}</time>
-          </header>
-          <ul class="changes">
-            <li v-for="change in entry.changes" :key="change">{{ change }}</li>
-          </ul>
-        </li>
-      </ol>
+    <ol class="entries">
+      <li v-for="entry in entries" :key="entry.version" class="entry">
+        <header class="entry-head">
+          <h2 class="version">
+            {{ entry.version }}
+            <span v-if="entry.current" class="current">
+              {{ t('changelog.current') }}
+            </span>
+          </h2>
+          <time class="date" :datetime="entry.date">{{ entry.dateLabel }}</time>
+        </header>
+        <ul class="changes">
+          <li v-for="change in entry.changes" :key="change">{{ change }}</li>
+        </ul>
+      </li>
+    </ol>
 
-    </main>
-  </div>
+  </PageShell>
 </template>
 
 <style scoped>
-.page {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  justify-content: center;
-  padding: 0 1rem 2rem;
-  overflow-y: auto;
-}
-.content {
-  width: 100%;
-  max-width: 34rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-top: 0.75rem;
-}
 .entries {
   margin: 0;
   padding: 0;
@@ -91,7 +74,7 @@ useSeoMeta({
   gap: 0.4rem;
   padding: 0.9rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .entry-head {
@@ -109,7 +92,7 @@ useSeoMeta({
 .current {
   margin-inline-start: 0.4rem;
   padding: 0.1rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--primary-fg);
   font-size: 0.65rem;

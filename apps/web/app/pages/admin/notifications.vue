@@ -182,7 +182,7 @@ useSeoMeta({ title: () => t('admin.nav.notifications'), robots: 'noindex' })
   font-size: 0.85rem;
 }
 .message.failed {
-  color: #ef4444;
+  color: var(--danger);
 }
 .list {
   display: flex;
@@ -213,7 +213,7 @@ useSeoMeta({ title: () => t('admin.nav.notifications'), robots: 'noindex' })
   gap: 0.75rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: var(--surface);
 }
 .row-main {
@@ -235,14 +235,14 @@ useSeoMeta({ title: () => t('admin.nav.notifications'), robots: 'noindex' })
   opacity: 0.7;
 }
 .inactive {
-  color: #ef4444;
+  color: var(--danger);
   opacity: 1;
 }
 .delete {
   font: inherit;
   font-size: 0.8rem;
   padding: 0.35rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: transparent;
   color: inherit;

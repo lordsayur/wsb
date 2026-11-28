@@ -110,7 +110,7 @@ defineExpose({ fail: (message: string) => (error.value = message) })
   gap: 0.75rem;
   padding: 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .row {
@@ -131,7 +131,7 @@ textarea {
   font: inherit;
   font-size: 0.9rem;
   padding: 0.5rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--fg);
@@ -148,7 +148,7 @@ textarea {
   font-weight: 700;
   padding: 0.5rem 0.9rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-fg);
   cursor: pointer;
@@ -159,6 +159,6 @@ textarea {
 }
 .error {
   font-size: 0.8rem;
-  color: #ef4444;
+  color: var(--danger);
 }
 </style>

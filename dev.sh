@@ -2,11 +2,12 @@
 # Start the wsb stack inside the devcontainer and expose it publicly.
 #
 # Usage:
-#   ./dev.sh develop    # web dev (:5173) + Storybook (:6006), both exposed
+#   ./dev.sh develop    # web dev (:5173) + Storybook (:6006) + built public preview (:3000), all exposed
 #   ./dev.sh app        # web dev only
+#   ./dev.sh preview    # built public preview only
 #   ./dev.sh storybook  # Storybook only
 #   ./dev.sh routeup    # public routes only
-#   ./dev.sh stop       # stop dev servers and routes
+#   ./dev.sh stop       # stop dev servers, preview and routes
 #
 # Safe to re-run: each step stops any server already on its port, then restarts.
 set -euo pipefail
@@ -34,11 +35,17 @@ if [ "$(id -u)" = "0" ]; then
 fi
 
 APP_PORT="${APP_PORT:-5173}"
+# specs/web/spec.md — the public route serves a built preview, not the Vite dev
+# server: the routeup edge rate-limits a dev page load (~470 module requests)
+# with 429, which leaves the page unhydrated. The build makes ~70 requests.
+# HMR stays on APP_PORT locally (https://wsb.localhost:8443).
+PREVIEW_PORT="${PREVIEW_PORT:-3000}"
 STORYBOOK_PORT="${STORYBOOK_PORT:-6006}"
 APP_ROUTE="${APP_ROUTE:-wsb}"
 STORYBOOK_ROUTE="${STORYBOOK_ROUTE:-wsb-storyboook}"
 LOG_DIR="${LOG_DIR:-/tmp}"
 APP_LOG="$LOG_DIR/wsb-dev.log"
+PREVIEW_LOG="$LOG_DIR/wsb-preview.log"
 STORYBOOK_LOG="$LOG_DIR/wsb-storybook.log"
 
 # A log left behind by a root-run server blocks the rewrite; take it back.
@@ -98,6 +105,25 @@ start_app() {
   wait_for_http "http://127.0.0.1:${APP_PORT}/" "app" 120
 }
 
+# The public route must not be the Vite dev server: the routeup edge rate-limits
+# its per-module flood (429), so build and serve the bundled output instead.
+start_preview() {
+  stop_port "$PREVIEW_PORT"
+  sleep 1
+  claim_log "$PREVIEW_LOG"
+  echo "preview: building the app for the public route"
+  if ! pnpm --filter web build >> "$PREVIEW_LOG" 2>&1; then
+    echo "preview: build failed (see $PREVIEW_LOG)" >&2
+    return 1
+  fi
+  echo "preview: nuxt preview on :${PREVIEW_PORT} (log: $PREVIEW_LOG)"
+  setsid nohup pnpm --filter web exec nuxt preview \
+    --host 0.0.0.0 --port "$PREVIEW_PORT" --dotenv=../../.env \
+    >> "$PREVIEW_LOG" 2>&1 < /dev/null &
+  disown
+  wait_for_http "http://127.0.0.1:${PREVIEW_PORT}/" "preview" 180
+}
+
 start_storybook() {
   stop_port "$STORYBOOK_PORT"
   sleep 1
@@ -122,7 +148,7 @@ start_route() {
 }
 
 start_routes() {
-  start_route "$APP_ROUTE" "$APP_PORT"
+  start_route "$APP_ROUTE" "$PREVIEW_PORT"
   start_route "$STORYBOOK_ROUTE" "$STORYBOOK_PORT"
 }
 
@@ -132,20 +158,26 @@ stop_all() {
   "$bin" stop "$APP_ROUTE" >/dev/null 2>&1 || true
   "$bin" stop "$STORYBOOK_ROUTE" >/dev/null 2>&1 || true
   stop_port "$APP_PORT"
+  stop_port "$PREVIEW_PORT"
   stop_port "$STORYBOOK_PORT"
-  echo "stopped app, storybook, and routes"
+  echo "stopped app, preview, storybook, and routes"
 }
 
 case "${1:-develop}" in
   develop)
     start_app
     start_storybook
+    start_preview
     start_routes
-    echo "public: https://${APP_ROUTE}.try.routeup.dev"
+    echo "local:  https://${APP_ROUTE}.localhost:8443 (HMR, dev server)"
+    echo "public: https://${APP_ROUTE}.try.routeup.dev (built preview)"
     echo "public: https://${STORYBOOK_ROUTE}.try.routeup.dev"
     ;;
   app)
     start_app
+    ;;
+  preview)
+    start_preview
     ;;
   storybook)
     start_storybook
@@ -157,7 +189,7 @@ case "${1:-develop}" in
     stop_all
     ;;
   *)
-    echo "usage: $0 [develop|app|storybook|routeup|stop]" >&2
+    echo "usage: $0 [develop|app|preview|storybook|routeup|stop]" >&2
     exit 2
     ;;
 esac

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import NotificationItem from '~/components/molecules/NotificationItem.vue'
+import PageShell from '~/components/atoms/PageShell.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import { formatDate } from '@wsb/core'
 import { announcementText } from '@wsb/data/notifications'
@@ -48,68 +49,51 @@ useSeoMeta({ title: () => t('notifications.title') })
 </script>
 
 <template>
-  <div class="page">
-    <main class="content">
-      <PageHeader
-        :title="t('notifications.title')"
-        :intro="t('notifications.intro')"
+  <PageShell>
+    <PageHeader
+      :title="t('notifications.title')"
+      :intro="t('notifications.intro')"
+    />
+
+    <p v-if="state !== 'ready'" class="state" role="status">
+      {{ t('state.loading') }}
+    </p>
+
+    <p v-else-if="isEmpty" class="state">{{ t('notifications.empty') }}</p>
+
+    <div v-else class="list">
+      <NotificationItem
+        v-for="item in versionItems"
+        :key="`version-${item.version}`"
+        kind="version"
+        :kind-label="t('notifications.versionKind')"
+        :title="item.title"
+        :body="item.body"
+        :changes="item.changes"
+        :date="item.date"
+        :date-label="dateLabel(item.date)"
+        link="/changelog"
+        :link-label="t('notifications.viewChanges')"
       />
+      <NotificationItem
+        v-for="item in announcementItems"
+        :key="`announcement-${item.id}`"
+        kind="announcement"
+        :kind-label="t('notifications.announcementKind')"
+        :title="item.title"
+        :body="item.body"
+        :date="item.date"
+        :date-label="dateLabel(item.date)"
+        :link="item.link || undefined"
+        :link-label="t('notifications.openLink')"
+      />
+    </div>
 
-      <p v-if="state !== 'ready'" class="state" role="status">
-        {{ t('state.loading') }}
-      </p>
-
-      <p v-else-if="isEmpty" class="state">{{ t('notifications.empty') }}</p>
-
-      <div v-else class="list">
-        <NotificationItem
-          v-for="item in versionItems"
-          :key="`version-${item.version}`"
-          kind="version"
-          :kind-label="t('notifications.versionKind')"
-          :title="item.title"
-          :body="item.body"
-          :changes="item.changes"
-          :date="item.date"
-          :date-label="dateLabel(item.date)"
-          link="/changelog"
-          :link-label="t('notifications.viewChanges')"
-        />
-        <NotificationItem
-          v-for="item in announcementItems"
-          :key="`announcement-${item.id}`"
-          kind="announcement"
-          :kind-label="t('notifications.announcementKind')"
-          :title="item.title"
-          :body="item.body"
-          :date="item.date"
-          :date-label="dateLabel(item.date)"
-          :link="item.link || undefined"
-          :link-label="t('notifications.openLink')"
-        />
-      </div>
-
-    </main>
-  </div>
+  </PageShell>
 </template>
 
 <style scoped>
-.page {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  justify-content: center;
-  padding: 0 1rem 2rem;
-  overflow-y: auto;
-}
-.content {
-  width: 100%;
-  max-width: 34rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-top: 0.75rem;
-}.state {
+.state {
   margin: 0;
   opacity: 0.75;
 }

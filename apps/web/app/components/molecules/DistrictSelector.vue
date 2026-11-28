@@ -45,7 +45,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
   display: flex;
   height: var(--control-h);
   padding: 0.2rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -57,7 +57,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
   line-height: 1.05;
   padding: 0 0.15rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fg);
   cursor: pointer;

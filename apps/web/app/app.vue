@@ -3,11 +3,38 @@
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+
+  <!-- specs/web/spec.md — install: every page nudges a browser visitor once,
+       and the action falls back to add-to-home-screen steps where the browser
+       cannot prompt. Dismissal is remembered on the device. -->
+  <ClientOnly>
+    <InstallPrompt
+      :show="install.showBanner.value"
+      :message="t('install.message')"
+      :action-label="t('install.action')"
+      :dismiss-label="t('install.notNow')"
+      @install="install.requestInstall"
+      @dismiss="install.dismissBanner"
+    />
+    <InstallHelp
+      :show="install.helpOpen.value"
+      :title="install.helpTitle.value"
+      :steps="install.helpSteps.value"
+      :close-label="t('install.close')"
+      @close="install.closeHelp"
+    />
+  </ClientOnly>
 </template>
 
 <script setup lang="ts">
 // specs/web/spec.md — link previews: absolute Open Graph/Twitter metadata.
+import InstallPrompt from '~/components/molecules/InstallPrompt.vue'
+import InstallHelp from '~/components/molecules/InstallHelp.vue'
+import { providePwaInstall } from '~/composables/usePwaInstall'
+
 const { t, locale, localeProperties } = useI18n()
+// One shared install state for the banner here and the menu entries below it.
+const install = providePwaInstall()
 const origin = useRequestURL().origin
 const { theme, primary } = useTheme()
 const { handMode } = useSettings()

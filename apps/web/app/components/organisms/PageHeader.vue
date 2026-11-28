@@ -49,6 +49,7 @@ defineProps<{
   flex-direction: column;
   gap: 0.5rem;
   padding: 0.6rem 0 0.8rem;
+  /* slop-ok: sticky header blurs the content that scrolls beneath it */
   background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);

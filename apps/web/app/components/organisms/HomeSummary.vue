@@ -1,5 +1,10 @@
 <template>
-  <section ref="rootEl" class="dashboard" :class="{ 'is-wall': background === 'wall' }">
+  <section
+    ref="rootEl"
+    class="dashboard"
+    :class="{ 'is-wall': background === 'wall' }"
+    :style="{ '--band-share': `${TEXT_SHARE * 100}%` }"
+  >
     <SummaryBackdrop :style="background" />
 
     <!-- The wall is client-only and sits over the CSS bands above, so the text
@@ -73,7 +78,7 @@ import DayStatus from '../molecules/DayStatus.vue'
 import PageIndicator from '../molecules/PageIndicator.vue'
 import TimeText from '../atoms/TimeText.vue'
 import SummaryBackdrop from './SummaryBackdrop.vue'
-import type { BackgroundStyle } from '~/utils/background'
+import { TEXT_SHARE, type BackgroundStyle } from '~/utils/background'
 
 // specs/web/spec.md — the 3D scene is its own chunk: a reader on the aurora (or
 // without WebGL) never downloads three.js, and the wall arrives after paint.
@@ -111,7 +116,7 @@ const props = withDefaults(
     /** Which slide the dots mark as current. */
     current?: string
     /** Accessible name for the dots. */
-    pagesLabel?: string
+    pagesLabel: string
   }>(),
   {
     status: '',
@@ -125,7 +130,6 @@ const props = withDefaults(
     background: 'wall',
     pages: () => [],
     current: 'summary',
-    pagesLabel: 'Pages',
   },
 )
 
@@ -245,9 +249,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
 }
-/* The wall's cement band is the top 60% of the card. */
+/* The wall's cement band is the top TEXT_SHARE of the card. */
 .dashboard.is-wall .band {
-  flex: 0 0 60%;
+  flex: 0 0 var(--band-share);
 }
 
 /* The card's own top chrome: the basmalah, then the page dots, matching the
@@ -325,7 +329,7 @@ onBeforeUnmount(() => {
 }
 .current-name {
   margin: 0;
-  font-size: clamp(2.4rem, 10vh, 4.4rem);
+  font-size: var(--text-hero);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.02em;
@@ -366,7 +370,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 0.4rem 0.6rem;
   padding: 0.55rem 1.1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--summary-chip-border);
   background: var(--summary-chip);
   backdrop-filter: blur(8px);

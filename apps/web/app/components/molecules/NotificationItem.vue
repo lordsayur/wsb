@@ -42,7 +42,7 @@ withDefaults(
   gap: 0.4rem;
   padding: 0.9rem 1rem;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .item.unread {
@@ -56,7 +56,7 @@ withDefaults(
 }
 .kind {
   padding: 0.12rem 0.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.06em;

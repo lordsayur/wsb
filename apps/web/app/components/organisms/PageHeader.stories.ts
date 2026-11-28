@@ -65,6 +65,22 @@ export const MenuHasEveryDestination: Story = {
   },
 }
 
+export const MenuOffersInstall: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    const install = canvas.getByRole('menuitem', { name: 'Pasang aplikasi' })
+    await expect(install).toBeVisible()
+    await userEvent.click(install)
+    // The steps dialog belongs to the app root, so here only the menu closing
+    // proves the entry was taken.
+    await expect(canvas.getByRole('button', { name: 'Menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  },
+}
+
 export const SettingsReachableFromEveryPage: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)

@@ -85,7 +85,7 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
   color: var(--primary-fg);
   background: var(--primary);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .play.playing {
@@ -104,12 +104,12 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
   color: var(--fg);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
 }
 .skeleton {
   height: 3.25rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   background: linear-gradient(
     90deg,
     var(--surface-2) 25%,
@@ -134,7 +134,7 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
   color: var(--fg);
   background: transparent;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 0.2rem 0.6rem;
   cursor: pointer;
 }
@@ -144,11 +144,6 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
   }
   to {
     background-position: -200% 0;
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 </style>

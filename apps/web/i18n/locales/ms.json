@@ -39,7 +39,8 @@
     "notifications": "Notifikasi",
     "about": "Perihal",
     "feedback": "Maklum balas",
-    "home": "Utama"
+    "home": "Utama",
+    "install": "Pasang aplikasi"
   },
   "source": {
     "label": "Sumber data",
@@ -49,6 +50,22 @@
     "message": "Versi baharu tersedia. Muat semula untuk mengemas kini.",
     "reload": "Muat semula",
     "later": "Kemudian"
+  },
+  "install": {
+    "message": "Pasang Waktu Sembahyang pada skrin utama untuk akses luar talian.",
+    "action": "Pasang",
+    "notNow": "Bukan sekarang",
+    "close": "Tutup",
+    "help": {
+      "title": "Pasang aplikasi",
+      "step1": "Buka menu pelayar anda.",
+      "step2": "Pilih \"Pasang aplikasi\" atau \"Tambah ke skrin utama\".",
+      "step3": "Sahkan untuk memasang.",
+      "iosTitle": "Tambah ke Skrin Utama",
+      "iosStep1": "Ketik butang Kongsi dalam Safari.",
+      "iosStep2": "Tatal dan pilih \"Tambah ke Skrin Utama\".",
+      "iosStep3": "Ketik \"Tambah\" untuk memasang."
+    }
   },
   "duration": {
     "hoursMinutes": "{hours} jam {minutes} minit",
