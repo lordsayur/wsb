@@ -61,7 +61,15 @@ const MOON_INTENSITY = 0.9
 export const TILT_RANGE = 30
 
 /** How far the lamp swings, in wall units, at the edge of the drift. */
-export const LIGHT_SWAY = 0.9
+export const LIGHT_SWAY = 1.3
+
+/**
+ * How far the camera itself rotates at the edge of the drift, radians. A small
+ * tilt on top of the position drift, so the view genuinely turns rather than
+ * only sliding, and the glazed highlights sweep across the tiles as the light
+ * rakes past at a changing angle.
+ */
+export const CAMERA_TILT = 0.12
 
 const clampUnit = (value: number) => Math.min(1, Math.max(-1, value))
 /** Negation turns 0 into -0, which is not the same number to a strict compare. */

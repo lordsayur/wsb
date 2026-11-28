@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.21 — 2026-11-28
+
+- Tilt the wall camera and sharpen its PBR shine so the gyroscope sweep is visible
+
 ## 4.0.0-beta.20 — 2026-11-28
 
 - Configure opusplan workflow (Opus for planning, Sonnet for execution) in .claude/settings.json

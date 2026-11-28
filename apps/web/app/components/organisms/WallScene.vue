@@ -78,7 +78,7 @@
         :roughness="1"
         :metalness="0.1"
         :clearcoat="1"
-        :clearcoat-roughness="0.18"
+        :clearcoat-roughness="0.1"
       />
     </TresMesh>
 
@@ -111,7 +111,7 @@
         :normal-map="railNormalMap"
         :normal-scale="[1, 1]"
         :roughness-map="railRoughMap"
-        :roughness="1"
+        :roughness="0.8"
         :metalness="0"
       />
     </TresMesh>

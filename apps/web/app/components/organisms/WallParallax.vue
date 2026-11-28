@@ -6,14 +6,16 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — the wall's parallax. On a phone the device's tilt eases
-// the camera a few centimetres and swings the lamp with it, so the reader sees
-// the normals and the glazed highlights move as they move; on a pointer it is
-// the mouse. The scene renders on demand, so this rig runs its own animation
-// frame only while the view is still travelling; an idle wall costs no frames.
+// the camera a few centimetres, turns it slightly, and swings the lamp with
+// it, so the reader sees the normals and the glazed highlights sweep across
+// the tiles as they move; on a pointer it is the mouse. The scene renders on
+// demand, so this rig runs its own animation frame only while the view is
+// still travelling; an idle wall costs no frames.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useTres } from '@tresjs/core'
 import { MathUtils, type Object3D } from 'three'
 import {
+  CAMERA_TILT,
   TILT_RANGE,
   WALL_CAMERA_Z,
   lightSway,
@@ -157,14 +159,20 @@ function step(now: number) {
 /**
  * Put the camera and the lamp where this frame's drift says. Both move here,
  * before the invalidation, so the light's new angle is in the frame that is
- * drawn rather than the one after it.
+ * drawn rather than the one after it. The camera also tilts a little, on top
+ * of the position drift, so the view turns rather than only slides, and the
+ * light rakes across the normals at a changing angle as it does.
  */
-function place(cameraObject: { position: { set: (x: number, y: number, z: number) => void } }) {
+function place(cameraObject: {
+  position: { set: (x: number, y: number, z: number) => void }
+  rotation: { set: (x: number, y: number, z: number) => void }
+}) {
   cameraObject.position.set(
     current.x * props.halfWidth * DRIFT,
     current.y * props.halfHeight * DRIFT,
     WALL_CAMERA_Z,
   )
+  cameraObject.rotation.set(-current.y * CAMERA_TILT, current.x * CAMERA_TILT, 0)
   placeLamp()
   invalidate()
 }

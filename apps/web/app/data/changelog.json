@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.20",
+  "version": "4.0.0-beta.21",
   "entries": [
+    {
+      "version": "4.0.0-beta.21",
+      "date": "2026-11-28",
+      "changes": [
+        "Tilt the wall camera and sharpen its PBR shine so the gyroscope sweep is visible"
+      ]
+    },
     {
       "version": "4.0.0-beta.20",
       "date": "2026-11-28",

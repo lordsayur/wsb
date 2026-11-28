@@ -213,8 +213,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   light follows the reader's local clock: warm sun
   (`#ffe5b4`) between 6 AM and 6 PM, cooler moon (`#a3c1ff`) otherwise, with an
   ambient/hemisphere floor so neither band ever goes black. The camera drifts a
-  few centimetres and the lamp swings with it, so the reader sees the relief
-  and the glazed highlights move rather than only the framing. On a phone the
+  few centimetres, tilts slightly, and the lamp swings with it, so the reader
+  sees the relief and the glazed highlights sweep across the tiles rather than
+  only the framing shifting. On a phone the
   drift is the device's `deviceorientation` tilt, measured from the pose the
   wall first appeared in, so it is neutral however the reader holds it, and the
   axes swap when the screen turns on its side; a coarse pointer steers by tilt
@@ -782,12 +783,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       and does not mount without WebGL or under `prefers-reduced-motion`.
 - [ ] The wall's light is warm between 6 AM and 6 PM and cool otherwise; both
       bands stay visible at every hour.
-- [ ] The camera drifts with the pointer and the device tilt without ever
-      showing the edge of either plane.
+- [ ] The camera drifts and tilts with the pointer and the device tilt without
+      ever showing the edge of either plane.
 - [ ] On a phone the drift follows the device tilt, neutral in the pose the
       wall appeared in, and the lamp swings with the view so the relief and the
-      glazed highlights move; on a fine pointer the mouse steers and the lamp
-      swings the same way.
+      glazed highlights sweep visibly across the tiles; on a fine pointer the
+      mouse steers and the lamp swings the same way.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.
