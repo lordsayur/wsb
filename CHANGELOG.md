@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.20 — 2026-11-28
+
+- Configure opusplan workflow (Opus for planning, Sonnet for execution) in .claude/settings.json
+
 ## 4.0.0-beta.19 — 2026-11-28
 
 - Design tokens (radius, spacing, type, danger/success), shared PageShell and Banner, a centred desktop deck column, and the pnpm slop UI gate with the no-ui-slop skill.

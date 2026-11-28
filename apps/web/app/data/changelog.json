@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.19",
+  "version": "4.0.0-beta.20",
   "entries": [
+    {
+      "version": "4.0.0-beta.20",
+      "date": "2026-11-28",
+      "changes": [
+        "Configure opusplan workflow (Opus for planning, Sonnet for execution) in .claude/settings.json"
+      ]
+    },
     {
       "version": "4.0.0-beta.19",
       "date": "2026-11-28",
