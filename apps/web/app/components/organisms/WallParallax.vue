@@ -214,7 +214,10 @@ function wake() {
 
 /**
  * iOS only sends orientation after the reader grants motion access, and only
- * from a gesture. Ask on the first touch, then stop listening for one.
+ * from a gesture. It has to be a `click`: WebKit does not count a bare
+ * `pointerdown` as a qualifying activation, so the request silently does
+ * nothing and no prompt ever appears. Ask on the first click, then stop
+ * listening for one.
  */
 function motionPermission(): (() => Promise<string>) | null {
   if (typeof DeviceOrientationEvent === 'undefined') return null
@@ -237,7 +240,7 @@ onMounted(() => {
   window.addEventListener('pointerleave', onPointerLeave)
   window.addEventListener('deviceorientation', onOrientation)
   if (motionPermission()) {
-    window.addEventListener('pointerdown', askForMotion, { once: true, passive: true })
+    window.addEventListener('click', askForMotion, { once: true })
   }
 })
 
@@ -246,6 +249,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('pointermove', onPointerMove)
   window.removeEventListener('pointerleave', onPointerLeave)
   window.removeEventListener('deviceorientation', onOrientation)
-  window.removeEventListener('pointerdown', askForMotion)
+  window.removeEventListener('click', askForMotion)
 })
 </script>

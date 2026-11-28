@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.22 — 2026-11-28
+
+- Ask for iOS motion permission on click, not pointerdown, so the gyroscope tilt actually prompts and works on iPhone Safari
+
 ## 4.0.0-beta.21 — 2026-11-28
 
 - Tilt the wall camera and sharpen its PBR shine so the gyroscope sweep is visible
