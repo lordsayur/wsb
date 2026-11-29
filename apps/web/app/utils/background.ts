@@ -78,6 +78,19 @@ export const GLINT_BASE: [number, number, number] = [0, -0.6, 3]
  *  is to slide across the tiles as the reader tilts. */
 export const GLINT_SWAY = 0.9
 
+/**
+ * The hanging lamp, used instead of the sun/moon arc in dark mode: one warm
+ * pool of light from overhead rather than a light that reaches the whole
+ * wall evenly. It swings by the same tilt the sun/moon lamp does (it takes
+ * the same rig slot), but its falloff — `CEILING_LAMP_DISTANCE` cuts it off,
+ * `CEILING_LAMP_DECAY` is the physically-correct inverse-square falloff — is
+ * what actually leaves the corners of the frame in the dark.
+ */
+export const CEILING_LAMP_COLOR = '#ffcd8c'
+export const CEILING_LAMP_BASE: [number, number, number] = [0, 1.4, 2]
+export const CEILING_LAMP_DISTANCE = 6
+export const CEILING_LAMP_DECAY = 2
+
 const clampUnit = (value: number) => Math.min(1, Math.max(-1, value))
 /** Negation turns 0 into -0, which is not the same number to a strict compare. */
 const negate = (value: number) => (value === 0 ? 0 : -value)

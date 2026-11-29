@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.28 — 2026-11-29
+
+- Add a dark-mode hanging lamp for the wall, replacing the sun/moon arc with an uneven pool of light
+
 ## 4.0.0-beta.27 — 2026-11-29
 
 - Soften the sun glint so the tile colour and roughness show through it

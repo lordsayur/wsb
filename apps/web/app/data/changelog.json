@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.27",
+  "version": "4.0.0-beta.28",
   "entries": [
+    {
+      "version": "4.0.0-beta.28",
+      "date": "2026-11-29",
+      "changes": [
+        "Add a dark-mode hanging lamp for the wall, replacing the sun/moon arc with an uneven pool of light"
+      ]
+    },
     {
       "version": "4.0.0-beta.27",
       "date": "2026-11-29",

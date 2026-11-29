@@ -138,6 +138,26 @@ export const WallNight: Story = {
   },
 }
 
+// spec: the app's dark theme replaces the sun/moon arc entirely with a single
+// hanging lamp, whatever the hour — the reader's theme choice wins over the
+// clock, and the lamp's falloff leaves the frame's edges unlit.
+export const WallDarkMode: Story = {
+  args: { background: 'wall', hour: 9, darkMode: true },
+  parameters: { clientOnly: true },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.dashboard')).toHaveClass(
+      'is-wall',
+    )
+    await waitFor(
+      () => expect(canvasElement.querySelector('.wall canvas')).toBeTruthy(),
+      { timeout: 10_000 },
+    )
+    await expect(
+      canvasElement.querySelector('.wall-scene')?.getAttribute('data-light'),
+    ).toBe('lamp')
+  },
+}
+
 export const NextSoon: Story = {
   args: { countdown: '10 minit lagi', nextSoon: true },
   play: async ({ canvasElement }) => {

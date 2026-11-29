@@ -1,5 +1,5 @@
 <template>
-  <div class="wall-scene" :data-light="light.kind">
+  <div class="wall-scene" :data-light="isDark ? 'lamp' : light.kind">
     <TresCanvas
       class="wall-canvas"
       :alpha="true"
@@ -13,47 +13,73 @@
     >
     <TresPerspectiveCamera :args="[WALL_FOV, 1, 0.1, 60]" :position="[0, 0, WALL_CAMERA_Z]" />
 
-    <!-- Ambient floor: the wall is never pitch black, whatever the hour. -->
-    <TresAmbientLight :intensity="0.9" />
-    <TresHemisphereLight :args="['#fff4e3', '#6b4d33', 0.55]" />
+    <!-- Ambient floor. In dark mode this is deliberately low: the hanging
+         lamp's own pool of light is what reads, not an evenly lit wall. -->
+    <TresAmbientLight :intensity="isDark ? 0.16 : 0.9" />
+    <TresHemisphereLight :args="['#fff4e3', '#6b4d33', isDark ? 0.08 : 0.55]" />
 
-    <!-- The sun by day, the moon by night, moved by the reader's own clock and
-         swayed with the view, so the rails and tiles show their relief as you
-         move. It casts the rail's shadow; the bias keeps the thin trim clean. -->
-    <TresDirectionalLight
+    <template v-if="!isDark">
+      <!-- The sun by day, the moon by night, moved by the reader's own clock
+           and swayed with the view, so the rails and tiles show their relief
+           as you move. It casts the rail's shadow; the bias keeps the thin
+           trim clean. -->
+      <TresDirectionalLight
+        ref="lamp"
+        :color="light.color"
+        :intensity="light.intensity"
+        :position="light.position"
+        cast-shadow
+        :shadow-camera-left="-9"
+        :shadow-camera-right="9"
+        :shadow-camera-top="5"
+        :shadow-camera-bottom="-5"
+        :shadow-camera-near="0.5"
+        :shadow-camera-far="16"
+        :shadow-mapSize-width="1024"
+        :shadow-mapSize-height="1024"
+        :shadow-bias="-0.0004"
+        :shadow-normal-bias="0.0015"
+      />
+      <!-- A soft fill from below so the tiles keep their colour in shadow. -->
+      <TresDirectionalLight
+        color="#fff6ea"
+        :intensity="0.5"
+        :position="[-2.4, -1.8, 3.2]"
+      />
+
+      <!-- The glint: the lamp's own arc swings far too wide of the camera's
+           axis for its reflection to ever be in frame, so this stands in for
+           it — the sun or moon's actual reflection off the glaze, close
+           enough to the view to be visible and sliding across the tiles as
+           the reader tilts. No shadow of its own; it only needs to be seen,
+           not cast. -->
+      <TresDirectionalLight
+        ref="glint"
+        :color="light.color"
+        :intensity="glintIntensity"
+        :position="GLINT_BASE"
+      />
+    </template>
+
+    <!-- Dark mode: a single hanging lamp instead of the sun/moon arc. It has
+         a real falloff (distance + decay), unlike a directional light, so the
+         pool of light it casts does not reach every corner of the frame —
+         and that falloff is itself what catches the glaze's shine, so there
+         is no separate glint light here. -->
+    <TresPointLight
+      v-else
       ref="lamp"
-      :color="light.color"
-      :intensity="light.intensity"
-      :position="light.position"
+      :color="CEILING_LAMP_COLOR"
+      :intensity="20"
+      :distance="CEILING_LAMP_DISTANCE"
+      :decay="CEILING_LAMP_DECAY"
       cast-shadow
-      :shadow-camera-left="-9"
-      :shadow-camera-right="9"
-      :shadow-camera-top="5"
-      :shadow-camera-bottom="-5"
-      :shadow-camera-near="0.5"
-      :shadow-camera-far="16"
+      :shadow-camera-near="0.3"
+      :shadow-camera-far="8"
       :shadow-mapSize-width="1024"
       :shadow-mapSize-height="1024"
       :shadow-bias="-0.0004"
       :shadow-normal-bias="0.0015"
-    />
-    <!-- A soft fill from below so the tiles keep their colour in shadow. -->
-    <TresDirectionalLight
-      color="#fff6ea"
-      :intensity="0.5"
-      :position="[-2.4, -1.8, 3.2]"
-    />
-
-    <!-- The glint: the lamp's own arc swings far too wide of the camera's axis
-         for its reflection to ever be in frame, so this stands in for it —
-         the sun or moon's actual reflection off the glaze, close enough to
-         the view to be visible and sliding across the tiles as the reader
-         tilts. No shadow of its own; it only needs to be seen, not cast. -->
-    <TresDirectionalLight
-      ref="glint"
-      :color="light.color"
-      :intensity="glintIntensity"
-      :position="GLINT_BASE"
     />
 
     <!-- Top band: matte peach cement; the prayer text sits over this one. A
@@ -133,7 +159,7 @@
     <WallParallax
       :reduced-motion="reducedMotion"
       :lamp="lamp"
-      :lamp-base="light.position"
+      :lamp-base="isDark ? CEILING_LAMP_BASE : light.position"
       :glint="glint"
       :glint-base="GLINT_BASE"
     />
@@ -158,6 +184,10 @@ import {
 } from 'three'
 import WallParallax from './WallParallax.vue'
 import {
+  CEILING_LAMP_BASE,
+  CEILING_LAMP_COLOR,
+  CEILING_LAMP_DECAY,
+  CEILING_LAMP_DISTANCE,
   GLINT_BASE,
   RAIL_BITE,
   RAIL_DEPTH,
@@ -182,7 +212,15 @@ const props = defineProps<{
    * morning and night looks are deterministic; absent, the reader's clock wins.
    */
   hour?: number
+  /**
+   * The app's own light/dark theme, not the wall's time-of-day arc. In dark
+   * mode the sun/moon arc is replaced entirely by the hanging lamp: the
+   * reader's theme choice wins over the clock.
+   */
+  darkMode?: boolean
 }>()
+
+const isDark = computed(() => !!props.darkMode)
 
 const top = useTexture('/wall/top.webp')
 const topNormal = useTexture('/wall/top-normal.webp')
