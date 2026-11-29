@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.27 — 2026-11-29
+
+- Soften the sun glint so the tile colour and roughness show through it
+
 ## 4.0.0-beta.26 — 2026-11-29
 
 - Centre the sun glint on the tile at rest and make it shine brighter
