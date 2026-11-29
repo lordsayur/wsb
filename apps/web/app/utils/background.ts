@@ -72,6 +72,18 @@ export const LIGHT_SWAY = 1.1
  */
 export const CAMERA_TILT = 0.02
 
+/**
+ * The glint's rest position: almost dead ahead of the camera, in wall units,
+ * so its tight specular hotspot already lands in view. The lamp's own arc
+ * swings far too wide off the camera's axis for its highlight to ever be in
+ * frame; the glint is the reader's one visible reflection of it, standing in
+ * for the sun (or moon) bouncing off the glaze.
+ */
+export const GLINT_BASE: [number, number, number] = [0, 0.2, 3.5]
+/** How far the glint sways at the edge of the drift — the whole point of it
+ *  is to slide across the tiles as the reader tilts. */
+export const GLINT_SWAY = 0.9
+
 const clampUnit = (value: number) => Math.min(1, Math.max(-1, value))
 /** Negation turns 0 into -0, which is not the same number to a strict compare. */
 const negate = (value: number) => (value === 0 ? 0 : -value)

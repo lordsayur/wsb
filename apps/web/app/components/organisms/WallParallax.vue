@@ -16,6 +16,7 @@ import { useTres } from '@tresjs/core'
 import { MathUtils, type Object3D } from 'three'
 import {
   CAMERA_TILT,
+  GLINT_SWAY,
   TILT_RANGE,
   WALL_CAMERA_Z,
   lightSway,
@@ -35,6 +36,13 @@ const props = defineProps<{
    */
   lamp?: Object3D | null
   lampBase?: [number, number, number]
+  /**
+   * The glint: a second light standing close to the camera's own axis, so its
+   * reflection off the glaze is actually in view. Swayed the same way, from
+   * its own rest position rather than the lamp's wide arc.
+   */
+  glint?: Object3D | null
+  glintBase?: [number, number, number]
 }>()
 
 /** How far the view drifts, as a share of the wall's half-extent. */
@@ -174,6 +182,7 @@ function place(cameraObject: {
   )
   cameraObject.rotation.set(-current.y * CAMERA_TILT, current.x * CAMERA_TILT, 0)
   placeLamp()
+  placeGlint()
   invalidate()
 }
 
@@ -184,6 +193,19 @@ function placeLamp() {
   if (!lamp || !base) return
   const offset = lightSway(current.x, current.y)
   lamp.position.set(
+    base[0] + offset[0],
+    base[1] + offset[1],
+    base[2] + offset[2],
+  )
+}
+
+/** The glint's rest position with this frame's (larger) sway added to it. */
+function placeGlint() {
+  const glint = props.glint
+  const base = props.glintBase
+  if (!glint || !base) return
+  const offset = lightSway(current.x, current.y, GLINT_SWAY)
+  glint.position.set(
     base[0] + offset[0],
     base[1] + offset[1],
     base[2] + offset[2],

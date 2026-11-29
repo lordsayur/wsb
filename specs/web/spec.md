@@ -212,10 +212,15 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   the   line it belongs to. A directional
   light follows the reader's local clock: warm sun
   (`#ffe5b4`) between 6 AM and 6 PM, cooler moon (`#a3c1ff`) otherwise, with an
-  ambient/hemisphere floor so neither band ever goes black. The camera drifts a
-  few centimetres, tilts slightly, and the lamp swings with it, so the reader
-  sees the relief and the glazed highlights sweep across the tiles rather than
-  only the framing shifting. On a phone the
+  ambient/hemisphere floor so neither band ever goes black. A second light, the
+  glint, stands in for that same sun or moon's own reflection off the glaze:
+  the lamp's arc swings far too wide of the camera's near-fixed axis for its
+  highlight to ever be in frame, so the glint rests close to that axis instead
+  and carries the lamp's colour. The camera drifts a few centimetres, tilts
+  slightly, and both lights sway with it — the lamp's arc-relative sway shows
+  the relief, the glint's larger sway slides its reflection across the tiles —
+  so the reader sees the glazed highlights sweep rather than only the framing
+  shifting. On a phone the
   drift is the device's `deviceorientation` tilt, measured from the pose the
   wall first appeared in, so it is neutral however the reader holds it, and the
   axes swap when the screen turns on its side; a coarse pointer steers by tilt

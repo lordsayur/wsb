@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.24 — 2026-11-29
+
+- Add a dedicated glint light near the camera axis so the sun/moon reflection actually sweeps across the glazed tiles with tilt
+
 ## 4.0.0-beta.23 — 2026-11-29
 
 - Enlarge the wall plane and tone down the tilt so only the light reflection sweeps, not the whole view

@@ -44,6 +44,18 @@
       :position="[-2.4, -1.8, 3.2]"
     />
 
+    <!-- The glint: the lamp's own arc swings far too wide of the camera's axis
+         for its reflection to ever be in frame, so this stands in for it —
+         the sun or moon's actual reflection off the glaze, close enough to
+         the view to be visible and sliding across the tiles as the reader
+         tilts. No shadow of its own; it only needs to be seen, not cast. -->
+    <TresDirectionalLight
+      ref="glint"
+      :color="light.color"
+      :intensity="glintIntensity"
+      :position="GLINT_BASE"
+    />
+
     <!-- Top band: matte peach cement; the prayer text sits over this one. -->
     <TresMesh
       v-if="topMap"
@@ -78,7 +90,7 @@
         :roughness="1"
         :metalness="0.1"
         :clearcoat="1"
-        :clearcoat-roughness="0.1"
+        :clearcoat-roughness="0.22"
       />
     </TresMesh>
 
@@ -122,6 +134,8 @@
       :reduced-motion="reducedMotion"
       :lamp="lamp"
       :lamp-base="light.position"
+      :glint="glint"
+      :glint-base="GLINT_BASE"
     />
     </TresCanvas>
   </div>
@@ -144,6 +158,7 @@ import {
 } from 'three'
 import WallParallax from './WallParallax.vue'
 import {
+  GLINT_BASE,
   RAIL_BITE,
   RAIL_DEPTH,
   RAIL_HEIGHT,
@@ -300,6 +315,10 @@ const light = computed<WallLight>(() =>
  * camera, so the angle the reader sees already includes the drift.
  */
 const lamp = ref<Object3D | null>(null)
+
+/** The glint: same rig, its own near-axis rest position (see GLINT_BASE). */
+const glint = ref<Object3D | null>(null)
+const glintIntensity = computed(() => (light.value.kind === 'sun' ? 1.1 : 0.5))
 
 let clock = 0
 
