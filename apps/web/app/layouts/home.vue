@@ -369,6 +369,7 @@ provideHomeDeck({
   date,
   dates,
   weekday,
+  entries,
   currentName,
   currentTime,
   nextName,

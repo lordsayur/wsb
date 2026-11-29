@@ -21,40 +21,63 @@ describe('background choice', () => {
 })
 
 describe('wall light', () => {
-  it('is the sun through the day and the moon at night', () => {
-    expect(wallLight(6).kind).toBe('sun')
-    expect(wallLight(12).kind).toBe('sun')
-    expect(wallLight(17.99).kind).toBe('sun')
-    expect(wallLight(18).kind).toBe('moon')
-    expect(wallLight(0).kind).toBe('moon')
-    expect(wallLight(5.99).kind).toBe('moon')
+  // A representative day: syuruk 6:00, asar 15:30, maghrib 18:15, subuh 5:00.
+  const bounds = {
+    syuruk: 6 * 60,
+    asar: 15 * 60 + 30,
+    maghrib: 18 * 60 + 15,
+    subuh: 5 * 60,
+  }
+
+  it('is the sun from syuruk to maghrib, the moon the rest of the day', () => {
+    expect(wallLight(bounds.syuruk, bounds).kind).toBe('sun')
+    expect(wallLight(bounds.asar, bounds).kind).toBe('sun')
+    expect(wallLight(bounds.maghrib - 1, bounds).kind).toBe('sun')
+    expect(wallLight(bounds.maghrib, bounds).kind).toBe('moon')
+    expect(wallLight(bounds.subuh, bounds).kind).toBe('moon')
+    expect(wallLight(bounds.syuruk - 1, bounds).kind).toBe('moon')
   })
 
-  it('puts the sun overhead at noon and the moon overhead at midnight', () => {
-    const noon = wallLight(12)
-    expect(noon.position[0]).toBeCloseTo(0)
-    expect(noon.position[1]).toBeCloseTo(2.6)
-
-    const midnight = wallLight(0)
-    expect(midnight.position[0]).toBeCloseTo(0)
-    expect(midnight.position[1]).toBeCloseTo(2.2)
+  it('holds the sun at its set position from asar through dusk', () => {
+    const atAsar = wallLight(bounds.asar, bounds)
+    const midDusk = wallLight(bounds.asar + 30, bounds)
+    expect(midDusk.position).toEqual(atAsar.position)
   })
 
-  it('moves the sun from one side to the other across the day', () => {
-    expect(wallLight(6.5).position[0]).toBeLessThan(0)
-    expect(wallLight(17.5).position[0]).toBeGreaterThan(0)
+  it('holds the moon at its set position from subuh through dawn', () => {
+    const atSubuh = wallLight(bounds.subuh, bounds)
+    const preDawn = wallLight(bounds.subuh + 30, bounds)
+    expect(preDawn.position).toEqual(atSubuh.position)
+  })
+
+  it('puts the sun overhead at the midpoint between syuruk and asar', () => {
+    const mid = wallLight((bounds.syuruk + bounds.asar) / 2, bounds)
+    expect(mid.position[0]).toBeCloseTo(0)
+    expect(mid.position[1]).toBeCloseTo(2.6)
+  })
+
+  it('moves the sun from one side to the other between syuruk and asar', () => {
+    expect(wallLight(bounds.syuruk + 1, bounds).position[0]).toBeLessThan(0)
+    expect(wallLight(bounds.asar - 1, bounds).position[0]).toBeGreaterThan(0)
   })
 
   it('keeps the body above the wall all day', () => {
-    for (let hour = 0; hour < 24; hour += 0.5) {
-      expect(wallLight(hour).position[1]).toBeGreaterThan(0)
+    for (let minute = 0; minute < 1440; minute += 30) {
+      expect(wallLight(minute, bounds).position[1]).toBeGreaterThan(0)
     }
   })
 
   it('warms the day and cools the night', () => {
-    expect(wallLight(10).color).toBe('#ffe5b4')
-    expect(wallLight(22).color).toBe('#a3c1ff')
-    expect(wallLight(10).intensity).toBeGreaterThan(wallLight(22).intensity)
+    expect(wallLight(bounds.asar, bounds).color).toBe('#ffe5b4')
+    expect(wallLight(bounds.subuh, bounds).color).toBe('#a3c1ff')
+    expect(wallLight(bounds.asar, bounds).intensity).toBeGreaterThan(
+      wallLight(bounds.subuh, bounds).intensity,
+    )
+  })
+
+  it('falls back to a sensible default when no boundaries are given', () => {
+    expect(wallLight(12 * 60).kind).toBe('sun')
+    expect(wallLight(0).kind).toBe('moon')
   })
 })
 

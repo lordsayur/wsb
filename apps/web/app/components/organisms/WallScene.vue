@@ -167,12 +167,13 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — the summary's 3D wall: a peach cement band carrying the
-// text over a glazed Islamic tile band, lit by the reader's local clock, with a
-// small parallax from the pointer and the phone's tilt. Client-only: it mounts
-// after the CSS backdrop has already painted, and renders on demand.
+// text over a glazed Islamic tile band, lit by the day's own prayer times,
+// with a small parallax from the pointer and the phone's tilt. Client-only:
+// it mounts after the CSS backdrop has already painted, and renders on demand.
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { TresCanvas } from '@tresjs/core'
 import { useTexture } from '@tresjs/cientos'
+import { bruneiNow } from '@wsb/core'
 import {
   NoToneMapping,
   RepeatWrapping,
@@ -186,6 +187,7 @@ import {
   CEILING_LAMP_COLOR,
   CEILING_LAMP_DECAY,
   CEILING_LAMP_DISTANCE,
+  DEFAULT_WALL_BOUNDS,
   GLINT_BASE,
   RAIL_BITE,
   RAIL_DEPTH,
@@ -197,7 +199,7 @@ import {
   coverRepeat,
   railRepeats,
   wallLight,
-  wallLightAt,
+  type PrayerBoundaries,
   type WallLight,
 } from '~/utils/background'
 
@@ -207,9 +209,16 @@ const props = defineProps<{
   reducedMotion?: boolean
   /**
    * The hour of day to light the wall for. Stories pass a fixed hour so the
-   * morning and night looks are deterministic; absent, the reader's clock wins.
+   * morning and night looks are deterministic; absent, the reader's clock
+   * (Brunei time, not the browser's) wins.
    */
   hour?: number
+  /**
+   * Today's syuruk/asar/maghrib/subuh, minutes since Brunei midnight — the
+   * actual boundaries the sun and moon's arcs run by. Absent, a sensible
+   * default stands in (e.g. before the real times have loaded).
+   */
+  bounds?: PrayerBoundaries
 }>()
 
 const top = useTexture('/wall/top.webp')
@@ -332,10 +341,15 @@ function coverBand(
   }
 }
 
-/** Recomputed every minute: the sun sets and the hanging lamp takes over. */
-const now = ref(new Date())
+/** Recomputed every minute: the sun sets and the hanging lamp takes over.
+ *  Brunei's own clock, not the browser's — the prayer times are Brunei-local
+ *  regardless of where the reader's device thinks it is. */
+const nowMinutes = ref(bruneiNow().minutes)
 const light = computed<WallLight>(() =>
-  typeof props.hour === 'number' ? wallLight(props.hour) : wallLightAt(now.value),
+  wallLight(
+    typeof props.hour === 'number' ? props.hour * 60 : nowMinutes.value,
+    props.bounds ?? DEFAULT_WALL_BOUNDS,
+  ),
 )
 /** By night the hanging lamp replaces the moon; the clock decides, not any
  *  app setting. */
@@ -355,7 +369,7 @@ let clock = 0
 
 onMounted(() => {
   if (typeof props.hour === 'number') return
-  clock = window.setInterval(() => (now.value = new Date()), 60_000)
+  clock = window.setInterval(() => (nowMinutes.value = bruneiNow().minutes), 60_000)
 })
 
 onBeforeUnmount(() => window.clearInterval(clock))

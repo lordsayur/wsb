@@ -18,6 +18,7 @@
           :aspect="aspect"
           :reduced-motion="reducedMotion"
           :hour="hour"
+          :bounds="bounds"
         />
       </div>
     </ClientOnly>
@@ -78,7 +79,11 @@ import DayStatus from '../molecules/DayStatus.vue'
 import PageIndicator from '../molecules/PageIndicator.vue'
 import TimeText from '../atoms/TimeText.vue'
 import SummaryBackdrop from './SummaryBackdrop.vue'
-import { TEXT_SHARE, type BackgroundStyle } from '~/utils/background'
+import {
+  TEXT_SHARE,
+  type BackgroundStyle,
+  type PrayerBoundaries,
+} from '~/utils/background'
 
 // specs/web/spec.md — the 3D scene is its own chunk: a reader on the aurora (or
 // without WebGL) never downloads three.js, and the wall arrives after paint.
@@ -111,6 +116,9 @@ const props = withDefaults(
      * reader's clock; stories pin it so the morning and night looks hold still.
      */
     hour?: number
+    /** Today's syuruk/asar/maghrib/subuh, the wall's actual sun/moon
+     *  boundaries. Absent, a sensible default stands in. */
+    bounds?: PrayerBoundaries
     /** The deck's slides, for the dots the card carries at its own top. */
     pages?: { id: string; label: string }[]
     /** Which slide the dots mark as current. */

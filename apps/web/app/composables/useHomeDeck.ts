@@ -1,5 +1,5 @@
 import { inject, provide, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import type { District, PrayerProgress } from '@wsb/core'
+import type { District, PrayerEntry, PrayerProgress } from '@wsb/core'
 
 // specs/web/spec.md — the home layout owns the day's data and the footer; the
 // slide pages only render it. This is the contract between the two.
@@ -16,6 +16,9 @@ export interface HomeDeckContext {
   date: Ref<string>
   dates: ComputedRef<{ masihi: string; hijri: string }>
   weekday: ComputedRef<string>
+  /** Today's raw prayer times; the summary's wall reads syuruk/asar/maghrib/
+   *  subuh from this to light itself by the day's actual times. */
+  entries: Ref<PrayerEntry[]>
   /** The translated name of the running entry; empty before the first one. */
   currentName: ComputedRef<string>
   /** The running entry's time, display-ready; empty before the first one. */

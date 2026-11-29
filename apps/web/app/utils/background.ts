@@ -127,15 +127,56 @@ export function lightSway(
   return [clampUnit(x) * sway, clampUnit(y) * sway * 0.6, 0]
 }
 
+export interface PrayerBoundaries {
+  /** Each a minute-of-day (0-1439), in the prayer times' own local clock. */
+  syuruk: number
+  asar: number
+  maghrib: number
+  subuh: number
+}
+
 /**
- * The light for a local time: the sun arcs over the wall from 6 AM to 6 PM,
- * the moon over the other half of the day. `hours` is the local hour of day.
+ * Boundary minutes to light the wall by before today's real prayer times have
+ * loaded (or in a story): roughly Brunei's typical rise/set, so there is
+ * never a flash of the wrong look while the real times are still loading.
  */
-export function wallLight(hours: number): WallLight {
-  const local = ((hours % 24) + 24) % 24
-  const day = local >= 6 && local < 18
-  // 0 at the body's rise, 1 at its set.
-  const progress = day ? (local - 6) / 12 : ((local + 6) % 12) / 12
+export const DEFAULT_WALL_BOUNDS: PrayerBoundaries = {
+  syuruk: 6 * 60,
+  asar: 15 * 60 + 30,
+  maghrib: 18 * 60 + 15,
+  subuh: 5 * 60,
+}
+
+const clampUnit01 = (value: number) => Math.min(1, Math.max(0, value))
+
+/** Minutes elapsed from `start` to `at`, wrapping past midnight (0 if equal). */
+const elapsedSince = (start: number, at: number) => (at - start + 1440) % 1440
+
+/** Minutes from `start` to `end`, wrapping past midnight; never zero, so
+ *  dividing by it is always safe even if the two prayer times coincide. */
+const durationBetween = (start: number, end: number) =>
+  Math.max((end - start + 1440) % 1440, 1)
+
+/**
+ * The light for a moment in the day, by the day's own prayer times rather
+ * than a fixed clock split. The sun's arc runs syuruk -> asar, then holds at
+ * its set position for the rest of the afternoon into dusk; the moon's arc
+ * runs maghrib -> subuh, then holds at its set position through the rest of
+ * the pre-dawn dark. Together the two cover the full day with no gap: day is
+ * [syuruk, maghrib), night is everything else. `minuteOfDay` and every bound
+ * are minutes since local midnight (0-1439).
+ */
+export function wallLight(
+  minuteOfDay: number,
+  bounds: PrayerBoundaries = DEFAULT_WALL_BOUNDS,
+): WallLight {
+  const local = ((minuteOfDay % 1440) + 1440) % 1440
+  const { syuruk, asar, maghrib, subuh } = bounds
+  const day = local >= syuruk && local < maghrib
+  // 0 at the body's rise, 1 at its set (then held there until the next arc).
+  const progress = day
+    ? clampUnit01(elapsedSince(syuruk, local) / durationBetween(syuruk, asar))
+    : clampUnit01(elapsedSince(maghrib, local) / durationBetween(maghrib, subuh))
   const angle = Math.PI * progress
   const reach = day ? 2.2 : 1.8
   return {
@@ -148,10 +189,6 @@ export function wallLight(hours: number): WallLight {
       1.6,
     ],
   }
-}
-
-export function wallLightAt(date: Date): WallLight {
-  return wallLight(date.getHours() + date.getMinutes() / 60)
 }
 
 /**

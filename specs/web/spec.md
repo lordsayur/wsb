@@ -210,9 +210,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   Every band's normal map is registered to its own base image: the tiles' comes
   from the same 2752×1536 render as the colour, so each embossed line sits on
   the   line it belongs to. A directional
-  light follows the reader's local clock: warm sun
-  (`#ffe5b4`) between 6 AM and 6 PM, cooler moon (`#a3c1ff`) otherwise, with an
-  ambient/hemisphere floor so neither band ever goes black. A second light, the
+  light follows the day's own prayer times, not a fixed clock split: warm sun
+  (`#ffe5b4`) arcs from syuruk to asar, held at its set position through dusk;
+  cooler moon (`#a3c1ff`) takes over from maghrib (see **The wall by night**),
+  with an ambient/hemisphere floor so neither band ever goes black. A second
+  light, the
   glint, stands in for that same sun or moon's own reflection off the glaze:
   the lamp's arc swings far too wide of the camera's fixed axis for its
   highlight to ever be in frame, so the glint rests close to that axis instead
@@ -227,10 +229,20 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   Both are eased and clamped. The scene renders on demand: it draws when the
   light changes, the size changes or a light is still travelling, and costs no
   frames when idle.
-- **The wall by night.** The clock decides this, the same as the sun/moon
-  split itself — not any app setting. Once `wallLight` turns to its moon hours,
-  the directional moon and its glint are replaced entirely by a single hanging
-  lamp. Unlike the arc's directional light, the lamp has a real falloff — a
+- **Wall day/night split.** Driven by the day's own syuruk, asar, maghrib and
+  subuh — never a fixed clock hour. Day is syuruk up to maghrib; night is
+  everything else, so the two cover the full day with no gap. Within day, the
+  sun's arc itself runs syuruk to asar, then holds at its set position for the
+  rest of the afternoon into dusk; within night, the moon/lamp's arc runs
+  maghrib to subuh, then holds at its set position through the rest of the
+  pre-dawn dark. Before today's real times have loaded (or in a story),
+  `DEFAULT_WALL_BOUNDS` stands in. The comparison runs on Brunei's own clock
+  (`bruneiNow`), not the reader's device time zone, since the prayer times
+  themselves are Brunei-local.
+- **The wall by night.** The day's own prayer times decide this — not any app
+  setting. Once the clock passes maghrib, the directional moon and its glint
+  are replaced entirely by a single hanging lamp, through to syuruk the next
+  morning. Unlike the arc's directional light, the lamp has a real falloff — a
   distance cutoff and inverse-square decay — so it casts an actual pool of warm
   light rather than reaching the whole wall evenly; the ambient and hemisphere
   floor are turned down to match, so the frame's corners are deliberately left
@@ -503,9 +515,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Theme controls are labelled via translation keys; palette names are
   translation keys.
 - The app's light/dark theme has no bearing on the summary's wall: that runs
-  off the reader's clock (see **The wall by night**), not this setting. The
-  wall's own cement/tile colours stay fixed real-world colours regardless of
-  theme.
+  off the day's own prayer times (see **Wall day/night split**), not this
+  setting. The wall's own cement/tile colours stay fixed real-world colours
+  regardless of theme.
 
 ### Data source
 
@@ -799,18 +811,19 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       summary text is readable with the scene absent.
 - [ ] The scene mounts only on the client, never enters the first-paint bundle,
       and does not mount without WebGL or under `prefers-reduced-motion`.
-- [ ] The wall's light is warm between 6 AM and 6 PM and cool otherwise; both
-      bands stay visible at every hour.
+- [ ] The wall's light is warm from syuruk to maghrib and cool the rest of the
+      day, driven by the day's own prayer times rather than a fixed clock
+      hour; both bands stay visible at every hour.
 - [ ] The camera never moves; the pointer and the device tilt sway the lamp
       and the glint instead, so the plane's edge is never shown.
 - [ ] On a phone the sway follows the device tilt, neutral in the pose the
       wall appeared in, and the lamp and the glint swing with it so the relief
       and the glazed highlights sweep visibly across the tiles, already
       visible at rest; on a fine pointer the mouse steers the same way.
-- [ ] By night (per the clock, not any app setting) the moon is replaced by a
-      single hanging lamp; its falloff leaves the frame unevenly lit rather
-      than reaching every corner, and it still sways with the pointer and the
-      device tilt.
+- [ ] By night (from maghrib to syuruk, per the day's own prayer times, not
+      any app setting) the moon is replaced by a single hanging lamp; its
+      falloff leaves the frame unevenly lit rather than reaching every corner,
+      and it still sways with the pointer and the device tilt.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.

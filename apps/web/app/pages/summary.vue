@@ -15,6 +15,7 @@
     :next-soon="nextSoon"
     :pending-time="t('state.pending')"
     :background="background"
+    :bounds="wallBounds"
     :pages="pages"
     :current="'summary'"
     :pages-label="t('home.pages')"
@@ -23,10 +24,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useSettings } from '~/composables/useSettings'
+import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
 
 // specs/web/spec.md — `/summary` is the dashboard slide: the running entry,
 // then the next one with its countdown. The card is the whole screen, so it
@@ -49,5 +52,19 @@ const {
   nextCountdown,
   passedNote,
   nextSoon,
+  entries,
 } = useHomeDeckContext()
+
+/** The wall's sun/moon boundaries, from today's actual prayer times; a
+ *  missing entry (today's times still loading) falls back to the default. */
+const wallBounds = computed(() => {
+  const minutesOf = (prayer: string) =>
+    entries.value.find((entry) => entry.prayer === prayer)?.minutes
+  return {
+    syuruk: minutesOf('syuruk') ?? DEFAULT_WALL_BOUNDS.syuruk,
+    asar: minutesOf('asar') ?? DEFAULT_WALL_BOUNDS.asar,
+    maghrib: minutesOf('maghrib') ?? DEFAULT_WALL_BOUNDS.maghrib,
+    subuh: minutesOf('subuh') ?? DEFAULT_WALL_BOUNDS.subuh,
+  }
+})
 </script>

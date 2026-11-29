@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.30 — 2026-11-29
+
+- Light the wall by real prayer times: sun syuruk-asar, moon maghrib-subuh
+
 ## 4.0.0-beta.29 — 2026-11-29
 
 - Drive the wall hanging lamp from the clock, not the app theme
