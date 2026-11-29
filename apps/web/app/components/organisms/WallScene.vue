@@ -189,6 +189,7 @@ import {
 } from 'three'
 import WallDrift from './WallDrift.vue'
 import {
+  BAND_GRAIN_LENGTH,
   CEILING_LAMP_BASE,
   CEILING_LAMP_COLOR,
   CEILING_LAMP_DECAY,
@@ -357,12 +358,19 @@ function tileBand(
   if (!base) return
   const image = base.image as { width?: number; height?: number } | undefined
   if (!image?.width || !image.height) return
-  const tileWidth = bandHeight * (image.width / image.height)
-  const repeats = railRepeats(bandWidth, tileWidth)
+  // A whole number of tiles across the width, close to BAND_GRAIN_LENGTH each
+  // — small, so rounding to that whole number barely stretches the pattern
+  // (one single tile spanning the near-empty width, as a bare height-matched
+  // repeat count would, rounds very coarsely and visibly squashes it).
+  const repeatsX = railRepeats(bandWidth, BAND_GRAIN_LENGTH)
+  const tileWidth = bandWidth / repeatsX
+  const tileHeight = tileWidth / (image.width / image.height)
+  const repeatsY = bandHeight / tileHeight
   for (const texture of [base, ...maps]) {
     if (!texture) continue
     texture.wrapS = RepeatWrapping
-    texture.repeat.set(repeats, 1)
+    texture.wrapT = RepeatWrapping
+    texture.repeat.set(repeatsX, repeatsY)
     texture.offset.set(0, 0)
   }
 }
