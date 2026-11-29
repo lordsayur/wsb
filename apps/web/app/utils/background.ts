@@ -26,7 +26,7 @@ export interface WallLight {
 export const WALL_FOV = 35
 export const WALL_CAMERA_Z = 7.5
 /** The wall overfills the frame, so parallax never reveals its edges. */
-export const WALL_OVERSCAN = 1.08
+export const WALL_OVERSCAN = 1.25
 /** The text band takes the top 60% of the frame; the tiles keep the rest. */
 export const TEXT_SHARE = 0.6
 
@@ -61,15 +61,16 @@ const MOON_INTENSITY = 0.9
 export const TILT_RANGE = 30
 
 /** How far the lamp swings, in wall units, at the edge of the drift. */
-export const LIGHT_SWAY = 1.3
+export const LIGHT_SWAY = 1.1
 
 /**
- * How far the camera itself rotates at the edge of the drift, radians. A small
- * tilt on top of the position drift, so the view genuinely turns rather than
- * only sliding, and the glazed highlights sweep across the tiles as the light
- * rakes past at a changing angle.
+ * How far the camera itself rotates at the edge of the drift, radians. Just
+ * enough that the view turns rather than only sliding; kept small so the
+ * overscan margin always covers it and the plane's edge never shows. The
+ * light's own sway (far larger in wall units) is what makes the highlight
+ * sweep across the tiles visible — the camera barely needs to move.
  */
-export const CAMERA_TILT = 0.12
+export const CAMERA_TILT = 0.02
 
 const clampUnit = (value: number) => Math.min(1, Math.max(-1, value))
 /** Negation turns 0 into -0, which is not the same number to a strict compare. */

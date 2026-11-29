@@ -38,7 +38,7 @@ const props = defineProps<{
 }>()
 
 /** How far the view drifts, as a share of the wall's half-extent. */
-const DRIFT = 0.05
+const DRIFT = 0.03
 const SMOOTHING = 4
 /** Below this the camera has arrived; the loop stops asking for frames. */
 const SETTLED = 0.0005
