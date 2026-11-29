@@ -65,13 +65,15 @@ export const TILT_RANGE = 30
 export const LIGHT_SWAY = 1.1
 
 /**
- * The glint's rest position: almost dead ahead of the camera, in wall units,
- * so its tight specular hotspot already lands in view. The lamp's own arc
- * swings far too wide off the camera's axis for its highlight to ever be in
- * frame; the glint is the reader's one visible reflection of it, standing in
- * for the sun (or moon) bouncing off the glaze.
+ * The glint's rest position, in wall units: close enough to the camera's own
+ * axis that its specular hotspot lands in view, and angled so that hotspot
+ * sits at the tile band's own vertical middle rather than up near the cement
+ * seam. (The maths: a directional light's hotspot on a flat, camera-facing
+ * plane peaks where the half-vector between the view ray and the light's
+ * direction lines up with the surface normal; working that back from the
+ * tile's midline gives this position.)
  */
-export const GLINT_BASE: [number, number, number] = [0, 0.2, 3.5]
+export const GLINT_BASE: [number, number, number] = [0, -0.6, 3]
 /** How far the glint sways at the edge of the drift — the whole point of it
  *  is to slide across the tiles as the reader tilts. */
 export const GLINT_SWAY = 0.9

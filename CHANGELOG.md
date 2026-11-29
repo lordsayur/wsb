@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.26 — 2026-11-29
+
+- Centre the sun glint on the tile at rest and make it shine brighter
+
 ## 4.0.0-beta.25 — 2026-11-29
 
 - Scrap the camera tilt: the gyro now only sways the sun/moon light, and the cement wall gets a faint sheen too

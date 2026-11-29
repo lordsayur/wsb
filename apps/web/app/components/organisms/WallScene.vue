@@ -92,7 +92,7 @@
         :roughness="1"
         :metalness="0.1"
         :clearcoat="1"
-        :clearcoat-roughness="0.22"
+        :clearcoat-roughness="0.1"
       />
     </TresMesh>
 
@@ -318,7 +318,7 @@ const lamp = ref<Object3D | null>(null)
 
 /** The glint: same rig, its own near-axis rest position (see GLINT_BASE). */
 const glint = ref<Object3D | null>(null)
-const glintIntensity = computed(() => (light.value.kind === 'sun' ? 1.1 : 0.5))
+const glintIntensity = computed(() => (light.value.kind === 'sun' ? 1 : 0.5))
 
 let clock = 0
 
