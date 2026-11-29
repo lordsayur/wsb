@@ -18,7 +18,6 @@
           :aspect="aspect"
           :reduced-motion="reducedMotion"
           :hour="hour"
-          :dark-mode="darkMode"
         />
       </div>
     </ClientOnly>
@@ -112,9 +111,6 @@ const props = withDefaults(
      * reader's clock; stories pin it so the morning and night looks hold still.
      */
     hour?: number
-    /** The app's light/dark theme; in dark mode the wall swaps its sun/moon
-     *  arc for a single hanging lamp. */
-    darkMode?: boolean
     /** The deck's slides, for the dots the card carries at its own top. */
     pages?: { id: string; label: string }[]
     /** Which slide the dots mark as current. */

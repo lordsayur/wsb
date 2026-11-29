@@ -227,16 +227,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   Both are eased and clamped. The scene renders on demand: it draws when the
   light changes, the size changes or a light is still travelling, and costs no
   frames when idle.
-- **Wall in dark mode.** The reader's own light/dark theme (see **Theme**), not
-  the clock, decides this: in dark mode the sun/moon arc and its glint are
-  replaced entirely by a single hanging lamp, whatever the hour. Unlike the
-  arc's directional light, the lamp has a real falloff — a distance cutoff and
-  inverse-square decay — so it casts an actual pool of warm light rather than
-  reaching the whole wall evenly; the ambient and hemisphere floor are turned
-  down to match, so the frame's corners are deliberately left dim. The lamp
-  takes the same rig slot the arc's own lamp does, so it still sways with the
-  pointer and the device tilt exactly as before, and its own falloff is what
-  catches the glaze's shine — there is no separate glint light in dark mode.
+- **The wall by night.** The clock decides this, the same as the sun/moon
+  split itself — not any app setting. Once `wallLight` turns to its moon hours,
+  the directional moon and its glint are replaced entirely by a single hanging
+  lamp. Unlike the arc's directional light, the lamp has a real falloff — a
+  distance cutoff and inverse-square decay — so it casts an actual pool of warm
+  light rather than reaching the whole wall evenly; the ambient and hemisphere
+  floor are turned down to match, so the frame's corners are deliberately left
+  dim. The lamp takes the same rig slot the sun's lamp does, so it still sways
+  with the pointer and the device tilt exactly as before, and its own falloff
+  is what catches the glaze's shine — there is no separate glint light by
+  night. `data-light` still reads `moon` at these hours: it names the time of
+  day the clock picked, not which light rig renders it.
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
   gradient colours of the same textures, same 60/40 split, with a flat brown
   strip and a soft drop shadow standing in for the rail), server-rendered, so
@@ -500,10 +502,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The browser `theme-color` follows the active primary colour.
 - Theme controls are labelled via translation keys; palette names are
   translation keys.
-- The mode also decides the summary's wall look (see **Wall in dark mode**):
-  dark mode swaps the sun/moon arc for a single hanging lamp, regardless of
-  the hour. The wall's own cement/tile colours stay fixed real-world colours
-  in either mode — only the lighting changes, not the palette.
+- The app's light/dark theme has no bearing on the summary's wall: that runs
+  off the reader's clock (see **The wall by night**), not this setting. The
+  wall's own cement/tile colours stay fixed real-world colours regardless of
+  theme.
 
 ### Data source
 
@@ -805,10 +807,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       wall appeared in, and the lamp and the glint swing with it so the relief
       and the glazed highlights sweep visibly across the tiles, already
       visible at rest; on a fine pointer the mouse steers the same way.
-- [ ] In dark mode the wall's sun/moon arc is replaced by a single hanging
-      lamp, whatever the hour; its falloff leaves the frame unevenly lit
-      rather than reaching every corner, and it still sways with the pointer
-      and the device tilt.
+- [ ] By night (per the clock, not any app setting) the moon is replaced by a
+      single hanging lamp; its falloff leaves the frame unevenly lit rather
+      than reaching every corner, and it still sways with the pointer and the
+      device tilt.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.

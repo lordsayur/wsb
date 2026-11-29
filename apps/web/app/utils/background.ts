@@ -79,9 +79,9 @@ export const GLINT_BASE: [number, number, number] = [0, -0.6, 3]
 export const GLINT_SWAY = 0.9
 
 /**
- * The hanging lamp, used instead of the sun/moon arc in dark mode: one warm
- * pool of light from overhead rather than a light that reaches the whole
- * wall evenly. It swings by the same tilt the sun/moon lamp does (it takes
+ * The hanging lamp, used instead of the moon once the clock turns to night:
+ * one warm pool of light from overhead rather than a light that reaches the
+ * whole wall evenly. It swings by the same tilt the sun's lamp does (it takes
  * the same rig slot), but its falloff — `CEILING_LAMP_DISTANCE` cuts it off,
  * `CEILING_LAMP_DECAY` is the physically-correct inverse-square falloff — is
  * what actually leaves the corners of the frame in the dark.

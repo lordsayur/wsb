@@ -1,5 +1,5 @@
 <template>
-  <div class="wall-scene" :data-light="isDark ? 'lamp' : light.kind">
+  <div class="wall-scene" :data-light="light.kind">
     <TresCanvas
       class="wall-canvas"
       :alpha="true"
@@ -13,16 +13,15 @@
     >
     <TresPerspectiveCamera :args="[WALL_FOV, 1, 0.1, 60]" :position="[0, 0, WALL_CAMERA_Z]" />
 
-    <!-- Ambient floor. In dark mode this is deliberately low: the hanging
-         lamp's own pool of light is what reads, not an evenly lit wall. -->
-    <TresAmbientLight :intensity="isDark ? 0.16 : 0.9" />
-    <TresHemisphereLight :args="['#fff4e3', '#6b4d33', isDark ? 0.08 : 0.55]" />
+    <!-- Ambient floor. By night this is deliberately low: the hanging lamp's
+         own pool of light is what reads, not an evenly lit wall. -->
+    <TresAmbientLight :intensity="isNight ? 0.16 : 0.9" />
+    <TresHemisphereLight :args="['#fff4e3', '#6b4d33', isNight ? 0.08 : 0.55]" />
 
-    <template v-if="!isDark">
-      <!-- The sun by day, the moon by night, moved by the reader's own clock
-           and swayed with the view, so the rails and tiles show their relief
-           as you move. It casts the rail's shadow; the bias keeps the thin
-           trim clean. -->
+    <template v-if="!isNight">
+      <!-- The sun by day, moved by the reader's own clock and swayed with
+           the view, so the rails and tiles show their relief as you move. It
+           casts the rail's shadow; the bias keeps the thin trim clean. -->
       <TresDirectionalLight
         ref="lamp"
         :color="light.color"
@@ -49,23 +48,22 @@
 
       <!-- The glint: the lamp's own arc swings far too wide of the camera's
            axis for its reflection to ever be in frame, so this stands in for
-           it — the sun or moon's actual reflection off the glaze, close
-           enough to the view to be visible and sliding across the tiles as
-           the reader tilts. No shadow of its own; it only needs to be seen,
-           not cast. -->
+           it — the sun's own reflection off the glaze, close enough to the
+           view to be visible and sliding across the tiles as the reader
+           tilts. No shadow of its own; it only needs to be seen, not cast. -->
       <TresDirectionalLight
         ref="glint"
         :color="light.color"
-        :intensity="glintIntensity"
+        :intensity="0.3"
         :position="GLINT_BASE"
       />
     </template>
 
-    <!-- Dark mode: a single hanging lamp instead of the sun/moon arc. It has
-         a real falloff (distance + decay), unlike a directional light, so the
-         pool of light it casts does not reach every corner of the frame —
-         and that falloff is itself what catches the glaze's shine, so there
-         is no separate glint light here. -->
+    <!-- By night: a single hanging lamp instead of the moon. It has a real
+         falloff (distance + decay), unlike a directional light, so the pool
+         of light it casts does not reach every corner of the frame — and
+         that falloff is itself what catches the glaze's shine, so there is
+         no separate glint light here. -->
     <TresPointLight
       v-else
       ref="lamp"
@@ -159,7 +157,7 @@
     <WallParallax
       :reduced-motion="reducedMotion"
       :lamp="lamp"
-      :lamp-base="isDark ? CEILING_LAMP_BASE : light.position"
+      :lamp-base="isNight ? CEILING_LAMP_BASE : light.position"
       :glint="glint"
       :glint-base="GLINT_BASE"
     />
@@ -212,15 +210,7 @@ const props = defineProps<{
    * morning and night looks are deterministic; absent, the reader's clock wins.
    */
   hour?: number
-  /**
-   * The app's own light/dark theme, not the wall's time-of-day arc. In dark
-   * mode the sun/moon arc is replaced entirely by the hanging lamp: the
-   * reader's theme choice wins over the clock.
-   */
-  darkMode?: boolean
 }>()
-
-const isDark = computed(() => !!props.darkMode)
 
 const top = useTexture('/wall/top.webp')
 const topNormal = useTexture('/wall/top-normal.webp')
@@ -342,11 +332,14 @@ function coverBand(
   }
 }
 
-/** Recomputed every minute: the sun sets and the moon rises while you watch. */
+/** Recomputed every minute: the sun sets and the hanging lamp takes over. */
 const now = ref(new Date())
 const light = computed<WallLight>(() =>
   typeof props.hour === 'number' ? wallLight(props.hour) : wallLightAt(now.value),
 )
+/** By night the hanging lamp replaces the moon; the clock decides, not any
+ *  app setting. */
+const isNight = computed(() => light.value.kind === 'moon')
 
 /**
  * The lamp itself. The rig sways it directly from the same frame that moves the
@@ -354,9 +347,9 @@ const light = computed<WallLight>(() =>
  */
 const lamp = ref<Object3D | null>(null)
 
-/** The glint: same rig, its own near-axis rest position (see GLINT_BASE). */
+/** The glint: same rig, its own near-axis rest position (see GLINT_BASE).
+ *  Only rendered by day — by night the hanging lamp supplies its own shine. */
 const glint = ref<Object3D | null>(null)
-const glintIntensity = computed(() => (light.value.kind === 'sun' ? 0.3 : 0.16))
 
 let clock = 0
 

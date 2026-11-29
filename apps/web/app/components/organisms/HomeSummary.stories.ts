@@ -104,6 +104,10 @@ export const WallMorning: Story = {
   },
 }
 
+// spec: by night the clock replaces the sun with a hanging lamp instead of a
+// moon arc; its falloff leaves the frame's edges unlit rather than reaching
+// every corner evenly. `data-light` still reads 'moon' — it names the time of
+// day, not which light rig renders it.
 export const WallNight: Story = {
   args: {
     background: 'wall',
@@ -135,26 +139,6 @@ export const WallNight: Story = {
     await expect(canvasElement.querySelector('.next-name')).toHaveTextContent(
       'Imsak',
     )
-  },
-}
-
-// spec: the app's dark theme replaces the sun/moon arc entirely with a single
-// hanging lamp, whatever the hour — the reader's theme choice wins over the
-// clock, and the lamp's falloff leaves the frame's edges unlit.
-export const WallDarkMode: Story = {
-  args: { background: 'wall', hour: 9, darkMode: true },
-  parameters: { clientOnly: true },
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('.dashboard')).toHaveClass(
-      'is-wall',
-    )
-    await waitFor(
-      () => expect(canvasElement.querySelector('.wall canvas')).toBeTruthy(),
-      { timeout: 10_000 },
-    )
-    await expect(
-      canvasElement.querySelector('.wall-scene')?.getAttribute('data-light'),
-    ).toBe('lamp')
   },
 }
 

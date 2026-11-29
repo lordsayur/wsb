@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.28",
+  "version": "4.0.0-beta.29",
   "entries": [
+    {
+      "version": "4.0.0-beta.29",
+      "date": "2026-11-29",
+      "changes": [
+        "Drive the wall hanging lamp from the clock, not the app theme"
+      ]
+    },
     {
       "version": "4.0.0-beta.28",
       "date": "2026-11-29",
