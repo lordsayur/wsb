@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.25 — 2026-11-29
+
+- Scrap the camera tilt: the gyro now only sways the sun/moon light, and the cement wall gets a faint sheen too
+
 ## 4.0.0-beta.24 — 2026-11-29
 
 - Add a dedicated glint light near the camera axis so the sun/moon reflection actually sweeps across the glazed tiles with tilt

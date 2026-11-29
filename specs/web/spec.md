@@ -214,20 +214,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   (`#ffe5b4`) between 6 AM and 6 PM, cooler moon (`#a3c1ff`) otherwise, with an
   ambient/hemisphere floor so neither band ever goes black. A second light, the
   glint, stands in for that same sun or moon's own reflection off the glaze:
-  the lamp's arc swings far too wide of the camera's near-fixed axis for its
+  the lamp's arc swings far too wide of the camera's fixed axis for its
   highlight to ever be in frame, so the glint rests close to that axis instead
-  and carries the lamp's colour. The camera drifts a few centimetres, tilts
-  slightly, and both lights sway with it — the lamp's arc-relative sway shows
-  the relief, the glint's larger sway slides its reflection across the tiles —
-  so the reader sees the glazed highlights sweep rather than only the framing
-  shifting. On a phone the
-  drift is the device's `deviceorientation` tilt, measured from the pose the
+  and carries the lamp's colour, already landing its reflection on the tiles at
+  rest. The camera never moves; only the lamp and the glint sway, so the
+  reader sees the relief and the glazed highlights sweep without the framing
+  itself shifting. On a phone the
+  sway is the device's `deviceorientation` tilt, measured from the pose the
   wall first appeared in, so it is neutral however the reader holds it, and the
   axes swap when the screen turns on its side; a coarse pointer steers by tilt
   once tilt arrives and by drag until then. On a fine pointer the mouse steers.
-  Both are eased and clamped, and the planes overfill the card so the drift
-  never shows an edge. The scene renders on demand: it draws when the light
-  changes, the size changes or the camera is still travelling, and costs no
+  Both are eased and clamped. The scene renders on demand: it draws when the
+  light changes, the size changes or a light is still travelling, and costs no
   frames when idle.
 
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
@@ -788,12 +786,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       and does not mount without WebGL or under `prefers-reduced-motion`.
 - [ ] The wall's light is warm between 6 AM and 6 PM and cool otherwise; both
       bands stay visible at every hour.
-- [ ] The camera drifts and tilts with the pointer and the device tilt without
-      ever showing the edge of either plane.
-- [ ] On a phone the drift follows the device tilt, neutral in the pose the
-      wall appeared in, and the lamp swings with the view so the relief and the
-      glazed highlights sweep visibly across the tiles; on a fine pointer the
-      mouse steers and the lamp swings the same way.
+- [ ] The camera never moves; the pointer and the device tilt sway the lamp
+      and the glint instead, so the plane's edge is never shown.
+- [ ] On a phone the sway follows the device tilt, neutral in the pose the
+      wall appeared in, and the lamp and the glint swing with it so the relief
+      and the glazed highlights sweep visibly across the tiles, already
+      visible at rest; on a fine pointer the mouse steers the same way.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.

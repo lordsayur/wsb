@@ -5,34 +5,23 @@
 </template>
 
 <script setup lang="ts">
-// specs/web/spec.md — the wall's parallax. On a phone the device's tilt eases
-// the camera a few centimetres, turns it slightly, and swings the lamp with
-// it, so the reader sees the normals and the glazed highlights sweep across
-// the tiles as they move; on a pointer it is the mouse. The scene renders on
-// demand, so this rig runs its own animation frame only while the view is
-// still travelling; an idle wall costs no frames.
+// specs/web/spec.md — the wall's parallax. On a phone the device's tilt swings
+// the lamp and the glint, not the camera: the reader sees the normals and the
+// glazed highlights sweep across the tiles as the light itself moves; on a
+// pointer it is the mouse. The scene renders on demand, so this rig runs its
+// own animation frame only while the light is still travelling; an idle wall
+// costs no frames.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useTres } from '@tresjs/core'
 import { MathUtils, type Object3D } from 'three'
-import {
-  CAMERA_TILT,
-  GLINT_SWAY,
-  TILT_RANGE,
-  WALL_CAMERA_Z,
-  lightSway,
-  tiltDrift,
-} from '~/utils/background'
+import { GLINT_SWAY, TILT_RANGE, lightSway, tiltDrift } from '~/utils/background'
 
 const props = defineProps<{
-  /** The wall's half-extent, so the drift is a share of what is visible. */
-  halfWidth: number
-  halfHeight: number
   reducedMotion?: boolean
   /**
-   * The lamp to sway with the view, and where the reader's clock puts it. The
-   * rig moves it in the same frame as the camera: going through a reactive prop
-   * would land a frame late, and its state would not be there when it was
-   * invalidated.
+   * The lamp to sway with the tilt, and where the reader's clock puts it. The
+   * rig moves it in the same frame it invalidates: going through a reactive
+   * prop would land a frame late, and its state would not be there yet.
    */
   lamp?: Object3D | null
   lampBase?: [number, number, number]
@@ -45,13 +34,11 @@ const props = defineProps<{
   glintBase?: [number, number, number]
 }>()
 
-/** How far the view drifts, as a share of the wall's half-extent. */
-const DRIFT = 0.03
 const SMOOTHING = 4
-/** Below this the camera has arrived; the loop stops asking for frames. */
+/** Below this the light has arrived; the loop stops asking for frames. */
 const SETTLED = 0.0005
 
-const { camera, invalidate } = useTres()
+const { invalidate } = useTres()
 
 const clampUnit = (value: number) => MathUtils.clamp(value, -1, 1)
 
@@ -134,11 +121,6 @@ let frame = 0
 let last = 0
 
 function step(now: number) {
-  const active = camera.value
-  if (!active) {
-    frame = 0
-    return
-  }
   const delta = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60
   last = now
 
@@ -147,7 +129,7 @@ function step(now: number) {
   current.x = MathUtils.lerp(current.x, goal.x, ease)
   current.y = MathUtils.lerp(current.y, goal.y, ease)
 
-  place(active)
+  place()
 
   if (
     Math.abs(goal.x - current.x) < SETTLED &&
@@ -155,7 +137,7 @@ function step(now: number) {
   ) {
     current.x = goal.x
     current.y = goal.y
-    place(active)
+    place()
     frame = 0
     last = 0
     return
@@ -164,23 +146,9 @@ function step(now: number) {
   frame = requestAnimationFrame(step)
 }
 
-/**
- * Put the camera and the lamp where this frame's drift says. Both move here,
- * before the invalidation, so the light's new angle is in the frame that is
- * drawn rather than the one after it. The camera also tilts a little, on top
- * of the position drift, so the view turns rather than only slides, and the
- * light rakes across the normals at a changing angle as it does.
- */
-function place(cameraObject: {
-  position: { set: (x: number, y: number, z: number) => void }
-  rotation: { set: (x: number, y: number, z: number) => void }
-}) {
-  cameraObject.position.set(
-    current.x * props.halfWidth * DRIFT,
-    current.y * props.halfHeight * DRIFT,
-    WALL_CAMERA_Z,
-  )
-  cameraObject.rotation.set(-current.y * CAMERA_TILT, current.x * CAMERA_TILT, 0)
+/** Put the lamp and the glint where this frame's drift says; the camera never
+ *  moves, only the light does. */
+function place() {
   placeLamp()
   placeGlint()
   invalidate()

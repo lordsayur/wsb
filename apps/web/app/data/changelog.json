@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.24",
+  "version": "4.0.0-beta.25",
   "entries": [
+    {
+      "version": "4.0.0-beta.25",
+      "date": "2026-11-29",
+      "changes": [
+        "Scrap the camera tilt: the gyro now only sways the sun/moon light, and the cement wall gets a faint sheen too"
+      ]
+    },
     {
       "version": "4.0.0-beta.24",
       "date": "2026-11-29",

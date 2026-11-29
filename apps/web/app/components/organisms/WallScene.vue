@@ -56,7 +56,9 @@
       :position="GLINT_BASE"
     />
 
-    <!-- Top band: matte peach cement; the prayer text sits over this one. -->
+    <!-- Top band: matte peach cement; the prayer text sits over this one. A
+         little less than fully matte, so it still catches a faint sheen from
+         the glint rather than being completely dead to specular light. -->
     <TresMesh
       v-if="topMap"
       :position="[0, bands.top.center, 0]"
@@ -69,7 +71,7 @@
         :normal-map="topNormalMap"
         :normal-scale="[0.6, 0.6]"
         :roughness-map="topRoughMap"
-        :roughness="1"
+        :roughness="0.88"
         :metalness="0"
       />
     </TresMesh>
@@ -129,8 +131,6 @@
     </TresMesh>
 
     <WallParallax
-      :half-width="bands.width / 2"
-      :half-height="viewHeight / 2"
       :reduced-motion="reducedMotion"
       :lamp="lamp"
       :lamp-base="light.position"
