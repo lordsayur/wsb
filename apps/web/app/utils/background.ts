@@ -46,7 +46,7 @@ export const RAIL_GRAIN_LENGTH = 1.2
  * size barely stretches the pattern, where rounding to the one or two tiles
  * a plain height-matched repeat would give visibly squashes or stretches it.
  */
-export const BAND_GRAIN_LENGTH = 0.9
+export const BAND_GRAIN_LENGTH = 2
 
 /**
  * How many times the rail's grain texture repeats along the wall, so a long
@@ -93,7 +93,7 @@ export const CEILING_LAMP_DECAY = 2
 
 /** How fast the wall drifts to the left, in wall units a second. Slow: it
  *  reads as a living backdrop, not a marquee. */
-export const WALL_SCROLL_SPEED = 0.06
+export const WALL_SCROLL_SPEED = 0.03
 /** However few copies of the wall it takes to always cover the visible width
  *  plus one spare on each side, there are never fewer than this many. */
 export const MIN_WALL_UNITS = 3

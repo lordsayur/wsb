@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.33 — 2026-11-29
+
+- Halve the drift speed again and enlarge the tile grain back toward its pre-drift scale
+
 ## 4.0.0-beta.32 — 2026-11-29
 
 - Halve the drift speed and fix the squashed tile pattern

@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.32",
+  "version": "4.0.0-beta.33",
   "entries": [
+    {
+      "version": "4.0.0-beta.33",
+      "date": "2026-11-29",
+      "changes": [
+        "Halve the drift speed again and enlarge the tile grain back toward its pre-drift scale"
+      ]
+    },
     {
       "version": "4.0.0-beta.32",
       "date": "2026-11-29",
