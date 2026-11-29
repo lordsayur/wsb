@@ -214,21 +214,33 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   (`#ffe5b4`) arcs from syuruk to asar, held at its set position through dusk;
   cooler moon (`#a3c1ff`) takes over from maghrib (see **The wall by night**),
   with an ambient/hemisphere floor so neither band ever goes black. A second
-  light, the
-  glint, stands in for that same sun or moon's own reflection off the glaze:
-  the lamp's arc swings far too wide of the camera's fixed axis for its
-  highlight to ever be in frame, so the glint rests close to that axis instead
-  and carries the lamp's colour, already landing its reflection on the tiles at
-  rest. The camera never moves; only the lamp and the glint sway, so the
-  reader sees the relief and the glazed highlights sweep without the framing
-  itself shifting. On a phone the
-  sway is the device's `deviceorientation` tilt, measured from the pose the
-  wall first appeared in, so it is neutral however the reader holds it, and the
-  axes swap when the screen turns on its side; a coarse pointer steers by tilt
-  once tilt arrives and by drag until then. On a fine pointer the mouse steers.
-  Both are eased and clamped. The scene renders on demand: it draws when the
-  light changes, the size changes or a light is still travelling, and costs no
-  frames when idle.
+  light, the glint, stands in for that same sun or moon's own reflection off
+  the glaze: the lamp's arc swings far too wide of the camera's fixed axis for
+  its highlight to ever be in frame, so the glint rests close to that axis
+  instead and carries the lamp's colour. Both lights are fixed once computed
+  for the moment — nothing sways them; swaying them by the device's tilt
+  needed a permission prompt on iOS, so the reader got no reflection at all
+  until they granted it. The scene renders on demand: it draws when the light
+  changes, the size changes or the wall is still drifting, and costs no frames
+  when idle.
+- **Wall drift.** The camera never moves and nothing needs the device's
+  motion permission any more: instead the whole wall drifts slowly and
+  constantly to the left (`WALL_SCROLL_SPEED`, wall units a second), so the
+  backdrop still reads as alive. A small pool of identical wall copies
+  (`MIN_WALL_UNITS` or more, however many it takes to cover the visible width
+  plus a spare on each side) sit edge to edge and drift together; `WallDrift`
+  recycles each one from the back of the queue to the front the moment it has
+  scrolled fully out of frame, so the same handful of meshes serve forever —
+  none is ever created or destroyed after mount. Both bands tile across each
+  copy's width rather than showing one cropped image: a tile is exactly as
+  wide, in wall units, as it needs to be to show the texture's full height at
+  that scale, so whole tiles join without stretching, the same technique the
+  rail's grain already used. Because every copy tiles identically, the join
+  between two pooled copies is just another tile boundary, never a seam.
+  `prefers-reduced-motion` (or no WebGL) still stops the whole scene from
+  mounting at all, as before; `WallDrift` also honours the flag itself, laying
+  the pool out once without ever starting the drift, for anywhere the scene
+  is forced to mount regardless (a story, say).
 - **Wall day/night split.** Driven by the day's own syuruk, asar, maghrib and
   subuh — never a fixed clock hour. Day is syuruk up to maghrib; night is
   everything else, so the two cover the full day with no gap. Within day, the
@@ -246,10 +258,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   distance cutoff and inverse-square decay — so it casts an actual pool of warm
   light rather than reaching the whole wall evenly; the ambient and hemisphere
   floor are turned down to match, so the frame's corners are deliberately left
-  dim. The lamp takes the same rig slot the sun's lamp does, so it still sways
-  with the pointer and the device tilt exactly as before, and its own falloff
-  is what catches the glaze's shine — there is no separate glint light by
-  night. `data-light` still reads `moon` at these hours: it names the time of
+  dim. Its own falloff is what catches the glaze's shine — there is no
+  separate glint light by night. `data-light` still reads `moon` at these
+  hours: it names the time of
   day the clock picked, not which light rig renders it.
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
   gradient colours of the same textures, same 60/40 split, with a flat brown
@@ -814,16 +825,14 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] The wall's light is warm from syuruk to maghrib and cool the rest of the
       day, driven by the day's own prayer times rather than a fixed clock
       hour; both bands stay visible at every hour.
-- [ ] The camera never moves; the pointer and the device tilt sway the lamp
-      and the glint instead, so the plane's edge is never shown.
-- [ ] On a phone the sway follows the device tilt, neutral in the pose the
-      wall appeared in, and the lamp and the glint swing with it so the relief
-      and the glazed highlights sweep visibly across the tiles, already
-      visible at rest; on a fine pointer the mouse steers the same way.
+- [ ] The camera never moves, and nothing needs the device's motion
+      permission: the whole wall instead drifts slowly and constantly to the
+      left, from a small pool of recycled copies rather than one plane, with
+      no gap or pop-in as a copy recycles and no visible seam where two
+      copies join.
 - [ ] By night (from maghrib to syuruk, per the day's own prayer times, not
       any app setting) the moon is replaced by a single hanging lamp; its
-      falloff leaves the frame unevenly lit rather than reaching every corner,
-      and it still sways with the pointer and the device tilt.
+      falloff leaves the frame unevenly lit rather than reaching every corner.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.

@@ -1,6 +1,7 @@
 // specs/web/spec.md — the summary backdrop. Two looks: the 3D wall (default)
-// and the CSS aurora that came before it. This module is pure: the choice type
-// and the sun/moon maths, so the scene only draws what it is told.
+// and the CSS aurora that came before it. This module is pure: the choice
+// type, the sun/moon maths and the repeat maths, so the scene only draws
+// what it is told.
 
 export type BackgroundStyle = 'wall' | 'aurora'
 
@@ -58,31 +59,23 @@ const MOON_COLOR = '#a3c1ff'
 const SUN_INTENSITY = 2.4
 const MOON_INTENSITY = 0.9
 
-/** How far the phone is tilted before the wall reaches its full drift, degrees. */
-export const TILT_RANGE = 30
-
-/** How far the lamp swings, in wall units, at the edge of the drift. */
-export const LIGHT_SWAY = 1.1
-
 /**
- * The glint's rest position, in wall units: close enough to the camera's own
+ * The glint's fixed position, in wall units: close enough to the camera's own
  * axis that its specular hotspot lands in view, and angled so that hotspot
  * sits at the tile band's own vertical middle rather than up near the cement
  * seam. (The maths: a directional light's hotspot on a flat, camera-facing
  * plane peaks where the half-vector between the view ray and the light's
  * direction lines up with the surface normal; working that back from the
- * tile's midline gives this position.)
+ * tile's midline gives this position.) No longer swayed by anything — the
+ * reader's tilt used to move it, but that needed a permission prompt on iOS,
+ * so the light just sits here now.
  */
 export const GLINT_BASE: [number, number, number] = [0, -0.6, 3]
-/** How far the glint sways at the edge of the drift — the whole point of it
- *  is to slide across the tiles as the reader tilts. */
-export const GLINT_SWAY = 0.9
 
 /**
  * The hanging lamp, used instead of the moon once the clock turns to night:
  * one warm pool of light from overhead rather than a light that reaches the
- * whole wall evenly. It swings by the same tilt the sun's lamp does (it takes
- * the same rig slot), but its falloff — `CEILING_LAMP_DISTANCE` cuts it off,
+ * whole wall evenly. Its falloff — `CEILING_LAMP_DISTANCE` cuts it off,
  * `CEILING_LAMP_DECAY` is the physically-correct inverse-square falloff — is
  * what actually leaves the corners of the frame in the dark.
  */
@@ -91,41 +84,12 @@ export const CEILING_LAMP_BASE: [number, number, number] = [0, 1.4, 2]
 export const CEILING_LAMP_DISTANCE = 6
 export const CEILING_LAMP_DECAY = 2
 
-const clampUnit = (value: number) => Math.min(1, Math.max(-1, value))
-/** Negation turns 0 into -0, which is not the same number to a strict compare. */
-const negate = (value: number) => (value === 0 ? 0 : -value)
-
-/**
- * The wall drift for a device-orientation reading, as a share of the way to
- * full drift on each axis (-1..1). Measured against the pose the phone was held
- * in when it calibrated, so it works however the reader holds it, and the axes
- * swap when the screen is turned on its side.
- */
-export function tiltDrift(
-  beta: number,
-  gamma: number,
-  baselineBeta: number,
-  baselineGamma: number,
-  landscape = false,
-  range: number = TILT_RANGE,
-): { x: number; y: number } {
-  const span = Math.max(range, 0.0001)
-  const across = clampUnit((gamma - baselineGamma) / span)
-  const along = clampUnit((beta - baselineBeta) / span)
-  return landscape ? { x: along, y: negate(across) } : { x: across, y: along }
-}
-
-/**
- * Where the lamp sits for a drift: it travels with the view, so the light rakes
- * across the normals and the specular highlights slide as the reader moves.
- */
-export function lightSway(
-  x: number,
-  y: number,
-  sway: number = LIGHT_SWAY,
-): [number, number, number] {
-  return [clampUnit(x) * sway, clampUnit(y) * sway * 0.6, 0]
-}
+/** How fast the wall drifts to the left, in wall units a second. Slow: it
+ *  reads as a living backdrop, not a marquee. */
+export const WALL_SCROLL_SPEED = 0.12
+/** However few copies of the wall it takes to always cover the visible width
+ *  plus one spare on each side, there are never fewer than this many. */
+export const MIN_WALL_UNITS = 3
 
 export interface PrayerBoundaries {
   /** Each a minute-of-day (0-1439), in the prayer times' own local clock. */
@@ -191,22 +155,3 @@ export function wallLight(
   }
 }
 
-/**
- * UV repeat that makes a texture cover a plane of the given aspect without
- * stretching it: the wider side wins and the other is cropped, then centred.
- */
-export function coverRepeat(
-  planeAspect: number,
-  textureAspect: number,
-): { repeat: [number, number]; offset: [number, number] } {
-  const plane = Math.max(planeAspect, 0.0001)
-  const texture = Math.max(textureAspect, 0.0001)
-  // The narrower axis keeps the whole texture; the wider one is cropped so the
-  // visible texture share matches the plane, centred.
-  const repeatX = plane < texture ? plane / texture : 1
-  const repeatY = plane < texture ? 1 : texture / plane
-  return {
-    repeat: [repeatX, repeatY],
-    offset: [(1 - repeatX) / 2, (1 - repeatY) / 2],
-  }
-}

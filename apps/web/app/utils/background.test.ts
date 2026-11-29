@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_BACKGROUND,
-  coverRepeat,
   isBackgroundStyle,
-  lightSway,
   railRepeats,
-  tiltDrift,
   wallLight,
 } from './background'
 
@@ -81,25 +78,6 @@ describe('wall light', () => {
   })
 })
 
-describe('cover repeat', () => {
-  it('crops a wide texture sideways on a tall plane', () => {
-    const { repeat, offset } = coverRepeat(0.5, 2)
-    expect(repeat).toEqual([0.25, 1])
-    expect(offset).toEqual([0.375, 0])
-  })
-
-  it('crops a tall texture vertically on a wide plane', () => {
-    const { repeat, offset } = coverRepeat(3, 1)
-    expect(repeat).toEqual([1, 1 / 3])
-    expect(offset[0]).toBe(0)
-    expect(offset[1]).toBeCloseTo(1 / 3)
-  })
-
-  it('leaves a matching aspect untouched', () => {
-    expect(coverRepeat(1.5, 1.5).repeat).toEqual([1, 1])
-  })
-})
-
 describe('rail repeats', () => {
   it('repeats a grain strip along a long board, one tile per grain length', () => {
     expect(railRepeats(12, 1.2)).toBe(10)
@@ -111,31 +89,3 @@ describe('rail repeats', () => {
   })
 })
 
-describe('tilt drift', () => {
-  it('is still in the pose it calibrated in', () => {
-    expect(tiltDrift(40, 0, 40, 0)).toEqual({ x: 0, y: 0 })
-  })
-
-  it('reads gamma as left/right and beta as front/back when upright', () => {
-    expect(tiltDrift(40, 30, 40, 0, false, 30)).toEqual({ x: 1, y: 0 })
-    expect(tiltDrift(10, 0, 40, 0, false, 30)).toEqual({ x: 0, y: -1 })
-  })
-
-  it('swaps the axes when the screen is landscape', () => {
-    expect(tiltDrift(70, 0, 40, 0, true, 30)).toEqual({ x: 1, y: 0 })
-    expect(tiltDrift(40, 30, 40, 0, true, 30)).toEqual({ x: 0, y: -1 })
-  })
-
-  it('clamps a big tilt to full drift', () => {
-    expect(tiltDrift(180, 180, 0, 0, false, 30)).toEqual({ x: 1, y: 1 })
-    expect(tiltDrift(-180, -180, 0, 0, false, 30)).toEqual({ x: -1, y: -1 })
-  })
-})
-
-describe('light sway', () => {
-  it('follows the drift and stays clamped', () => {
-    expect(lightSway(0, 0)).toEqual([0, 0, 0])
-    expect(lightSway(1, 1, 0.9)).toEqual([0.9, 0.54, 0])
-    expect(lightSway(-4, 4, 0.9)).toEqual([-0.9, 0.54, 0])
-  })
-})

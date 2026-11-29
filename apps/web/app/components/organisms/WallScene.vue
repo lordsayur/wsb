@@ -19,11 +19,11 @@
     <TresHemisphereLight :args="['#fff4e3', '#6b4d33', isNight ? 0.08 : 0.55]" />
 
     <template v-if="!isNight">
-      <!-- The sun by day, moved by the reader's own clock and swayed with
-           the view, so the rails and tiles show their relief as you move. It
-           casts the rail's shadow; the bias keeps the thin trim clean. -->
+      <!-- The sun by day, moved by the reader's own clock. Its position is
+           fixed once computed for the moment — nothing sways it any more;
+           swaying it by tilt needed a permission prompt on iOS. It casts the
+           rail's shadow; the bias keeps the thin trim clean. -->
       <TresDirectionalLight
-        ref="lamp"
         :color="light.color"
         :intensity="light.intensity"
         :position="light.position"
@@ -49,10 +49,9 @@
       <!-- The glint: the lamp's own arc swings far too wide of the camera's
            axis for its reflection to ever be in frame, so this stands in for
            it — the sun's own reflection off the glaze, close enough to the
-           view to be visible and sliding across the tiles as the reader
-           tilts. No shadow of its own; it only needs to be seen, not cast. -->
+           view to be visible. No shadow of its own; it only needs to be
+           seen, not cast. -->
       <TresDirectionalLight
-        ref="glint"
         :color="light.color"
         :intensity="0.3"
         :position="GLINT_BASE"
@@ -66,9 +65,9 @@
          no separate glint light here. -->
     <TresPointLight
       v-else
-      ref="lamp"
       :color="CEILING_LAMP_COLOR"
       :intensity="20"
+      :position="CEILING_LAMP_BASE"
       :distance="CEILING_LAMP_DISTANCE"
       :decay="CEILING_LAMP_DECAY"
       cast-shadow
@@ -80,86 +79,92 @@
       :shadow-normal-bias="0.0015"
     />
 
-    <!-- Top band: matte peach cement; the prayer text sits over this one. A
-         little less than fully matte, so it still catches a faint sheen from
-         the glint rather than being completely dead to specular light. -->
-    <TresMesh
-      v-if="topMap"
-      :position="[0, bands.top.center, 0]"
-      :scale="[bands.top.width, bands.top.height, 1]"
-      receive-shadow
-    >
-      <TresPlaneGeometry :args="[1, 1]" />
-      <TresMeshStandardMaterial
-        :map="topMap"
-        :normal-map="topNormalMap"
-        :normal-scale="[0.6, 0.6]"
-        :roughness-map="topRoughMap"
-        :roughness="0.88"
-        :metalness="0"
-      />
-    </TresMesh>
+    <!-- The pool: a few identical copies of the wall, laid edge to edge and
+         drifting left together. WallDrift recycles each one from the back of
+         the queue to the front as it scrolls out of frame, so there are only
+         ever this many meshes, never more. -->
+    <TresObject3D v-for="index in poolSize" :key="index" ref="unitRefs">
+      <!-- Top band: matte peach cement; the prayer text sits over this one. A
+           little less than fully matte, so it still catches a faint sheen
+           from the glint rather than being completely dead to specular
+           light. -->
+      <TresMesh
+        v-if="topMap"
+        :position="[0, bands.top.center, 0]"
+        :scale="[bands.top.width, bands.top.height, 1]"
+        receive-shadow
+      >
+        <TresPlaneGeometry :args="[1, 1]" />
+        <TresMeshStandardMaterial
+          :map="topMap"
+          :normal-map="topNormalMap"
+          :normal-scale="[0.6, 0.6]"
+          :roughness-map="topRoughMap"
+          :roughness="0.88"
+          :metalness="0"
+        />
+      </TresMesh>
 
-    <!-- Bottom band: glazed ceramic tiles, glossy under the same light. -->
-    <TresMesh
-      v-if="bottomMap"
-      :position="[0, bands.bottom.center, 0]"
-      :scale="[bands.bottom.width, bands.bottom.height, 1]"
-      receive-shadow
-    >
-      <TresPlaneGeometry :args="[1, 1]" />
-      <TresMeshPhysicalMaterial
-        :map="bottomMap"
-        :normal-map="bottomNormalMap"
-        :roughness-map="bottomRoughMap"
-        :specular-color-map="bottomSpecularMap"
-        :roughness="1"
-        :metalness="0.1"
-        :clearcoat="1"
-        :clearcoat-roughness="0.2"
-      />
-    </TresMesh>
+      <!-- Bottom band: glazed ceramic tiles, glossy under the same light. -->
+      <TresMesh
+        v-if="bottomMap"
+        :position="[0, bands.bottom.center, 0]"
+        :scale="[bands.bottom.width, bands.bottom.height, 1]"
+        receive-shadow
+      >
+        <TresPlaneGeometry :args="[1, 1]" />
+        <TresMeshPhysicalMaterial
+          :map="bottomMap"
+          :normal-map="bottomNormalMap"
+          :roughness-map="bottomRoughMap"
+          :specular-color-map="bottomSpecularMap"
+          :roughness="1"
+          :metalness="0.1"
+          :clearcoat="1"
+          :clearcoat-roughness="0.2"
+        />
+      </TresMesh>
 
-    <!-- The wooden dado rail bridges the cement/tile seam: the front half of a
-         squashed cylinder, so it reads as a soft moulding rather than a flat
-         board. It stands proud of the wall, so the light catches its crown and
-         drops a thin shadow onto the tiles below. -->
-    <TresMesh
-      v-if="railMap"
-      :position="[0, bands.split, -RAIL_BITE]"
-      :rotation="[0, 0, -Math.PI / 2]"
-      :scale="[1, 1, RAIL_DEPTH / (RAIL_HEIGHT / 2)]"
-      cast-shadow
-      receive-shadow
-    >
-      <TresCylinderGeometry
-        :args="[
-          RAIL_HEIGHT / 2,
-          RAIL_HEIGHT / 2,
-          bands.width,
-          32,
-          1,
-          true,
-          -Math.PI / 2,
-          Math.PI,
-        ]"
-      />
-      <TresMeshStandardMaterial
-        :map="railMap"
-        :normal-map="railNormalMap"
-        :normal-scale="[1, 1]"
-        :roughness-map="railRoughMap"
-        :roughness="0.8"
-        :metalness="0"
-      />
-    </TresMesh>
+      <!-- The wooden dado rail bridges the cement/tile seam: the front half
+           of a squashed cylinder, so it reads as a soft moulding rather than
+           a flat board. It stands proud of the wall, so the light catches
+           its crown and drops a thin shadow onto the tiles below. -->
+      <TresMesh
+        v-if="railMap"
+        :position="[0, bands.split, -RAIL_BITE]"
+        :rotation="[0, 0, -Math.PI / 2]"
+        :scale="[1, 1, RAIL_DEPTH / (RAIL_HEIGHT / 2)]"
+        cast-shadow
+        receive-shadow
+      >
+        <TresCylinderGeometry
+          :args="[
+            RAIL_HEIGHT / 2,
+            RAIL_HEIGHT / 2,
+            bands.width,
+            32,
+            1,
+            true,
+            -Math.PI / 2,
+            Math.PI,
+          ]"
+        />
+        <TresMeshStandardMaterial
+          :map="railMap"
+          :normal-map="railNormalMap"
+          :normal-scale="[1, 1]"
+          :roughness-map="railRoughMap"
+          :roughness="0.8"
+          :metalness="0"
+        />
+      </TresMesh>
+    </TresObject3D>
 
-    <WallParallax
+    <WallDrift
+      :units="unitRefs"
+      :unit-width="bands.width"
+      :visible-width="viewWidth"
       :reduced-motion="reducedMotion"
-      :lamp="lamp"
-      :lamp-base="isNight ? CEILING_LAMP_BASE : light.position"
-      :glint="glint"
-      :glint-base="GLINT_BASE"
     />
     </TresCanvas>
   </div>
@@ -168,8 +173,9 @@
 <script setup lang="ts">
 // specs/web/spec.md — the summary's 3D wall: a peach cement band carrying the
 // text over a glazed Islamic tile band, lit by the day's own prayer times,
-// with a small parallax from the pointer and the phone's tilt. Client-only:
-// it mounts after the CSS backdrop has already painted, and renders on demand.
+// drifting slowly to the left from a small pool of recycled copies (see
+// WallDrift). Client-only: it mounts after the CSS backdrop has already
+// painted, and renders on demand.
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { TresCanvas } from '@tresjs/core'
 import { useTexture } from '@tresjs/cientos'
@@ -181,7 +187,7 @@ import {
   type Object3D,
   type Texture,
 } from 'three'
-import WallParallax from './WallParallax.vue'
+import WallDrift from './WallDrift.vue'
 import {
   CEILING_LAMP_BASE,
   CEILING_LAMP_COLOR,
@@ -189,6 +195,7 @@ import {
   CEILING_LAMP_DISTANCE,
   DEFAULT_WALL_BOUNDS,
   GLINT_BASE,
+  MIN_WALL_UNITS,
   RAIL_BITE,
   RAIL_DEPTH,
   RAIL_HEIGHT,
@@ -196,7 +203,6 @@ import {
   WALL_CAMERA_Z,
   WALL_FOV,
   WALL_OVERSCAN,
-  coverRepeat,
   railRepeats,
   wallLight,
   type PrayerBoundaries,
@@ -267,6 +273,9 @@ for (const map of [topMap, bottomMap, railMap, bottomSpecularMap]) {
 
 /** The visible height at the wall plane, in world units. */
 const viewHeight = 2 * WALL_CAMERA_Z * Math.tan((WALL_FOV * Math.PI) / 360)
+/** The true visible width at the wall plane — unlike `bands.width`, this
+ *  carries no overscan margin; it is what WallDrift recycles units against. */
+const viewWidth = computed(() => viewHeight * Math.max(props.aspect, 0.0001))
 
 const bands = computed(() => {
   const height = viewHeight
@@ -282,22 +291,38 @@ const bands = computed(() => {
   }
 })
 
+/** However few wall copies it takes to cover the visible width plus one
+ *  spare on each side (so a recycle never pops into view), never fewer than
+ *  the minimum. */
+const poolSize = computed(() =>
+  Math.max(
+    MIN_WALL_UNITS,
+    Math.ceil(viewWidth.value / Math.max(bands.value.width, 0.0001)) + 2,
+  ),
+)
+
 /**
- * Cover each band with its maps, cropped and centred, never stretched. The
- * normal and roughness maps share the base map's transform, so a feature and
- * its groove sit on the same pixel.
+ * Tile each band's maps across the wall's width, filling the band's height
+ * without stretching: one tile is exactly as wide (in wall units) as it
+ * needs to be to show the full texture height at that scale, so whole tiles
+ * join without stretching or cropping. The normal and roughness maps share
+ * the base map's transform, so a feature and its groove sit on the same
+ * pixel. Every pooled copy shows the same tiling, so the join between two
+ * copies is just another tile boundary, not a seam.
  */
 watchEffect(() => {
   const layout = bands.value
-  coverBand(
+  tileBand(
     topMap.value,
     [topNormalMap.value, topRoughMap.value],
-    layout.top.width / layout.top.height,
+    layout.top.height,
+    layout.width,
   )
-  coverBand(
+  tileBand(
     bottomMap.value,
     [bottomNormalMap.value, bottomRoughMap.value, bottomSpecularMap.value],
-    layout.bottom.width / layout.bottom.height,
+    layout.bottom.height,
+    layout.width,
   )
 })
 
@@ -323,21 +348,22 @@ watchEffect(() => {
   }
 })
 
-function coverBand(
+function tileBand(
   base: Texture | null,
   maps: (Texture | null)[],
-  planeAspect: number,
+  bandHeight: number,
+  bandWidth: number,
 ) {
   if (!base) return
   const image = base.image as { width?: number; height?: number } | undefined
   if (!image?.width || !image.height) return
-  const repeat = coverRepeat(planeAspect, image.width / image.height)
+  const tileWidth = bandHeight * (image.width / image.height)
+  const repeats = railRepeats(bandWidth, tileWidth)
   for (const texture of [base, ...maps]) {
     if (!texture) continue
     texture.wrapS = RepeatWrapping
-    texture.wrapT = RepeatWrapping
-    texture.repeat.set(repeat.repeat[0], repeat.repeat[1])
-    texture.offset.set(repeat.offset[0], repeat.offset[1])
+    texture.repeat.set(repeats, 1)
+    texture.offset.set(0, 0)
   }
 }
 
@@ -355,15 +381,9 @@ const light = computed<WallLight>(() =>
  *  app setting. */
 const isNight = computed(() => light.value.kind === 'moon')
 
-/**
- * The lamp itself. The rig sways it directly from the same frame that moves the
- * camera, so the angle the reader sees already includes the drift.
- */
-const lamp = ref<Object3D | null>(null)
-
-/** The glint: same rig, its own near-axis rest position (see GLINT_BASE).
- *  Only rendered by day — by night the hanging lamp supplies its own shine. */
-const glint = ref<Object3D | null>(null)
+/** The pooled wall groups; Vue collects this array itself from the v-for's
+ *  `ref`, in the same order each one was spawned. */
+const unitRefs = ref<(Object3D | null)[]>([])
 
 let clock = 0
 

@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.31 — 2026-11-29
+
+- Scrap the tilt effect; drift the wall left instead, from a pooled, seamlessly tiling set of copies
+
 ## 4.0.0-beta.30 — 2026-11-29
 
 - Light the wall by real prayer times: sun syuruk-asar, moon maghrib-subuh

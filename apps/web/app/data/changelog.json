@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.30",
+  "version": "4.0.0-beta.31",
   "entries": [
+    {
+      "version": "4.0.0-beta.31",
+      "date": "2026-11-29",
+      "changes": [
+        "Scrap the tilt effect; drift the wall left instead, from a pooled, seamlessly tiling set of copies"
+      ]
+    },
     {
       "version": "4.0.0-beta.30",
       "date": "2026-11-29",
