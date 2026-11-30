@@ -17,6 +17,7 @@
     :background="background"
     :bounds="wallBounds"
     :night-light-on="nightLightOn"
+    :night-unlit="nightUnlit"
     :pages="pages"
     :current="'summary'"
     :pages-label="t('home.pages')"
@@ -25,13 +26,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { bruneiNow } from '@wsb/core'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useSettings } from '~/composables/useSettings'
 import { useTheme } from '~/composables/useTheme'
-import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
+import { DEFAULT_WALL_BOUNDS, wallLight } from '~/utils/background'
 
 // specs/web/spec.md — `/summary` is the dashboard slide: the running entry,
 // then the next one with its countdown. The card is the whole screen, so it
@@ -76,4 +78,22 @@ const wallBounds = computed(() => {
 const nightLightOn = computed(() =>
   nightLight.value === null ? theme.value.mode !== 'dark' : nightLight.value === 'on',
 )
+
+/** Brunei's own clock, not the browser's — mirrors WallScene's own tracking,
+ *  since the prayer-time comparison needs Brunei time regardless of where the
+ *  reader's device thinks it is. Only used to know whether the text needs
+ *  the moonlit colours; the wall's own lighting keeps its own clock. */
+const nowMinutes = ref(bruneiNow().minutes)
+let clock = 0
+onMounted(() => {
+  clock = window.setInterval(() => (nowMinutes.value = bruneiNow().minutes), 60_000)
+})
+onBeforeUnmount(() => window.clearInterval(clock))
+
+const isNight = computed(
+  () => wallLight(nowMinutes.value, wallBounds.value).kind === 'moon',
+)
+/** The night light off darkens the cement enough that the text needs its own
+ *  lighter colours (see HomeSummary's `.night-unlit`). */
+const nightUnlit = computed(() => isNight.value && !nightLightOn.value)
 </script>

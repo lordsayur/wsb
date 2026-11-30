@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.34",
+  "version": "4.0.0-beta.35",
   "entries": [
+    {
+      "version": "4.0.0-beta.35",
+      "date": "2026-11-30",
+      "changes": [
+        "Move night light to the main menu, lighten text when unlit, fix the cement seam"
+      ]
+    },
     {
       "version": "4.0.0-beta.34",
       "date": "2026-11-30",

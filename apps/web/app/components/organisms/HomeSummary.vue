@@ -2,7 +2,10 @@
   <section
     ref="rootEl"
     class="dashboard"
-    :class="{ 'is-wall': background === 'wall' }"
+    :class="{
+      'is-wall': background === 'wall',
+      'night-unlit': background === 'wall' && nightUnlit,
+    }"
     :style="{ '--band-share': `${TEXT_SHARE * 100}%` }"
   >
     <SummaryBackdrop :style="background" />
@@ -123,6 +126,9 @@ const props = withDefaults(
     /** By night, whether the wall's hanging lamp is lit (absent, moonlit
      *  ambient with its own reflection instead). Absent, defaults on. */
     nightLightOn?: boolean
+    /** Whether it is currently night with the lamp off — the moonlit look is
+     *  dark enough that the text needs its own, lighter colours. */
+    nightUnlit?: boolean
     /** The deck's slides, for the dots the card carries at its own top. */
     pages?: { id: string; label: string }[]
     /** Which slide the dots mark as current. */
@@ -141,6 +147,7 @@ const props = withDefaults(
     pendingTime: '--:--',
     background: 'wall',
     nightLightOn: true,
+    nightUnlit: false,
     pages: () => [],
     current: 'summary',
   },
@@ -243,6 +250,18 @@ onBeforeUnmount(() => {
   --summary-chip: rgb(255 246 236 / 46%);
   --summary-chip-border: rgb(58 42 30 / 18%);
   --summary-shadow: 0 1px 0 rgb(255 255 255 / 28%);
+}
+
+/* The night light off darkens the cement to a bluish moonlit cast; the dark
+   text from the lit look would disappear into it, so it turns light instead. */
+.dashboard.is-wall.night-unlit {
+  --summary-fg: #eef1fb;
+  --summary-strong: #ffffff;
+  --summary-muted: rgb(238 241 251 / 70%);
+  --summary-accent: #a3c1ff;
+  --summary-chip: rgb(20 26 46 / 46%);
+  --summary-chip-border: rgb(238 241 251 / 18%);
+  --summary-shadow: 0 1px 0 rgb(0 0 0 / 28%);
 }
 
 /* The 3D wall fills the card, above the CSS bands, below the text. */

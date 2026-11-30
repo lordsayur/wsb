@@ -236,7 +236,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   wide, in wall units, as it needs to be to show the texture's full height at
   that scale, so whole tiles join without stretching, the same technique the
   rail's grain already used. Because every copy tiles identically, the join
-  between two pooled copies is just another tile boundary, never a seam.
+  between two pooled copies is just another tile boundary, never a seam. The
+  tiles' own pattern is an authored-repeating mosaic, so a plain repeat tiles
+  it losslessly; the cement is a photo with no such repeat, so it wraps
+  mirrored instead (`MirroredRepeatWrapping`) — a texture always joins
+  cleanly against its own reflection, whatever the photo looks like, where a
+  plain repeat would show its unrelated other edge as a visible seam.
   `prefers-reduced-motion` (or no WebGL) still stops the whole scene from
   mounting at all, as before; `WallDrift` also honours the flag itself, laying
   the pool out once without ever starting the drift, for anywhere the scene
@@ -265,15 +270,21 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   directional arc and glint come back exactly as they are by day — just the
   moon's own dim, cool colour from `wallLight()` — with a bluish, dim ambient
   and hemisphere standing in for the lamp's floor, so the wall reads as
-  moonlit rather than merely dark. `data-light` still reads `moon` at these
-  hours either way: it names the time of day the clock picked, not which
-  light rig renders it; `data-night-light` (`on`/`off`) names that choice.
+  moonlit rather than merely dark. Unlit also darkens the cement enough that
+  the lit look's dark text would disappear into it, so the text (and the
+  chip/accent colours) switch to a light, cool palette over it instead (see
+  `.dashboard.night-unlit` in HomeSummary.vue). `data-light` still reads
+  `moon` at these hours either way: it names the time of day the clock
+  picked, not which light rig renders it; `data-night-light` (`on`/`off`)
+  names that choice.
 - **Night light.** A reader setting, independent of the sun/moon timing: on
   or off, stored in a cookie (`wsb.nightLight`), absent by default so it
   follows the app's own light/dark theme instead — dark theme defaults off
   (moonlit), light theme defaults on (lit) — until the reader picks an
-  explicit side in the summary dock, the same place the background choice
-  lives. Has no effect by day.
+  explicit side. It sits in the summary dock's main menu list itself, next to
+  **Settings** rather than inside it: unlike **Background** it is a
+  frequently-adjusted, night-only toggle, not a structural preference. Has no
+  effect by day.
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
   gradient colours of the same textures, same 60/40 split, with a flat brown
   strip and a soft drop shadow standing in for the rail), server-rendered, so
@@ -289,8 +300,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   faint lattice over the theme's own colours). The choice is stored in a cookie
   (`wsb.background`) and applied during SSR, so the first paint already uses the
   saved look; it is offered only on the summary slide, where it applies. A
-  decorative backdrop carries no information in either look. The dock offers
-  **Night light** (On/Off) alongside it — see **Night light**.
+  decorative backdrop carries no information in either look. The dock's main
+  menu (not this settings panel) separately offers **Night light** — see
+  **Night light**.
 - **Summary menu.** The dashboard never shows the deck footer. Instead a
   floating menu button sits on the hand-mode side and opens a dock over the
   card holding the same footer the other slides use (district selector, share,
@@ -851,11 +863,14 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       than reaching every corner.
 - [ ] With the night light off, the wall instead shows the moon's own
       directional arc and glint (its reflection on the glaze), with a bluish,
-      dim ambient standing in for the lamp's floor.
+      dim ambient standing in for the lamp's floor, and the summary's text
+      switches to a light, cool colour so it stays legible over the darkened
+      cement.
 - [ ] The night light is on or off, stored in its own cookie, and absent by
       default so it follows the app's light/dark theme (dark defaults off,
-      light defaults on) until the reader picks an explicit side in the
-      summary dock; it has no effect by day.
+      light defaults on) until the reader picks an explicit side; the toggle
+      lives in the summary dock's main menu, not nested inside Settings. It
+      has no effect by day.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.

@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.35 — 2026-11-30
+
+- Move night light to the main menu, lighten text when unlit, fix the cement seam
+
 ## 4.0.0-beta.34 — 2026-11-30
 
 - Add a night light toggle for the wall: lamp-lit or moonlit ambient with its own reflection, defaulting to the app theme

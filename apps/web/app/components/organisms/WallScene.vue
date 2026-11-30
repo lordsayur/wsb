@@ -198,6 +198,7 @@ import { TresCanvas } from '@tresjs/core'
 import { useTexture } from '@tresjs/cientos'
 import { bruneiNow } from '@wsb/core'
 import {
+  MirroredRepeatWrapping,
   NoToneMapping,
   RepeatWrapping,
   SRGBColorSpace,
@@ -342,11 +343,17 @@ const poolSize = computed(() =>
  */
 watchEffect(() => {
   const layout = bands.value
+  // The cement is a photo, not an authored-seamless pattern like the tiles
+  // are: plain repeat would show its own right edge jarring against its left
+  // at every join. Mirrored repeat instead joins a texture against its own
+  // reflection, which is seamless by construction whatever the photo itself
+  // looks like.
   tileBand(
     topMap.value,
     [topNormalMap.value, topRoughMap.value],
     layout.top.height,
     layout.width,
+    true,
   )
   tileBand(
     bottomMap.value,
@@ -383,6 +390,7 @@ function tileBand(
   maps: (Texture | null)[],
   bandHeight: number,
   bandWidth: number,
+  mirror = false,
 ) {
   if (!base) return
   const image = base.image as { width?: number; height?: number } | undefined
@@ -397,7 +405,7 @@ function tileBand(
   const repeatsY = bandHeight / tileHeight
   for (const texture of [base, ...maps]) {
     if (!texture) continue
-    texture.wrapS = RepeatWrapping
+    texture.wrapS = mirror ? MirroredRepeatWrapping : RepeatWrapping
     texture.wrapT = RepeatWrapping
     texture.repeat.set(repeatsX, repeatsY)
     texture.offset.set(0, 0)

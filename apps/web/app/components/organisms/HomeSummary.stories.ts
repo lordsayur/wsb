@@ -154,6 +154,7 @@ export const WallNightLampOff: Story = {
     background: 'wall',
     hour: 21,
     nightLightOn: false,
+    nightUnlit: true,
     weekday: 'Isnin',
     currentName: 'Isyak',
     currentTime: '19:12',
@@ -177,6 +178,9 @@ export const WallNightLampOff: Story = {
         .querySelector('.wall-scene')
         ?.getAttribute('data-night-light'),
     ).toBe('off')
+    await expect(canvasElement.querySelector('.dashboard')).toHaveClass(
+      'night-unlit',
+    )
   },
 }
 
