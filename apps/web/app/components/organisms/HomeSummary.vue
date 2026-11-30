@@ -19,6 +19,7 @@
           :reduced-motion="reducedMotion"
           :hour="hour"
           :bounds="bounds"
+          :night-light-on="nightLightOn"
         />
       </div>
     </ClientOnly>
@@ -119,6 +120,9 @@ const props = withDefaults(
     /** Today's syuruk/asar/maghrib/subuh, the wall's actual sun/moon
      *  boundaries. Absent, a sensible default stands in. */
     bounds?: PrayerBoundaries
+    /** By night, whether the wall's hanging lamp is lit (absent, moonlit
+     *  ambient with its own reflection instead). Absent, defaults on. */
+    nightLightOn?: boolean
     /** The deck's slides, for the dots the card carries at its own top. */
     pages?: { id: string; label: string }[]
     /** Which slide the dots mark as current. */
@@ -136,6 +140,7 @@ const props = withDefaults(
     nextSoon: false,
     pendingTime: '--:--',
     background: 'wall',
+    nightLightOn: true,
     pages: () => [],
     current: 'summary',
   },

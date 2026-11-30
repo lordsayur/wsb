@@ -49,12 +49,25 @@ const {
   setHandMode,
   background,
   setBackground,
+  nightLight,
+  setNightLight,
 } = useSettings()
 
 const backgroundOptions = computed(() => [
   { value: 'wall' as const, label: t('background.wall') },
   { value: 'aurora' as const, label: t('background.aurora') },
 ])
+
+const nightLightOptions = computed(() => [
+  { value: 'on' as const, label: t('nightLight.on') },
+  { value: 'off' as const, label: t('nightLight.off') },
+])
+/** What the control shows as pressed: the explicit choice, or — absent one —
+ *  whichever the theme currently implies (see summary.vue, where the wall
+ *  itself resolves the same default). */
+const nightLightEffective = computed(() =>
+  nightLight.value ?? (theme.value.mode === 'dark' ? 'off' : 'on'),
+)
 
 const timeFormatOptions = computed(() => [
   { value: '24h' as const, label: t('settings.timeFormat.h24') },
@@ -418,6 +431,9 @@ const footerProps = computed(() => ({
   backgroundLabel: t('background.label'),
   background: background.value,
   backgroundOptions: backgroundOptions.value,
+  nightLightLabel: t('nightLight.label'),
+  nightLight: nightLightEffective.value,
+  nightLightOptions: nightLightOptions.value,
   downloadsLabel: t('action.downloads'),
   prayerTimesLabel: t('action.prayerTimes'),
   notificationsLabel: t('action.notifications'),
@@ -456,6 +472,7 @@ const footerHandlers = {
   'update:timeFormat': setTimeFormat,
   'update:handMode': setHandMode,
   'update:background': setBackground,
+  'update:nightLight': setNightLight,
   downloads: openDownloads,
   prayerTimes: openPrayerTimes,
   notifications: openNotifications,

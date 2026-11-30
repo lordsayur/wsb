@@ -137,6 +137,13 @@
               :options="backgroundOptions"
               @update:background="emit('update:background', $event)"
             />
+            <NightLightControls
+              v-if="showBackground"
+              :label="nightLightLabel"
+              :night-light="nightLight"
+              :options="nightLightOptions"
+              @update:night-light="emit('update:nightLight', $event)"
+            />
             <hr class="divider" />
             <p class="menu-heading">{{ languageLabel }}</p>
             <div class="languages">
@@ -205,9 +212,13 @@ import HandModeControls, {
 import BackgroundControls, {
   type BackgroundOption,
 } from '../molecules/BackgroundControls.vue'
+import NightLightControls, {
+  type NightLightOption,
+} from '../molecules/NightLightControls.vue'
 import type { TimeFormat } from '@wsb/core'
 import type { HandMode } from '~/utils/handMode'
 import type { BackgroundStyle } from '~/utils/background'
+import type { NightLightSetting } from '~/composables/useSettings'
 import type { PaletteId, ThemeMode } from '~/utils/theme'
 import { focusables, onGroupKeydown } from '~/utils/rovingFocus'
 
@@ -240,11 +251,15 @@ defineProps<{
   handModeLabel: string
   handMode: HandMode
   handModeOptions: HandModeOption[]
-  /** The summary's backdrop choice; only that slide offers it. */
+  /** The summary's backdrop choice and night light; only that slide offers
+   *  them. */
   showBackground?: boolean
   backgroundLabel: string
   background: BackgroundStyle
   backgroundOptions: BackgroundOption[]
+  nightLightLabel: string
+  nightLight: NightLightSetting
+  nightLightOptions: NightLightOption[]
   downloadsLabel: string
   installLabel: string
   /** Install is offered only while the app is not already installed. */
@@ -279,6 +294,7 @@ const emit = defineEmits<{
   'update:timeFormat': [value: TimeFormat]
   'update:handMode': [value: HandMode]
   'update:background': [value: BackgroundStyle]
+  'update:nightLight': [value: NightLightSetting]
   share: [format: 'formatted' | 'raw']
   downloads: []
   install: []

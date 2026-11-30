@@ -91,6 +91,17 @@ export const CEILING_LAMP_BASE: [number, number, number] = [0, 1.4, 2]
 export const CEILING_LAMP_DISTANCE = 6
 export const CEILING_LAMP_DECAY = 2
 
+/**
+ * The night light, off: no lamp at all, just the moon's own ambient cast —
+ * cool and dim rather than the lamp's warm pool, with the moon's own arc and
+ * glint standing in for its reflection on the glaze, the same way the sun's
+ * do by day.
+ */
+export const NIGHT_AMBIENT_COLOR = '#30406e'
+export const NIGHT_HEMISPHERE_SKY = '#1b2743'
+export const NIGHT_HEMISPHERE_GROUND = '#05070f'
+export const NIGHT_FILL_COLOR = '#aebfe8'
+
 /** How fast the wall drifts to the left, in wall units a second. Slow: it
  *  reads as a living backdrop, not a marquee. */
 export const WALL_SCROLL_SPEED = 0.03

@@ -133,12 +133,50 @@ export const WallNight: Story = {
     await expect(
       canvasElement.querySelector('.wall-scene')?.getAttribute('data-light'),
     ).toBe('moon')
+    await expect(
+      canvasElement
+        .querySelector('.wall-scene')
+        ?.getAttribute('data-night-light'),
+    ).toBe('on')
     await expect(canvasElement.querySelector('.current-name')).toHaveTextContent(
       'Isyak',
     )
     await expect(canvasElement.querySelector('.next-name')).toHaveTextContent(
       'Imsak',
     )
+  },
+}
+
+// spec: the night light can be switched off — a moonlit ambient and the
+// moon's own reflection on the glaze, instead of the hanging lamp.
+export const WallNightLampOff: Story = {
+  args: {
+    background: 'wall',
+    hour: 21,
+    nightLightOn: false,
+    weekday: 'Isnin',
+    currentName: 'Isyak',
+    currentTime: '19:12',
+    currentLabel: 'Sedang berlangsung',
+    nextLabel: 'Seterusnya',
+    nextName: 'Imsak',
+    nextTime: '04:39',
+    countdown: '5 jam 27 minit lagi',
+  },
+  parameters: { clientOnly: true },
+  play: async ({ canvasElement }) => {
+    await waitFor(
+      () => expect(canvasElement.querySelector('.wall canvas')).toBeTruthy(),
+      { timeout: 10_000 },
+    )
+    await expect(
+      canvasElement.querySelector('.wall-scene')?.getAttribute('data-light'),
+    ).toBe('moon')
+    await expect(
+      canvasElement
+        .querySelector('.wall-scene')
+        ?.getAttribute('data-night-light'),
+    ).toBe('off')
   },
 }
 

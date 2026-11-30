@@ -1,5 +1,9 @@
 <template>
-  <div class="wall-scene" :data-light="light.kind">
+  <div
+    class="wall-scene"
+    :data-light="light.kind"
+    :data-night-light="isNight ? (isLampOn ? 'on' : 'off') : undefined"
+  >
     <TresCanvas
       class="wall-canvas"
       :alpha="true"
@@ -13,16 +17,28 @@
     >
     <TresPerspectiveCamera :args="[WALL_FOV, 1, 0.1, 60]" :position="[0, 0, WALL_CAMERA_Z]" />
 
-    <!-- Ambient floor. By night this is deliberately low: the hanging lamp's
-         own pool of light is what reads, not an evenly lit wall. -->
-    <TresAmbientLight :intensity="isNight ? 0.16 : 0.9" />
-    <TresHemisphereLight :args="['#fff4e3', '#6b4d33', isNight ? 0.08 : 0.55]" />
+    <!-- Ambient floor. By night with the lamp on, this is deliberately low:
+         the lamp's own pool of light is what reads, not an evenly lit wall.
+         With the lamp off, it carries the moon's own cool cast instead, so
+         the wall still reads as lit, just bluish and dim. -->
+    <TresAmbientLight
+      :color="isNight && !isLampOn ? NIGHT_AMBIENT_COLOR : '#ffffff'"
+      :intensity="isNight ? (isLampOn ? 0.16 : 0.4) : 0.9"
+    />
+    <TresHemisphereLight
+      :args="
+        isNight && !isLampOn
+          ? [NIGHT_HEMISPHERE_SKY, NIGHT_HEMISPHERE_GROUND, 0.3]
+          : ['#fff4e3', '#6b4d33', isNight ? 0.08 : 0.55]
+      "
+    />
 
-    <template v-if="!isNight">
-      <!-- The sun by day, moved by the reader's own clock. Its position is
-           fixed once computed for the moment — nothing sways it any more;
-           swaying it by tilt needed a permission prompt on iOS. It casts the
-           rail's shadow; the bias keeps the thin trim clean. -->
+    <template v-if="!isNight || !isLampOn">
+      <!-- The sun by day, the moon by night with the lamp off — moved by the
+           reader's own clock either way. Its position is fixed once computed
+           for the moment — nothing sways it any more; swaying it by tilt
+           needed a permission prompt on iOS. It casts the rail's shadow; the
+           bias keeps the thin trim clean. -->
       <TresDirectionalLight
         :color="light.color"
         :intensity="light.intensity"
@@ -39,32 +55,33 @@
         :shadow-bias="-0.0004"
         :shadow-normal-bias="0.0015"
       />
-      <!-- A soft fill from below so the tiles keep their colour in shadow. -->
+      <!-- A soft fill from below so the tiles keep their colour in shadow;
+           cool by night so it doesn't warm the moonlight back up. -->
       <TresDirectionalLight
-        color="#fff6ea"
+        :color="isNight ? NIGHT_FILL_COLOR : '#fff6ea'"
         :intensity="0.5"
         :position="[-2.4, -1.8, 3.2]"
       />
 
       <!-- The glint: the lamp's own arc swings far too wide of the camera's
            axis for its reflection to ever be in frame, so this stands in for
-           it — the sun's own reflection off the glaze, close enough to the
-           view to be visible. No shadow of its own; it only needs to be
-           seen, not cast. -->
+           it — the sun or moon's own reflection off the glaze, close enough
+           to the view to be visible. No shadow of its own; it only needs to
+           be seen, not cast. -->
       <TresDirectionalLight
         :color="light.color"
-        :intensity="0.3"
+        :intensity="isNight ? 0.16 : 0.3"
         :position="GLINT_BASE"
       />
     </template>
 
-    <!-- By night: a single hanging lamp instead of the moon. It has a real
-         falloff (distance + decay), unlike a directional light, so the pool
-         of light it casts does not reach every corner of the frame — and
-         that falloff is itself what catches the glaze's shine, so there is
-         no separate glint light here. -->
+    <!-- By night with the lamp on: a single hanging lamp instead of the
+         moon. It has a real falloff (distance + decay), unlike a directional
+         light, so the pool of light it casts does not reach every corner of
+         the frame — and that falloff is itself what catches the glaze's
+         shine, so there is no separate glint light here. -->
     <TresPointLight
-      v-else
+      v-if="isNight && isLampOn"
       :color="CEILING_LAMP_COLOR"
       :intensity="20"
       :position="CEILING_LAMP_BASE"
@@ -197,6 +214,10 @@ import {
   DEFAULT_WALL_BOUNDS,
   GLINT_BASE,
   MIN_WALL_UNITS,
+  NIGHT_AMBIENT_COLOR,
+  NIGHT_FILL_COLOR,
+  NIGHT_HEMISPHERE_GROUND,
+  NIGHT_HEMISPHERE_SKY,
   RAIL_BITE,
   RAIL_DEPTH,
   RAIL_HEIGHT,
@@ -226,7 +247,15 @@ const props = defineProps<{
    * default stands in (e.g. before the real times have loaded).
    */
   bounds?: PrayerBoundaries
+  /**
+   * By night, whether the hanging lamp is lit. Off swaps it for a moonlit
+   * ambient and the moon's own reflection, the same way the sun has one by
+   * day. Absent, defaults on — has no effect by day.
+   */
+  nightLightOn?: boolean
 }>()
+
+const isLampOn = computed(() => props.nightLightOn ?? true)
 
 const top = useTexture('/wall/top.webp')
 const topNormal = useTexture('/wall/top-normal.webp')

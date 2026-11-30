@@ -16,6 +16,7 @@
     :pending-time="t('state.pending')"
     :background="background"
     :bounds="wallBounds"
+    :night-light-on="nightLightOn"
     :pages="pages"
     :current="'summary'"
     :pages-label="t('home.pages')"
@@ -29,6 +30,7 @@ import { useI18n } from 'vue-i18n'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useSettings } from '~/composables/useSettings'
+import { useTheme } from '~/composables/useTheme'
 import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
 
 // specs/web/spec.md — `/summary` is the dashboard slide: the running entry,
@@ -37,7 +39,8 @@ import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
 definePageMeta({ layout: 'home' })
 
 const { t } = useI18n()
-const { background } = useSettings()
+const { background, nightLight } = useSettings()
+const { theme } = useTheme()
 const {
   weekday,
   dates,
@@ -67,4 +70,10 @@ const wallBounds = computed(() => {
     subuh: minutesOf('subuh') ?? DEFAULT_WALL_BOUNDS.subuh,
   }
 })
+
+/** By night, whether the wall's lamp is lit: the reader's explicit choice,
+ *  or — absent one — the app's own theme (dark theme, dark wall). */
+const nightLightOn = computed(() =>
+  nightLight.value === null ? theme.value.mode !== 'dark' : nightLight.value === 'on',
+)
 </script>

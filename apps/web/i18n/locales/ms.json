@@ -513,5 +513,10 @@
     "label": "Latar belakang",
     "wall": "Dinding",
     "aurora": "Aurora"
+  },
+  "nightLight": {
+    "label": "Lampu malam",
+    "on": "Hidup",
+    "off": "Mati"
   }
 }

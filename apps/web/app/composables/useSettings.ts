@@ -12,6 +12,13 @@ import {
 export const TIME_FORMAT_COOKIE = 'wsb.timeFormat'
 export const HAND_MODE_COOKIE = 'wsb.handMode'
 export const BACKGROUND_COOKIE = 'wsb.background'
+export const NIGHT_LIGHT_COOKIE = 'wsb.nightLight'
+
+export type NightLightSetting = 'on' | 'off'
+
+export function isNightLightSetting(value: unknown): value is NightLightSetting {
+  return value === 'on' || value === 'off'
+}
 
 const cookieOptions = {
   path: '/',
@@ -26,6 +33,10 @@ export function useSettings() {
     BACKGROUND_COOKIE,
     cookieOptions,
   )
+  const nightLightCookie = useCookie<string | null>(
+    NIGHT_LIGHT_COOKIE,
+    cookieOptions,
+  )
   const timeFormat = useState<TimeFormat>('wsb:timeFormat', () =>
     isTimeFormat(cookie.value) ? cookie.value : DEFAULT_TIME_FORMAT,
   )
@@ -36,6 +47,12 @@ export function useSettings() {
     isBackgroundStyle(backgroundCookie.value)
       ? backgroundCookie.value
       : DEFAULT_BACKGROUND,
+  )
+  /** The wall's night light, explicitly chosen. Absent (`null`), it follows
+   *  the app's own theme instead — see summary.vue, which is where that
+   *  default is resolved, not here. */
+  const nightLight = useState<NightLightSetting | null>('wsb:nightLight', () =>
+    isNightLightSetting(nightLightCookie.value) ? nightLightCookie.value : null,
   )
 
   function setTimeFormat(next: TimeFormat) {
@@ -56,6 +73,12 @@ export function useSettings() {
     backgroundCookie.value = next
   }
 
+  function setNightLight(next: NightLightSetting) {
+    if (!isNightLightSetting(next)) return
+    nightLight.value = next
+    nightLightCookie.value = next
+  }
+
   return {
     timeFormat,
     setTimeFormat,
@@ -63,5 +86,7 @@ export function useSettings() {
     setHandMode,
     background,
     setBackground,
+    nightLight,
+    setNightLight,
   }
 }

@@ -513,5 +513,10 @@
     "label": "Background",
     "wall": "Wall",
     "aurora": "Aurora"
+  },
+  "nightLight": {
+    "label": "Night light",
+    "on": "On",
+    "off": "Off"
   }
 }
