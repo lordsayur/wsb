@@ -40,6 +40,13 @@ export interface HomeDeckContext {
   pages: ComputedRef<{ id: string; label: string }[]>
   /** Opens a slide by id. */
   goTo: (id: string) => void
+  /** Whether the summary wall's hanging lamp is lit by night: the reader's
+   *  explicit choice, or — absent one — its own default schedule. Computed
+   *  once here (not per-page) since it needs its own live clock. */
+  nightLightOn: ComputedRef<boolean>
+  /** Whether it is currently night with the lamp off — the moonlit look is
+   *  dark enough that text over the wall needs its own, lighter colours. */
+  nightUnlit: ComputedRef<boolean>
 }
 
 export const HOME_DECK_KEY: InjectionKey<HomeDeckContext> =

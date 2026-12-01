@@ -49,13 +49,6 @@
               <Icon name="lucide:settings" aria-hidden="true" />
               {{ settingsLabel }}
             </button>
-            <NightLightControls
-              v-if="showBackground"
-              :label="nightLightLabel"
-              :night-light="nightLight"
-              :options="nightLightOptions"
-              @update:night-light="emit('update:nightLight', $event)"
-            />
             <hr class="divider" />
             <button type="button" role="menuitem" @click="openPrayerTimes">
               <Icon name="lucide:chart-line" aria-hidden="true" />
@@ -143,6 +136,13 @@
               :background="background"
               :options="backgroundOptions"
               @update:background="emit('update:background', $event)"
+            />
+            <NightLightControls
+              v-if="showBackground"
+              :label="nightLightLabel"
+              :night-light="nightLight"
+              :options="nightLightOptions"
+              @update:night-light="emit('update:nightLight', $event)"
             />
             <hr class="divider" />
             <p class="menu-heading">{{ languageLabel }}</p>

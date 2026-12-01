@@ -183,9 +183,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 ### Home slides
 
 - **Summary (`/summary`)** is the dashboard, a calm, centred view: the weekday
-  and both dates at the top; the running entry as the hero (its name large, its
-  time under it); and below it, in a smaller line, the next entry with its time
-  and the countdown (or the passed-entry note). The hero turns primary when the
+  and both dates at the top, the reader's chosen district translated just
+  under them; the running entry as the hero (its name large, its time under
+  it); and below it, in a smaller line, the next entry with its time and the
+  countdown (or the passed-entry note). The hero turns primary when the
   next entry is 15 minutes or less away. Before the day's first entry there is
   no hero, only the next entry. The slide is a surface for future additions
   (for example the nearest mosque); the simplified view leaves that room
@@ -260,31 +261,33 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   app setting; once the clock passes maghrib, through to syuruk the next
   morning, the directional moon and its glint are set aside for one of two
   looks, the **night light**, which the reader does control (see **Night
-  light**). Lit (the default for a light theme), it is a single hanging lamp:
-  unlike the arc's directional light, the lamp has a real falloff — a distance
-  cutoff and inverse-square decay — so it casts an actual pool of warm light
-  rather than reaching the whole wall evenly; the ambient and hemisphere floor
-  are turned down to match, so the frame's corners are deliberately left dim,
-  and its own falloff is what catches the glaze's shine, so there is no
-  separate glint light. Unlit (the default for a dark theme), the moon's own
-  directional arc and glint come back exactly as they are by day — just the
-  moon's own dim, cool colour from `wallLight()` — with a bluish, dim ambient
-  and hemisphere standing in for the lamp's floor, so the wall reads as
-  moonlit rather than merely dark. Unlit also darkens the cement enough that
-  the lit look's dark text would disappear into it, so the text (and the
-  chip/accent colours) switch to a light, cool palette over it instead (see
+  light**). Lit (the default for the early evening — see **Night light**'s
+  schedule), it is a single hanging lamp: unlike the arc's directional light,
+  the lamp has a real falloff — a distance cutoff and inverse-square decay —
+  so it casts an actual pool of warm light rather than reaching the whole
+  wall evenly; the ambient and hemisphere floor are turned down to match, so
+  the frame's corners are deliberately left dim, and its own falloff is what
+  catches the glaze's shine, so there is no separate glint light. Unlit (the
+  default from late evening to dawn), the moon's own directional arc and
+  glint come back exactly as they are by day — just the moon's own dim, cool
+  colour from `wallLight()` — with a bluish, dim ambient and hemisphere
+  standing in for the lamp's floor, so the wall reads as moonlit rather than
+  merely dark. Unlit also darkens the cement enough that the lit look's dark
+  text would disappear into it, so the text (and the chip/accent colours)
+  switch to a light, cool palette over it instead (see
   `.dashboard.night-unlit` in HomeSummary.vue). `data-light` still reads
   `moon` at these hours either way: it names the time of day the clock
   picked, not which light rig renders it; `data-night-light` (`on`/`off`)
   names that choice.
 - **Night light.** A reader setting, independent of the sun/moon timing: on
   or off, stored in a cookie (`wsb.nightLight`), absent by default so it
-  follows the app's own light/dark theme instead — dark theme defaults off
-  (moonlit), light theme defaults on (lit) — until the reader picks an
-  explicit side. It sits in the summary dock's main menu list itself, next to
-  **Settings** rather than inside it: unlike **Background** it is a
-  frequently-adjusted, night-only toggle, not a structural preference. Has no
-  effect by day.
+  follows its own schedule instead of the app's theme — on from maghrib
+  (through isyak) until 10 PM, off from 10 PM until subuh, on again from
+  subuh (`defaultNightLightOn` in background.ts) — until the reader picks an
+  explicit side. It sits in the summary dock's settings panel, next to
+  **Background**. Has no effect by day. Computed once, in `layouts/home.vue`
+  (one live Brunei-time clock, shared through `HomeDeckContext` as
+  `nightLightOn`/`nightUnlit`) rather than separately per page.
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
   gradient colours of the same textures, same 60/40 split, with a flat brown
   strip and a soft drop shadow standing in for the rail), server-rendered, so
@@ -300,9 +303,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   faint lattice over the theme's own colours). The choice is stored in a cookie
   (`wsb.background`) and applied during SSR, so the first paint already uses the
   saved look; it is offered only on the summary slide, where it applies. A
-  decorative backdrop carries no information in either look. The dock's main
-  menu (not this settings panel) separately offers **Night light** — see
-  **Night light**.
+  decorative backdrop carries no information in either look. The same
+  settings panel also offers **Night light** — see **Night light**.
 - **Summary menu.** The dashboard never shows the deck footer. Instead a
   floating menu button sits on the hand-mode side and opens a dock over the
   card holding the same footer the other slides use (district selector, share,
@@ -550,12 +552,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The browser `theme-color` follows the active primary colour.
 - Theme controls are labelled via translation keys; palette names are
   translation keys.
-- The app's light/dark theme has no bearing on *when* the summary's wall
-  shows sun, moon or lamp: that runs off the day's own prayer times (see
-  **Wall day/night split**), not this setting. It does set the default side of
-  one further choice, the night light (see **Night light**), when the reader
-  has not picked an explicit side themselves. The wall's own cement/tile
-  colours stay fixed real-world colours regardless of theme.
+- The app's light/dark theme has no bearing on the summary's wall at all: not
+  when it shows sun, moon or lamp (see **Wall day/night split**), nor the
+  night light's own default (see **Night light**, which runs off a fixed
+  schedule instead). The wall's own cement/tile colours stay fixed
+  real-world colours regardless of theme.
 
 ### Data source
 
@@ -867,10 +868,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       switches to a light, cool colour so it stays legible over the darkened
       cement.
 - [ ] The night light is on or off, stored in its own cookie, and absent by
-      default so it follows the app's light/dark theme (dark defaults off,
-      light defaults on) until the reader picks an explicit side; the toggle
-      lives in the summary dock's main menu, not nested inside Settings. It
-      has no effect by day.
+      default so it follows its own schedule (on maghrib-10pm and
+      subuh-syuruk, off 10pm-subuh) rather than the app's theme, until the
+      reader picks an explicit side; the toggle lives in the summary dock's
+      settings panel, next to Background. It has no effect by day.
+- [ ] The summary shows the reader's chosen district, translated, near the
+      weekday and date.
 - [ ] The summary is always full screen, with its card the whole viewport and
       the basmalah then the page dots at its own top, in the same order and
       place as the other slides; there is no fullscreen action to toggle.

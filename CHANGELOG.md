@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.36 — 2026-12-01
+
+- Move night light to Settings, show district on summary, default lamp on a schedule instead of theme
+
 ## 4.0.0-beta.35 — 2026-11-30
 
 - Move night light to the main menu, lighten text when unlit, fix the cement seam

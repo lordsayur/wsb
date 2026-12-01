@@ -5,6 +5,7 @@ import {
   DEFAULT_DISTRICT,
   DISTRICTS,
   NEXT_SOON_MINUTES,
+  bruneiNow,
   durationParts,
   durationUnits,
   formatNumber,
@@ -24,7 +25,7 @@ import { usePrayerTimes } from '~/composables/usePrayerTimes'
 import { usePwaInstall } from '~/composables/usePwaInstall'
 import { usePwaUpdate } from '~/composables/usePwaUpdate'
 import { usePullToRefresh } from '~/composables/usePullToRefresh'
-import { useSettings } from '~/composables/useSettings'
+import { useSettings, type NightLightSetting } from '~/composables/useSettings'
 import { useSharePrayerTimes } from '~/composables/useSharePrayerTimes'
 import { useSwipe } from '~/composables/useSwipe'
 import { useWakeLock } from '~/composables/useWakeLock'
@@ -32,6 +33,7 @@ import { useTheme } from '~/composables/useTheme'
 import { stepHomeSlide, HOME_SLIDE_COOKIE, homeSlideFromPath, homeSlidePath } from '~/utils/homeSlides'
 import { parseDistrict, prayerTimesLink, queryValue } from '~/utils/query'
 import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
+import { DEFAULT_WALL_BOUNDS, defaultNightLightOn, wallLight } from '~/utils/background'
 
 // specs/web/spec.md — the home deck: one layout owns the day's data, the
 // footer and the swipe, and three separate routes render its slides. Because
@@ -62,12 +64,49 @@ const nightLightOptions = computed(() => [
   { value: 'on' as const, label: t('nightLight.on') },
   { value: 'off' as const, label: t('nightLight.off') },
 ])
-/** What the control shows as pressed: the explicit choice, or — absent one —
- *  whichever the theme currently implies (see summary.vue, where the wall
- *  itself resolves the same default). */
-const nightLightEffective = computed(() =>
-  nightLight.value ?? (theme.value.mode === 'dark' ? 'off' : 'on'),
+
+/** Brunei's own clock, not the browser's — the prayer times, and the lamp's
+ *  default schedule, are both Brunei-local regardless of where the reader's
+ *  device thinks it is. Computed once here, not per-page, since every page
+ *  shares one HomeDeckContext. */
+const nowMinutes = ref(bruneiNow().minutes)
+let wallClock = 0
+onMounted(() => {
+  wallClock = window.setInterval(() => (nowMinutes.value = bruneiNow().minutes), 60_000)
+})
+onBeforeUnmount(() => window.clearInterval(wallClock))
+
+/** The wall's sun/moon boundaries, from today's actual prayer times; a
+ *  missing entry (today's times still loading) falls back to the default. */
+const wallBounds = computed(() => {
+  const minutesOf = (prayer: string) =>
+    entries.value.find((item) => item.prayer === prayer)?.minutes
+  return {
+    syuruk: minutesOf('syuruk') ?? DEFAULT_WALL_BOUNDS.syuruk,
+    asar: minutesOf('asar') ?? DEFAULT_WALL_BOUNDS.asar,
+    maghrib: minutesOf('maghrib') ?? DEFAULT_WALL_BOUNDS.maghrib,
+    subuh: minutesOf('subuh') ?? DEFAULT_WALL_BOUNDS.subuh,
+  }
+})
+const isNight = computed(
+  () => wallLight(nowMinutes.value, wallBounds.value).kind === 'moon',
 )
+
+/** By night, whether the wall's lamp is lit: the reader's explicit choice,
+ *  or — absent one — its own default schedule (on from maghrib to 10pm, off
+ *  until subuh, on again), not the app's theme. */
+const nightLightOn = computed(() =>
+  nightLight.value === null
+    ? defaultNightLightOn(nowMinutes.value, wallBounds.value)
+    : nightLight.value === 'on',
+)
+/** What the control shows as pressed. */
+const nightLightDisplay = computed<NightLightSetting>(() =>
+  nightLightOn.value ? 'on' : 'off',
+)
+/** The night light off darkens the cement enough that the text needs its own
+ *  lighter colours (see HomeSummary's `.night-unlit`). */
+const nightUnlit = computed(() => isNight.value && !nightLightOn.value)
 
 const timeFormatOptions = computed(() => [
   { value: '24h' as const, label: t('settings.timeFormat.h24') },
@@ -397,6 +436,8 @@ provideHomeDeck({
   dayBusy,
   pages: slidePages,
   goTo: goToSlide,
+  nightLightOn,
+  nightUnlit,
 })
 
 // specs/web/spec.md — the footer's props and handlers live in one place: the
@@ -432,7 +473,7 @@ const footerProps = computed(() => ({
   background: background.value,
   backgroundOptions: backgroundOptions.value,
   nightLightLabel: t('nightLight.label'),
-  nightLight: nightLightEffective.value,
+  nightLight: nightLightDisplay.value,
   nightLightOptions: nightLightOptions.value,
   downloadsLabel: t('action.downloads'),
   prayerTimesLabel: t('action.prayerTimes'),

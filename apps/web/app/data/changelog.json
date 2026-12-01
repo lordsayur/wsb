@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0-beta.35",
+  "version": "4.0.0-beta.36",
   "entries": [
+    {
+      "version": "4.0.0-beta.36",
+      "date": "2026-12-01",
+      "changes": [
+        "Move night light to Settings, show district on summary, default lamp on a schedule instead of theme"
+      ]
+    },
     {
       "version": "4.0.0-beta.35",
       "date": "2026-11-30",

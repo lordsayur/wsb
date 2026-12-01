@@ -47,6 +47,7 @@
           <p class="weekday">{{ weekday }}</p>
           <DateDisplay :masihi="dates.masihi" :hijri="dates.hijri" />
           <DayStatus :text="status" :busy="busy" />
+          <p v-if="districtLabel" class="district">{{ districtLabel }}</p>
         </header>
 
         <div v-if="currentName" class="current" :class="{ soon: nextSoon }">
@@ -115,6 +116,8 @@ const props = withDefaults(
     pendingTime?: string
     /** Which decorative backdrop the reader chose. */
     background?: BackgroundStyle
+    /** The reader's chosen district, translated for display. */
+    districtLabel?: string
     /**
      * Fixed hour of day for the wall's light. Absent, the wall follows the
      * reader's clock; stories pin it so the morning and night looks hold still.
@@ -342,6 +345,13 @@ onBeforeUnmount(() => {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--summary-muted);
+}
+
+.district {
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.75rem, 2.2vh, 0.85rem);
+  color: var(--summary-muted);
+  opacity: 0.85;
 }
 
 /* The running entry: the loudest thing on the screen. */

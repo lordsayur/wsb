@@ -15,6 +15,7 @@
     :next-soon="nextSoon"
     :pending-time="t('state.pending')"
     :background="background"
+    :district-label="districtLabel"
     :bounds="wallBounds"
     :night-light-on="nightLightOn"
     :night-unlit="nightUnlit"
@@ -26,14 +27,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { bruneiNow } from '@wsb/core'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useSettings } from '~/composables/useSettings'
-import { useTheme } from '~/composables/useTheme'
-import { DEFAULT_WALL_BOUNDS, wallLight } from '~/utils/background'
+import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
 
 // specs/web/spec.md — `/summary` is the dashboard slide: the running entry,
 // then the next one with its countdown. The card is the whole screen, so it
@@ -41,8 +40,7 @@ import { DEFAULT_WALL_BOUNDS, wallLight } from '~/utils/background'
 definePageMeta({ layout: 'home' })
 
 const { t } = useI18n()
-const { background, nightLight } = useSettings()
-const { theme } = useTheme()
+const { background } = useSettings()
 const {
   weekday,
   dates,
@@ -58,7 +56,13 @@ const {
   passedNote,
   nextSoon,
   entries,
+  district,
+  nightLightOn,
+  nightUnlit,
 } = useHomeDeckContext()
+
+/** The reader's chosen district, translated for display. */
+const districtLabel = computed(() => t(`district.${district.value}`))
 
 /** The wall's sun/moon boundaries, from today's actual prayer times; a
  *  missing entry (today's times still loading) falls back to the default. */
@@ -72,28 +76,4 @@ const wallBounds = computed(() => {
     subuh: minutesOf('subuh') ?? DEFAULT_WALL_BOUNDS.subuh,
   }
 })
-
-/** By night, whether the wall's lamp is lit: the reader's explicit choice,
- *  or — absent one — the app's own theme (dark theme, dark wall). */
-const nightLightOn = computed(() =>
-  nightLight.value === null ? theme.value.mode !== 'dark' : nightLight.value === 'on',
-)
-
-/** Brunei's own clock, not the browser's — mirrors WallScene's own tracking,
- *  since the prayer-time comparison needs Brunei time regardless of where the
- *  reader's device thinks it is. Only used to know whether the text needs
- *  the moonlit colours; the wall's own lighting keeps its own clock. */
-const nowMinutes = ref(bruneiNow().minutes)
-let clock = 0
-onMounted(() => {
-  clock = window.setInterval(() => (nowMinutes.value = bruneiNow().minutes), 60_000)
-})
-onBeforeUnmount(() => window.clearInterval(clock))
-
-const isNight = computed(
-  () => wallLight(nowMinutes.value, wallBounds.value).kind === 'moon',
-)
-/** The night light off darkens the cement enough that the text needs its own
- *  lighter colours (see HomeSummary's `.night-unlit`). */
-const nightUnlit = computed(() => isNight.value && !nightLightOn.value)
 </script>

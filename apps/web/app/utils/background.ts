@@ -139,6 +139,30 @@ const elapsedSince = (start: number, at: number) => (at - start + 1440) % 1440
 const durationBetween = (start: number, end: number) =>
   Math.max((end - start + 1440) % 1440, 1)
 
+/** Whether `at` falls in `[start, end)`, wrapping past midnight. */
+const withinWindow = (start: number, end: number, at: number) =>
+  elapsedSince(start, at) < durationBetween(start, end)
+
+/** Clock time the lamp's default schedule switches off, minutes since
+ *  midnight (10 PM). */
+export const DEFAULT_LAMP_OFF_MINUTE = 22 * 60
+
+/**
+ * Whether the lamp defaults on at a moment, absent an explicit reader
+ * choice: on from maghrib (through isyak) until 10 PM, off from 10 PM until
+ * subuh, on again from subuh onward. Only meaningful at night — by day
+ * `wallLight`'s own kind already decides the look, not this.
+ */
+export function defaultNightLightOn(
+  minuteOfDay: number,
+  bounds: PrayerBoundaries,
+): boolean {
+  const local = ((minuteOfDay % 1440) + 1440) % 1440
+  if (withinWindow(bounds.maghrib, DEFAULT_LAMP_OFF_MINUTE, local)) return true
+  if (withinWindow(DEFAULT_LAMP_OFF_MINUTE, bounds.subuh, local)) return false
+  return true
+}
+
 /**
  * The light for a moment in the day, by the day's own prayer times rather
  * than a fixed clock split. The sun's arc runs syuruk -> asar, then holds at

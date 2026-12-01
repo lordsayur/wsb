@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_BACKGROUND,
+  defaultNightLightOn,
   isBackgroundStyle,
   railRepeats,
   wallLight,
@@ -75,6 +76,33 @@ describe('wall light', () => {
   it('falls back to a sensible default when no boundaries are given', () => {
     expect(wallLight(12 * 60).kind).toBe('sun')
     expect(wallLight(0).kind).toBe('moon')
+  })
+})
+
+describe('default night light', () => {
+  // syuruk 6:00, asar 15:30, maghrib 18:15, subuh 5:00.
+  const bounds = {
+    syuruk: 6 * 60,
+    asar: 15 * 60 + 30,
+    maghrib: 18 * 60 + 15,
+    subuh: 5 * 60,
+  }
+
+  it('is on from maghrib (through isyak) until 10pm', () => {
+    expect(defaultNightLightOn(bounds.maghrib, bounds)).toBe(true)
+    expect(defaultNightLightOn(20 * 60, bounds)).toBe(true) // isyak-ish
+    expect(defaultNightLightOn(22 * 60 - 1, bounds)).toBe(true)
+  })
+
+  it('is off from 10pm until subuh', () => {
+    expect(defaultNightLightOn(22 * 60, bounds)).toBe(false)
+    expect(defaultNightLightOn(0, bounds)).toBe(false)
+    expect(defaultNightLightOn(bounds.subuh - 1, bounds)).toBe(false)
+  })
+
+  it('is back on from subuh', () => {
+    expect(defaultNightLightOn(bounds.subuh, bounds)).toBe(true)
+    expect(defaultNightLightOn(bounds.subuh + 30, bounds)).toBe(true)
   })
 })
 
