@@ -43,16 +43,15 @@ defineProps<{
 .page-header {
   position: sticky;
   top: 0;
-  z-index: 5;
+  z-index: var(--z-header);
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.6rem 0 0.8rem;
-  /* slop-ok: sticky header blurs the content that scrolls beneath it */
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  gap: var(--space-3);
+  /* Flat and solid: content scrolls under it, so it must not show through.
+     The top padding carries the notch inset. */
+  padding: calc(var(--space-4) + var(--safe-top)) 0 var(--space-4);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
@@ -97,7 +96,7 @@ defineProps<{
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.6rem;
+  gap: var(--space-4);
 }
 .title {
   margin: 0;
@@ -115,7 +114,7 @@ defineProps<{
 }
 
 .extra {
-  padding-top: 0.5rem;
+  padding-top: var(--space-3);
 }
 
 /* On a narrow screen the nav stacks so neither item has to shrink. */

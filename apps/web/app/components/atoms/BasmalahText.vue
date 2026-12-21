@@ -14,7 +14,7 @@
   margin: 0;
   text-align: center;
   color: var(--muted);
-  font-family: 'Noto Naskh Arabic', system-ui, serif;
+  font-family: 'Basmalah', 'Noto Naskh Arabic', system-ui, serif;
   line-height: 1.9;
 }
 .text {

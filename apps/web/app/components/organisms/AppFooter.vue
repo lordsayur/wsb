@@ -31,6 +31,10 @@
           <Icon name="lucide:menu" size="1.25rem" aria-hidden="true" />
         </button>
 
+        <!-- Outside the panel a tap closes it; on a phone it also dims the page
+             behind the sheet. -->
+        <div v-if="open" class="scrim" aria-hidden="true" @click="close" />
+
         <div
           v-if="open"
           ref="panelEl"
@@ -137,13 +141,6 @@
               :options="backgroundOptions"
               @update:background="emit('update:background', $event)"
             />
-            <NightLightControls
-              v-if="showBackground"
-              :label="nightLightLabel"
-              :night-light="nightLight"
-              :options="nightLightOptions"
-              @update:night-light="emit('update:nightLight', $event)"
-            />
             <hr class="divider" />
             <p class="menu-heading">{{ languageLabel }}</p>
             <div class="languages">
@@ -212,13 +209,9 @@ import HandModeControls, {
 import BackgroundControls, {
   type BackgroundOption,
 } from '../molecules/BackgroundControls.vue'
-import NightLightControls, {
-  type NightLightOption,
-} from '../molecules/NightLightControls.vue'
 import type { TimeFormat } from '@wsb/core'
 import type { HandMode } from '~/utils/handMode'
 import type { BackgroundStyle } from '~/utils/background'
-import type { NightLightSetting } from '~/composables/useSettings'
 import type { PaletteId, ThemeMode } from '~/utils/theme'
 import { focusables, onGroupKeydown } from '~/utils/rovingFocus'
 
@@ -257,9 +250,6 @@ defineProps<{
   backgroundLabel: string
   background: BackgroundStyle
   backgroundOptions: BackgroundOption[]
-  nightLightLabel: string
-  nightLight: NightLightSetting
-  nightLightOptions: NightLightOption[]
   downloadsLabel: string
   installLabel: string
   /** Install is offered only while the app is not already installed. */
@@ -294,7 +284,6 @@ const emit = defineEmits<{
   'update:timeFormat': [value: TimeFormat]
   'update:handMode': [value: HandMode]
   'update:background': [value: BackgroundStyle]
-  'update:nightLight': [value: NightLightSetting]
   share: [format: 'formatted' | 'raw']
   downloads: []
   install: []
@@ -460,18 +449,23 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
   border: 1px solid var(--border);
   cursor: pointer;
 }
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-fab);
+}
 .menu-panel {
   position: absolute;
   inset-inline-end: 0;
-  bottom: calc(100% + 0.5rem);
-  z-index: 10;
+  bottom: calc(100% + var(--space-3));
+  z-index: var(--z-sheet);
   min-width: 13.5rem;
   max-height: calc(100dvh - 6rem);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
+  gap: var(--space-3);
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--fg);
@@ -527,6 +521,35 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 }
 .notify-label {
   flex: 1;
+}
+/* specs/web/spec.md — on a phone the menu is a bottom sheet: it opens in the
+   thumb zone, spans the width and never covers the rows from the middle. */
+@media (max-width: 40rem) {
+  .scrim {
+    background: rgb(0 0 0 / 45%);
+  }
+  .menu-panel {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    min-width: 0;
+    max-height: 82dvh;
+    padding: var(--space-5) calc(var(--space-5) + var(--safe-right))
+      calc(var(--space-5) + var(--safe-bottom))
+      calc(var(--space-5) + var(--safe-left));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    animation: sheet-in var(--dur-base) var(--ease-out);
+  }
+  .menu-panel button {
+    min-block-size: 2.75rem;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 .unread-dot {
   width: 0.45rem;

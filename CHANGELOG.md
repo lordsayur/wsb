@@ -3,6 +3,13 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.37 — 2026-12-21
+
+- Work offline: the app opens without internet and shows the saved prayer times on every page
+- Mobile-first pass: room for the notch and home bar, pinch-zoom allowed, menus rise as a bottom sheet on phones, calmer Today rows with the countdown under the prayer name and the next prayer tinted, week stepper and shortcut on one row, month table opens on today with full column names, neutral graph filter chips, flat page header
+- Lighter and faster: about a third less to download per page; the 3D wall loads after first paint and is skipped on Data Saver or a slow connection; much smaller basmalah font
+- Move the night light control into the summary page's own settings panel
+
 ## 4.0.0-beta.36 — 2026-12-01
 
 - Move night light to Settings, show district on summary, default lamp on a schedule instead of theme

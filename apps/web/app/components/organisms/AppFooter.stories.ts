@@ -51,12 +51,6 @@ const meta: Meta<typeof AppFooter> = {
       { value: 'wall', label: 'Dinding' },
       { value: 'aurora', label: 'Aurora' },
     ],
-    nightLightLabel: 'Lampu malam',
-    nightLight: 'on',
-    nightLightOptions: [
-      { value: 'on', label: 'Hidup' },
-      { value: 'off', label: 'Mati' },
-    ],
     languages: [
       { code: 'ms', name: 'Bahasa Melayu' },
       { code: 'en', name: 'English' },

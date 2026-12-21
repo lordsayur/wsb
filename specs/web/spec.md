@@ -56,12 +56,15 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - From Maghrib until midnight the Hijri date shown is the next day's; the
   Masihi date is unchanged.
 - Highlight the current entry (from core's current/next progress) with a visible
-  style and an accessible current marker.
+  style and an accessible current marker: it is the one raised, rounded row,
+  tinted with the primary colour and carrying the accent bar. The entry the
+  countdown is running to gets a faint neutral tint, so the eye reads now, then
+  next. Every other row is flat with a straight divider.
 - The countdown to the next entry ("<duration> left" from the localized
-  `next.countdown` phrase) sits inline in that entry's own row, immediately
-  before its time. No prayer name or time is ever repeated, and there is no
-  separate card or progress bar. Only that note turns primary with 15 minutes or
-  less left.
+  `next.countdown` phrase) sits in that entry's own row, on a small line under
+  its name, so it never wraps and never competes with the time for width. No
+  prayer name or time is ever repeated, and there is no separate card or
+  progress bar. Only that note turns primary with 15 minutes or less left.
 - For the first 20 minutes after an entry (Imsak excepted) that entry's row
   reports how long ago it passed as a localized duration ("<duration> passed",
   or "just started" in its first seconds) inline beside its time; while it shows,
@@ -83,11 +86,20 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - On non-mobile screens (768px and wider) the prayer-times table and the graph
   use the full width of the screen; the daily view keeps its compact centred
   column.
-- The daily view maximises the prayer text: the eight entries share the space
-  left between the header and the controls, with their labels and times scaled
-  to the available height.
-- Browser zoom is disabled: the viewport forbids user scaling and touch
-  gestures do not pinch-zoom the page.
+- The daily view maximises the prayer text: the entries share the space left
+  between the header and the controls, with their labels and times scaled to the
+  available height, but each row stops growing at 4.75rem and the list centres
+  in what is left, so six entries on a tall phone are not stretched to fill it.
+  A row never drops below 2.75rem; a short screen scrolls the list, not the
+  page. The list is as wide as the footer under it.
+- Notched phones: the viewport covers the whole screen (`viewport-fit=cover`)
+  and the deck, the page frame, the sticky page header, the floating menu and
+  the sheets pad themselves with `--safe-top|right|bottom|left`, so nothing sits
+  under the notch or the home bar.
+- Browser zoom is allowed: the viewport never forbids user scaling, so a reader
+  who needs larger text can pinch-zoom or use the browser's text size
+  (WCAG 1.4.4). Double-tap zoom stays off (`touch-action: manipulation`) so a
+  quick second tap on a control never zooms the page.
 - When data is unavailable, show an empty/offline state; never a blank crash.
 
 ### Pages
@@ -135,7 +147,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   **Privacy**. Settings therefore live on every page, not only in the deck's
   footer. Home opens `/`, which restores the slide the reader last had open and
   their saved district, so it returns them to the deck rather than forcing the
-  summary. The header is flat: a single bottom rule, no card and no pill.
+  summary. The header is flat and solid — the page colour with a single bottom rule, no
+  card, no pill and no blur — and sticks to the top of the page, with no gap
+  above it.
 - The daily and weekly slides carry the basmalah alone at the top of the deck,
   centred, with no back link (the deck is home) and no rule under it. Under the
   basmalah come the page dots, then the data-source note; the text and the day
@@ -195,18 +209,24 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   is a matte peach cement texture that carries the text; the bottom 40% is a
   glazed Islamic tile pattern. It is a Three.js scene (TresJS) with PBR
   materials: the cement uses `MeshStandardMaterial` and the tiles
-  `MeshPhysicalMaterial` (metalness `0.1`, clearcoat), each carrying the base,
-  normal and roughness maps of the same source image, and the tiles a specular
-  colour map as well. Every map of a material shares one UV transform, so a
-  groove in the normal map sits on the same pixel as the feature it belongs to;
-  base and specular-colour maps are sRGB, normal and roughness maps linear.
+  `MeshPhysicalMaterial` (metalness `0`, clearcoat), each carrying a base map,
+  a normal map and one packed **AO + roughness** map (R = ambient occlusion,
+  G = roughness) of the same source image. Every map of a material shares one
+  UV transform, so a groove in the normal map sits on the same pixel as the
+  feature it belongs to; base maps are sRGB, normal and AO/roughness maps
+  linear. Tile roughness follows the material, not the colour: every glazed
+  face is glossy and only the recessed grout is matte, and the AO channel
+  darkens the grout the same way. There is no specular colour map — a glaze
+  reflects the same amount whatever its colour. Every normal map is mean-balanced
+  (its average X and Y are 0.5, within 0.01), so mirrored repeats join without
+  alternating light and dark stripes.
   A wooden dado rail bridges the seam: a soft moulding, the front half of a
   squashed cylinder, standing proud of both planes along the whole width. Its
   grain runs along the moulding's length and its tile mirrors about its middle,
   so one edge mirrors into the next and the colour and roughness joins are
   invisible however many whole repeats the wall needs; the normal map's green
   channel is negated on the mirrored half so the bump keeps facing the same way
-  rather than inverting. It carries base, normal and roughness maps too, so the
+  rather than inverting. It carries base, normal and AO/roughness maps too, so the
   light catches its crown and it drops a thin shadow on the tiles just below it.
   Every band's normal map is registered to its own base image: the tiles' comes
   from the same 2752×1536 render as the colour, so each embossed line sits on
@@ -284,8 +304,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   follows its own schedule instead of the app's theme — on from maghrib
   (through isyak) until 10 PM, off from 10 PM until subuh, on again from
   subuh (`defaultNightLightOn` in background.ts) — until the reader picks an
-  explicit side. It sits in the summary dock's settings panel, next to
-  **Background**. Has no effect by day. Computed once, in `layouts/home.vue`
+  explicit side. It sits in the summary dock itself — the panel the
+  summary's gear button opens, under the district row and above **Keep screen
+  on** — not inside the footer's Settings panel. Has no effect by day. Computed once, in `layouts/home.vue`
   (one live Brunei-time clock, shared through `HomeDeckContext` as
   `nightLightOn`/`nightUnlit`) rather than separately per page.
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
@@ -294,17 +315,21 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   the text and the day paint immediately. The WebGL scene is client-only and
   arrives over that fallback; the scene and Three.js are their own lazy chunk,
   never part of the first-paint bundle, so nothing blocks on them. Without
-  WebGL, or under `prefers-reduced-motion`, the flat bands are the whole
-  backdrop and no scene mounts. The text always sits over the cement band in
-  both looks.
+  WebGL, under `prefers-reduced-motion`, or on a thin connection (Data Saver
+  on, or an effective type of 3g or slower), the flat bands are the whole
+  backdrop and no scene mounts. The scene mounts when the browser is idle after
+  the first paint (`requestIdleCallback`, 2s at most), never in its way. The
+  text always sits over the cement band in both looks. The summary's muted text
+  (weekday, labels) is at least 84% of the lit text colour, so it keeps its
+  contrast on the cement.
 - **Backdrop choice.** The wall is the default. The settings panel in the
   summary dock (see **Summary menu**) offers **Background**: **Wall** or
   **Aurora**. Aurora is the earlier decorative backdrop (soft colour orbs and a
   faint lattice over the theme's own colours). The choice is stored in a cookie
   (`wsb.background`) and applied during SSR, so the first paint already uses the
   saved look; it is offered only on the summary slide, where it applies. A
-  decorative backdrop carries no information in either look. The same
-  settings panel also offers **Night light** — see **Night light**.
+  decorative backdrop carries no information in either look. **Night light**
+  is a separate control in the dock — see **Night light**.
 - **Summary menu.** The dashboard never shows the deck footer. Instead a
   floating menu button sits on the hand-mode side and opens a dock over the
   card holding the same footer the other slides use (district selector, share,
@@ -326,8 +351,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   entries down the y axis and the week's days across the x axis, so a whole
   week reads without scrolling sideways. Today's column is highlighted and the
   current entry is marked in it.
-- The weekly table steps one week at a time in the slide's footer and returns
-  to this week; a step never leaves the slide.
+- The weekly table steps one week at a time from the stepper in the slide's
+  header row, beside the **all prayer times** shortcut (an icon alone below
+  22rem), and returns to this week; a step never leaves the slide. The slide has
+  no second bar under the table. Its rows hug their content, capped at 3.75rem,
+  and its text scales with the width up to 0.95rem, so a desktop column is not
+  12px type.
 - The slide header names the week it shows (for example `2 Nov – 8 Nov`).
   Weeks read through the Data port (`readMonth`), so a week spanning two
   months reads both; cached days paint first and missing ones leave `—`.
@@ -343,6 +372,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   the current page is marked as current.
 - The table shows one row per day of the selected Brunei month with the eight
   entry columns, so the whole month is visible at a glance.
+- A month that contains today opens with today's row centred in the table, not
+  scrolled to the 1st; once per month shown, so a revalidation never moves the
+  reader's scroll. The header shows full entry names ("Syuruk", "Maghrib"),
+  never an ellipsis.
 - The month selector lives in the page footer — previous/next arrows around
   the month name — and is the only way to change the month. Tapping the month
   name returns to the current month and is only offered when another month is
@@ -378,7 +411,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   described under **Pages**.
 - By default every entry is plotted. While all are shown, tapping a chip shows
   that entry alone; otherwise a chip toggles that entry in or out. Removing the
-  last shown entry restores the default (all entries).
+  last shown entry restores the default (all entries). A shown chip is neutral
+  with its colour dot; a hidden one is dashed, dimmed and hollow, so eight chips
+  are not eight accent outlines. Chips are at least 2.25rem tall.
 - Days with no data leave a gap in the line rather than a false point.
 - Values more than 90 minutes from their entry's median are off-scale data
   errors (a time near midnight typed into the wrong field, say). The chart
@@ -505,12 +540,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   width, a share button, and a menu button on the right. All three are aligned
   on one row and share the same height.
 - The district selector is an inline radio group: one segmented button per
-  district, with the current district highlighted. Left/Right arrows move
+  district, with the current district highlighted. Segments are sized by their
+  label, so "Brunei dan Muara" stays on one line. Left/Right arrows move
   between the options. It has no visible group label; its accessible name
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
   **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms** and
-  **About**; it closes on Escape or after choosing an action.
+  **About**; it closes on Escape, on a tap outside it, or after choosing an
+  action. Below 40rem (a phone) the menu, in the footer and in the page header
+  alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
+  scrim, spans the width, rounds its top corners, pads the home bar, and gives
+  every item at least 2.75rem of height. From 40rem it is a popover beside its
+  button.
 - **Notifications** opens `/notifications` and carries a dot while something is
   unread, with a screen-reader label saying so.
 - **About** opens `/about`; **Feedback** opens `/feedback` with the
@@ -700,6 +741,17 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - When offline with no cache, render the empty state gracefully.
 - The app ships as an installable PWA (manifest, icons, standalone display,
   app-shell precache) so it loads without a network after the first visit.
+- Pages are server-rendered, so no page HTML exists to precache. The build
+  therefore prerenders one client-only **app shell** (`/__shell`, `ssr: false`)
+  and precaches it with the bundles. The service worker answers every page
+  navigation from the network first; when the network fails or takes more than
+  4 seconds, it serves the shell instead, and the app boots on the address the
+  reader asked for and renders that route from the device cache. This holds for
+  every route, visited or not, and for a cold start of the installed app.
+  `/api/*` is never answered by the shell.
+- Lazily loaded static assets — the wall textures and the Quran juz files — are
+  cached on first use (cache first), so a slide or a juz the reader has already
+  opened works offline too.
 
 ### First paint
 
@@ -767,8 +819,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Surfaces that mimic a physical object keep fixed colours: the wall scene and
   its backdrop, the tasbih device and LCD, and near-black image-viewer scrims.
   The UI slop gate (`specs/testing/spec.md`) exempts them with `slop-ok:`.
-- No glass blur on floating chrome; only a sticky bar over scrolling content may
-  blur what passes beneath it.
+- No glass blur on floating chrome or on the sticky header. The page background
+  is a flat `--bg`: there is no decorative glow behind it.
+- Further tokens in `theme.css`: safe-area insets (`--safe-top|right|bottom|left`),
+  motion (`--dur-fast`, `--dur-base`, `--ease-out`), stacking
+  (`--z-header|popover|banner|fab|sheet`) and elevation (`--elev-1`, `--shadow`).
+  `prefers-reduced-motion` shortens every transition and animation globally.
+- Touch targets: step buttons, chips and menu items are at least 2.25rem; the
+  sheet's items 2.75rem.
+- The basmalah has its own `Basmalah` font face, the Naskh Regular subset to
+  its glyphs (about 9 KB), so Malay and English readers never download the full
+  81 KB face; the Arabic-script locales load the full face for the rest of
+  their text.
 - From 768px the deck keeps a centred `--measure-deck` column with larger
   padding and a taller `--control-h`; the summary stays full-bleed at every
   width. The slides stay stacked; side-by-side slides are out of scope.
@@ -870,8 +932,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] The night light is on or off, stored in its own cookie, and absent by
       default so it follows its own schedule (on maghrib-10pm and
       subuh-syuruk, off 10pm-subuh) rather than the app's theme, until the
-      reader picks an explicit side; the toggle lives in the summary dock's
-      settings panel, next to Background. It has no effect by day.
+      reader picks an explicit side; the toggle lives in the summary dock itself
+      (not inside its Settings panel), above Keep screen on. It has no effect
+      by day.
 - [ ] The summary shows the reader's chosen district, translated, near the
       weekday and date.
 - [ ] The summary is always full screen, with its card the whole viewport and
@@ -992,7 +1055,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] The passed-entry note reads as a duration plus "passed" and ticks in
       seconds.
 - [ ] The page fits the viewport without scrolling.
-- [ ] The viewport disables pinch-zoom and double-tap zoom.
+- [ ] The viewport does not forbid pinch-zoom (no `user-scalable=no`, no
+      `maximum-scale`); `touch-action: manipulation` stops double-tap zoom.
 - [ ] The highlight and duration refresh as time passes.
 - [ ] Selecting Tutong shifts every entry +1 minute versus default.
 - [ ] Selecting Belait shifts every entry +3 minutes versus default.
@@ -1001,6 +1065,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Opening the app with cached data shows the times immediately, with only a
       small inline updating hint during revalidation.
 - [ ] Offline without cache renders an empty state, not a crash.
+- [ ] With the service worker active and the network off, opening any route —
+      visited or not, including `/` — boots the app shell and renders that route
+      instead of a browser error page.
+- [ ] A page request that stalls for more than 4 seconds is answered by the
+      shell, never left hanging.
 - [ ] The MORA/KHEU source link is visible and localized.
 - [ ] A waiting service worker shows a localized reload prompt.
 - [ ] Reload activates the waiting worker; "later" leaves the app running.
@@ -1234,3 +1303,15 @@ None published. Consumes core and the Data port.
 - 2026-11-28 — design system: radius, spacing, type and semantic colour tokens;
   `PageShell` and `Banner` primitives; a centred deck column on desktop; the UI
   slop gate keeps it that way.
+- 2026-12-21 — offline: a prerendered client-only app shell is precached and
+  answers any page request the network cannot (it was never served before: the
+  precache held no HTML, so every offline navigation failed); locale messages
+  and the lazily loaded wall and Quran assets are cached for offline use.
+  Mobile-first pass: pinch-zoom allowed; safe-area insets; Today rows with a
+  fixed rhythm, countdown under the name, raised current row, tinted next row;
+  weekly slide with one control row; monthly table opens on today; menus are
+  bottom sheets on phones; flat solid page header; neutral graph chips; no
+  specular map; scene mounts when idle and skips thin connections; announcements
+  read over plain fetch (no `supabase-js` on the deck's path); basmalah font
+  subset.
+- 2026-12-22 — the night light control moves out of the footer's Settings panel into the summary dock itself, above Keep screen on.

@@ -199,7 +199,9 @@ useSeoMeta({
   height: 100dvh;
   display: flex;
   justify-content: center;
-  padding: 0 1rem 0.75rem;
+  padding: 0 calc(var(--space-5) + var(--safe-right))
+    calc(var(--space-4) + var(--safe-bottom))
+    calc(var(--space-5) + var(--safe-left));
   /* specs/web/spec.md — the whole counter fits without scrolling: the device
      takes the leftover height and the rest is fixed. */
   overflow: hidden;
@@ -216,8 +218,7 @@ useSeoMeta({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  padding-top: 0.75rem;
+  gap: var(--space-4);
 }
 .head,
 .count,
@@ -253,7 +254,7 @@ useSeoMeta({
 }
 .hint {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
   opacity: 0.7;
 }
 .milestone {
@@ -271,7 +272,7 @@ useSeoMeta({
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: var(--space-4);
   cursor: default;
   user-select: auto;
   -webkit-user-select: auto;
@@ -279,12 +280,13 @@ useSeoMeta({
 .step {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
 }
 .step input {
   width: 5rem;
-  padding: 0.35rem 0.5rem;
+  min-block-size: var(--control-h);
+  padding: 0 var(--space-3);
   border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--surface-2) 80%, transparent);
@@ -293,13 +295,14 @@ useSeoMeta({
   font-variant-numeric: tabular-nums;
 }
 .notify {
-  padding: 0.35rem 0.75rem;
+  min-block-size: var(--control-h);
+  padding: 0 var(--space-4);
   border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--primary) 15%, transparent);
   color: inherit;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 .notify-note {

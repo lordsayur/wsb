@@ -195,11 +195,40 @@ function supportsWebGL(): boolean {
   }
 }
 
+/** specs/web/spec.md — Data Saver or a slow link keeps the flat bands: the
+ *  scene is about 2 MB of three.js and textures nobody asked for there. */
+function connectionIsThin(): boolean {
+  const connection = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string }
+    }
+  ).connection
+  if (!connection) return false
+  return (
+    connection.saveData === true ||
+    ['slow-2g', '2g', '3g'].includes(connection.effectiveType ?? '')
+  )
+}
+
 const canRenderWall = ref(false)
+let idleHandle = 0
+
+/** Mount the scene once the first paint is done, never in its way. */
+function whenIdle(task: () => void) {
+  if (typeof window.requestIdleCallback === 'function') {
+    idleHandle = window.requestIdleCallback(task, { timeout: 2000 })
+  } else {
+    idleHandle = window.setTimeout(task, 300)
+  }
+}
 
 onMounted(() => {
   measure()
-  canRenderWall.value = supportsWebGL()
+  if (!connectionIsThin()) {
+    whenIdle(() => {
+      canRenderWall.value = supportsWebGL()
+    })
+  }
   if (typeof ResizeObserver !== 'undefined') {
     observer = new ResizeObserver(measure)
     if (rootEl.value) observer.observe(rootEl.value)
@@ -210,6 +239,11 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (typeof window.cancelIdleCallback === 'function') {
+    window.cancelIdleCallback(idleHandle)
+  } else {
+    window.clearTimeout(idleHandle)
+  }
   observer?.disconnect()
   motionQuery?.removeEventListener('change', onMotionChange)
 })
@@ -248,7 +282,8 @@ onBeforeUnmount(() => {
 .dashboard.is-wall {
   --summary-fg: #3a2a1e;
   --summary-strong: #2f2116;
-  --summary-muted: rgb(58 42 30 / 62%);
+  /* Raised from 62%: the weekday and labels were under 3:1 on the cement. */
+  --summary-muted: rgb(47 33 22 / 84%);
   --summary-accent: #8a4413;
   --summary-chip: rgb(255 246 236 / 46%);
   --summary-chip-border: rgb(58 42 30 / 18%);
@@ -297,7 +332,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   gap: 0.35rem;
-  padding-block-start: clamp(0.75rem, 2.6vh, 1.35rem);
+  padding-block-start: calc(clamp(0.75rem, 2.6vh, 1.35rem) + var(--safe-top));
   padding-inline: 1rem;
   color: var(--summary-muted);
   text-shadow: var(--summary-shadow);

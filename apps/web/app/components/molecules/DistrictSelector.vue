@@ -44,26 +44,29 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
   min-width: 0;
   display: flex;
   height: var(--control-h);
-  padding: 0.2rem;
+  padding: var(--space-1);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
 }
 .district-selector button {
-  flex: 1;
+  /* Sized by the label, not equal thirds: "Brunei dan Muara" stays on one
+     line and the short names take what is left. */
+  flex: 1 1 auto;
   min-width: 0;
   font: inherit;
-  font-size: clamp(0.62rem, 3vw, 0.78rem);
+  font-size: clamp(0.7rem, 3.2vw, 0.85rem);
   line-height: 1.05;
-  padding: 0 0.15rem;
+  white-space: nowrap;
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fg);
   cursor: pointer;
   text-align: center;
-  text-wrap: balance;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 .district-selector button.active {
   background: var(--primary);

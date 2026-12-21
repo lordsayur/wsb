@@ -1,7 +1,10 @@
 // specs/notifications/spec.md — reads announcements from Supabase and keeps
 // the device's seen mark. Announcements are public read; publishing is the
 // `admin` Edge Function's job, never this shell's.
-import type { SupabaseClient } from '@supabase/supabase-js'
+//
+// The read is one PostgREST request over plain `fetch`, like the prayer-time
+// adapter: the home deck runs it on every slide, so it must not pull the whole
+// `supabase-js` client (about 200 KB) into the first-paint path.
 import {
   activeAnnouncements,
   unreadCount,
@@ -12,7 +15,6 @@ import {
   type VersionNotice,
 } from '@wsb/data/notifications'
 import { CHANGELOG } from '~/utils/changelog'
-import { supabaseClient } from '~/utils/supabase'
 
 export const SEEN_COOKIE = 'wsb.notificationsSeen'
 const SEEN_MAX_AGE = 60 * 60 * 24 * 365
@@ -55,29 +57,45 @@ export function toAnnouncement(row: {
   }
 }
 
+/** Where announcements are read from: the public project URL and anon key. */
+export interface AnnouncementSource {
+  url: string
+  anonKey: string
+}
+
+/** Browser only; a server render has nothing to read and no need to. */
+export function announcementSource(): AnnouncementSource | null {
+  if (import.meta.server) return null
+  const { supabaseUrl, supabaseAnonKey } = useRuntimeConfig().public
+  return supabaseUrl && supabaseAnonKey
+    ? { url: supabaseUrl, anonKey: supabaseAnonKey }
+    : null
+}
+
 export async function fetchAnnouncements(
-  client: SupabaseClient | null = supabaseClient(),
+  source: AnnouncementSource | null = announcementSource(),
+  fetchImpl: typeof fetch = (...args) => fetch(...args),
 ): Promise<Announcement[]> {
-  if (!client) return []
-  const { data, error } = await client
-    .from('announcements')
-    .select('id,published_at,expires_at,link,messages')
-    .order('published_at', { ascending: false })
-    .limit(50)
-  if (error || !data) return []
-  return data
-    .map((row) =>
-      toAnnouncement(
-        row as {
-          id: string
-          published_at: string
-          expires_at: string | null
-          link: string | null
-          messages: unknown
-        },
-      ),
-    )
-    .filter((item): item is Announcement => item !== null)
+  if (!source) return []
+  const query = new URLSearchParams({
+    select: 'id,published_at,expires_at,link,messages',
+    order: 'published_at.desc',
+    limit: '50',
+  })
+  try {
+    const response = await fetchImpl(`${source.url}/rest/v1/announcements?${query}`, {
+      headers: { apikey: source.anonKey, Authorization: `Bearer ${source.anonKey}` },
+    })
+    if (!response.ok) return []
+    const data: unknown = await response.json()
+    if (!Array.isArray(data)) return []
+    return data
+      .map((row) => toAnnouncement(row as Parameters<typeof toAnnouncement>[0]))
+      .filter((item): item is Announcement => item !== null)
+  } catch {
+    // Offline or unreachable: the version notices still show.
+    return []
+  }
 }
 
 export interface NotificationFeed {
@@ -94,13 +112,13 @@ export async function loadFeed(
   options: {
     at?: Date
     seen?: SeenMark | null
-    client?: SupabaseClient | null
+    source?: AnnouncementSource | null
   } = {},
 ): Promise<NotificationFeed> {
   const at = options.at ?? new Date()
   const seen = options.seen ?? null
   const announcements = activeAnnouncements(
-    await fetchAnnouncements(options.client),
+    await fetchAnnouncements(options.source),
     at,
   )
   const versions = versionNotices(
@@ -142,7 +160,7 @@ export function useSeenMark() {
 }
 
 export function useNotifications() {
-  const client = supabaseClient()
+  const source = announcementSource()
   const seenMark = useSeenMark()
   const feed = ref<NotificationFeed>({
     announcements: [],
@@ -158,14 +176,14 @@ export function useNotifications() {
   async function open() {
     state.value = 'loading'
     const seen = seenMark.read()
-    feed.value = await loadFeed({ seen, client })
+    feed.value = await loadFeed({ seen, source })
     state.value = 'ready'
     seenMark.write()
   }
 
   async function load() {
     state.value = 'loading'
-    feed.value = await loadFeed({ seen: seenMark.read(), client })
+    feed.value = await loadFeed({ seen: seenMark.read(), source })
     state.value = 'ready'
   }
 

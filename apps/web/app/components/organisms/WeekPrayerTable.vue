@@ -88,7 +88,7 @@ withDefaults(
 .week {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
   min-height: 0;
   flex: 1;
@@ -102,7 +102,9 @@ withDefaults(
   opacity: 0.65;
 }
 .table-wrap {
-  flex: 1;
+  /* Hugs its rows instead of stretching them to the screen: eight short rows
+     read better than eight 140px ones. It scrolls only when it must. */
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
   border: 1px solid var(--border);
@@ -112,17 +114,19 @@ withDefaults(
 }
 .table {
   width: 100%;
-  height: 100%;
   table-layout: fixed;
   border-collapse: collapse;
   /* Times must stay whole on the narrowest phone; the row header shrinks
-     first. */
-  font-size: clamp(0.58rem, 2.7vw, 0.74rem);
+     first. The cap is high enough that a desktop column is not 12px text. */
+  font-size: clamp(0.66rem, 3vw, 0.95rem);
   font-variant-numeric: tabular-nums;
+}
+.table tbody tr {
+  block-size: clamp(2.6rem, 7.2vh, 3.75rem);
 }
 .table th,
 .table td {
-  padding: 0.3rem 0.02rem;
+  padding: var(--space-1) 0.02rem;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -147,9 +151,9 @@ withDefaults(
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  width: clamp(3.5rem, 21vw, 5.1rem);
+  width: clamp(3.5rem, 21vw, 6.75rem);
   text-align: start;
-  padding-inline-start: 0.4rem;
+  padding-inline-start: var(--space-3);
   background: var(--surface);
   font-weight: 600;
   font-size: 0.92em;
@@ -157,10 +161,13 @@ withDefaults(
 .table thead .entry-col {
   background: var(--surface-2);
   z-index: 2;
+  /* The longest header name must fit its column at every width. */
+  font-size: clamp(0.6rem, 2.6vw, 0.8rem);
+  text-overflow: clip;
 }
 .weekday {
   display: block;
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
   opacity: 0.7;
 }
 .day {
@@ -168,7 +175,7 @@ withDefaults(
   font-weight: 600;
 }
 .state {
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
 }
 .offline {
   font-size: 0.8rem;

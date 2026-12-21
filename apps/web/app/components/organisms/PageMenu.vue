@@ -14,6 +14,10 @@
       <Icon :name="open ? 'lucide:x' : 'lucide:menu'" aria-hidden="true" />
     </button>
 
+    <!-- Dims the page behind the phone sheet; a press here is outside the
+         panel, so the document listener closes the menu. -->
+    <div v-if="open" class="scrim" aria-hidden="true" />
+
     <div
       v-if="open"
       id="page-menu"
@@ -270,8 +274,8 @@ onBeforeUnmount(() =>
 .menu-button {
   display: grid;
   place-items: center;
-  inline-size: 2.1rem;
-  block-size: 2.1rem;
+  inline-size: var(--control-h);
+  block-size: var(--control-h);
   padding: 0;
   border: 0;
   border-radius: var(--radius-md);
@@ -279,7 +283,7 @@ onBeforeUnmount(() =>
   color: var(--fg);
   font-size: 1.15rem;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 .menu-button:hover,
 .menu-button[aria-expanded='true'] {
@@ -288,8 +292,8 @@ onBeforeUnmount(() =>
 
 .menu-panel {
   position: absolute;
-  top: calc(100% + 0.35rem);
-  z-index: 20;
+  top: calc(100% + var(--space-2));
+  z-index: var(--z-sheet);
   display: flex;
   flex-direction: column;
   min-inline-size: 13rem;
@@ -303,6 +307,44 @@ onBeforeUnmount(() =>
   /* The panel hangs under the button on whichever side the menu took. */
   left: var(--menu-panel-left, auto);
   right: var(--menu-panel-right, 0);
+}
+
+.scrim {
+  display: none;
+}
+/* specs/web/spec.md — on a phone the menu is a bottom sheet, in the thumb zone. */
+@media (max-width: 40rem) {
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-fab);
+    background: rgb(0 0 0 / 45%);
+  }
+  .menu-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-block-size: 82dvh;
+    padding: var(--space-4) calc(var(--space-4) + var(--safe-right))
+      calc(var(--space-4) + var(--safe-bottom))
+      calc(var(--space-4) + var(--safe-left));
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-inline: 0;
+    border-block-end: 0;
+    animation: sheet-in var(--dur-base) var(--ease-out);
+  }
+  .menu-panel button,
+  .menu-item {
+    min-block-size: 2.75rem;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 .menu-list,

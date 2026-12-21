@@ -180,35 +180,69 @@ sudo chown -R vscode:vscode /workspaces/wsb
 
 `dev.sh` refuses to run as root and reclaims root-owned logs.
 
-## Always-on dev + routeup
+## Always-on dev + public exposure
 
 ```bash
-./dev.sh develop   # app dev :5173 + Storybook :6006, exposed
-./dev.sh app | storybook | routeup | stop
+./dev.sh develop   # app dev :5173 + Storybook :6006
+./dev.sh app | storybook | stop
 ```
 
-Public URLs: https://wsb.try.routeup.dev and
-https://wsb-storyboook.try.routeup.dev. Agents start this stack when development
-begins and leave it running unless asked.
+**Public exposure is via a Cloudflare Tunnel, not routeup and not Tailscale.**
+routeup's relay (`edge.routeup.dev`, hosted on Fly.io) is structurally blocked on
+this network, and the user does not want Tailscale Funnel used for this repo. The
+tunnel is named `wsb` (id `56654607-6043-4907-b15e-49affe6c42e9`) and serves
+`https://wsb.lordsayur.fyi` -> the dev server on `:5173`.
+
+It runs on the **host** (the devcontainer has no cloudflared state; this
+container predates the per-project volume the sibling repos use). Its config is
+`~/.cloudflared/wsb.yml` — its own file, never the default `config.yml`, which
+belongs to the `cloudcli` tunnel. Its ingress points at the container's Docker
+IP, so after a devcontainer rebuild the IP may change:
+
+```bash
+docker inspect <vsc-wsb-container> --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
+# put that IP in ~/.cloudflared/wsb.yml (service: http://<ip>:5173), then:
+pgrep -af 'wsb.yml'   # kill that PID if a stale tunnel is running
+setsid nohup cloudflared tunnel --config ~/.cloudflared/wsb.yml run wsb > /tmp/wsb-cloudflared.log 2>&1 < /dev/null &
+```
+
+A host reboot stops it; start it again with the last command. DNS is already a
+CNAME to the tunnel. A new host (for example Storybook) needs
+`cloudflared tunnel route dns -f 56654607-6043-4907-b15e-49affe6c42e9 <host>` on
+the host (the ID, not the name, or a stale default `config.yml` hijacks the
+route) plus one more ingress rule. Agents start the dev stack (`./dev.sh develop`)
+when development begins and leave it running unless asked.
+
+Vite's dev server rejects requests with an unrecognized `Host` header. The tunnel
+hostname is covered by `allowedHosts: [".lordsayur.fyi", ...]` in
+`apps/web/nuxt.config.ts` (`vite.server.allowedHosts`) — if that list ever stops
+matching, the site 403s even though the tunnel is healthy.
+
+Gotcha: Cloudflare caches `*.css` and other static extensions for hours, and Vite
+serves one URL (`theme.css`) as JS to a module import and as CSS to a `<link>`, so
+a cached copy of the wrong kind stops the app starting ("Expected a JavaScript
+module script but the server responded with a MIME type of text/css"). A
+dev-only Vite plugin in `apps/web/nuxt.config.ts` (`wsb:dev-no-store`) sends
+`Cache-Control: no-store` on every dev response so the edge caches nothing. A
+browser that already took the bad copy keeps it for up to 4 hours: hard-reload
+(Ctrl+Shift+R) or clear site data once.
 
 ### Where the routes live
 
-The routes and the servers belong to the **devcontainer**, not the host shell.
-A shell can look like the host and still share the container's PID namespace, so
-`localhost:5173` may be the container's port and `ps` may show container
-processes. Before diagnosing or touching routes:
+The servers belong to the **devcontainer**, not the host shell. A shell can look like
+the host and still share the container's PID namespace, so `localhost:5173` may be the
+container's port and `ps` may show container processes. Before diagnosing or touching
+routes:
 
 ```bash
 docker ps --format '{{.Names}}' | grep wsb   # find the vsc-*wsb* container
-docker exec <container> sh -lc 'cd /workspaces/wsb && routeup routes'
+docker exec <container> sh -lc 'cd /workspaces/wsb && ss -tlnp'   # confirm it's actually listening
 ```
 
-`routeup routes` on the host is a *different* agent with a different route set.
-Killing a "duplicate" dev server from the host can kill the container's only
-one, which leaves the public route answering 502 (`upstream 127.0.0.1:5173
-failed`). Restart it in the container with `./dev.sh app`; never start a second
-server for the same port in the other namespace — both write the same mounted
-`.nuxt` and corrupt the build output.
+Killing a "duplicate" dev server from the host can kill the container's only one, which
+leaves the public route answering 502. Restart it in the container with `./dev.sh app`;
+never start a second server for the same port in the other namespace — both write the
+same mounted `.nuxt` and corrupt the build output.
 
 ## Netlify
 

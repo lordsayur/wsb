@@ -1,25 +1,25 @@
 <template>
   <article
     class="prayer-row"
-    :class="{ current }"
+    :class="{ current, next }"
     :aria-current="current ? 'true' : undefined"
   >
     <div class="line">
-      <PrayerNameLabel :label="label" />
-      <span class="right">
+      <span class="who">
+        <PrayerNameLabel :label="label" />
         <span v-if="note" class="note" :class="{ soon: noteSoon }">{{
           note
         }}</span>
-        <TimeText :text="time" />
       </span>
+      <TimeText class="time" :text="time" />
     </div>
   </article>
 </template>
 
 <script setup lang="ts">
 // specs/web/spec.md — molecule: composes atoms, prop-driven. The note sits
-// beside the time: the countdown for the next entry, or how long ago this one
-// passed.
+// under the name, so it never competes with the time for width: the countdown
+// for the next entry, or how long ago this one passed.
 import PrayerNameLabel from '../atoms/PrayerNameLabel.vue'
 import TimeText from '../atoms/TimeText.vue'
 
@@ -28,12 +28,14 @@ withDefaults(
     label: string
     time: string
     current?: boolean
-    /** Inline note beside the time. */
+    /** The entry the countdown is running to; a faint tint marks it. */
+    next?: boolean
+    /** Note under the name. */
     note?: string
     /** Turns the note primary when the next entry is close. */
     noteSoon?: boolean
   }>(),
-  { current: false, note: '', noteSoon: false },
+  { current: false, next: false, note: '', noteSoon: false },
 )
 </script>
 
@@ -41,47 +43,54 @@ withDefaults(
 .prayer-row {
   display: flex;
   align-items: center;
-  padding: 0.35rem var(--space-4);
-  border-radius: var(--radius-sm);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) var(--space-4);
+  /* The divider is a shadow, not a border, so it stays straight whatever the
+     row's own corners do. */
+  box-shadow: inset 0 -1px 0 var(--border);
   border-inline-start: 3px solid transparent;
   text-align: start;
+  transition:
+    background var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
 }
 .line {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-4);
   inline-size: 100%;
   min-inline-size: 0;
 }
-.right {
+.who {
   display: flex;
-  align-items: baseline;
-  gap: 0.45rem;
+  flex-direction: column;
+  align-items: flex-start;
   min-inline-size: 0;
+}
+.time {
+  flex: none;
+  font-size: 1.1em;
 }
 .note {
   color: var(--muted);
-  font-size: 0.62em;
+  font-size: 0.55em;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
-  white-space: nowrap;
+  line-height: 1.3;
 }
 .note.soon {
   color: var(--primary);
 }
+.prayer-row.next {
+  background: var(--surface-alt);
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
 .prayer-row.current {
   font-weight: 700;
   background: color-mix(in srgb, var(--primary) 18%, transparent);
-  border-bottom-color: transparent;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
   border-inline-start-color: var(--primary);
-}
-@media (max-width: 26rem) {
-  .note {
-    white-space: normal;
-    text-align: end;
-  }
 }
 </style>

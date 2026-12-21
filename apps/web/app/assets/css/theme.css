@@ -25,6 +25,25 @@
   --text-xl: 1.25rem;
   --text-hero: clamp(2.4rem, 10vh, 4.4rem);
 
+  /* Notch and home-bar insets; 0 on a screen without them. Needs
+     viewport-fit=cover (nuxt.config.ts). */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion: one short duration for state changes, one for movement. */
+  --dur-fast: 0.15s;
+  --dur-base: 0.25s;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Stacking order, lowest first. */
+  --z-header: 5;
+  --z-popover: 10;
+  --z-banner: 50;
+  --z-fab: 70;
+  --z-sheet: 71;
+
   /* Page measure: the reading column, and the wider one for tables. */
   --measure-reading: 32rem;
   --measure-wide: 64rem;
@@ -89,7 +108,6 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #191c1f;
-  --bg-glow: color-mix(in srgb, var(--primary) 9%, transparent);
   --surface: #23282c;
   --surface-2: #2c3237;
   --surface-alt: color-mix(in srgb, var(--fg) 6%, transparent);
@@ -100,6 +118,7 @@
   --muted: color-mix(in srgb, var(--fg) 60%, transparent);
   --border: color-mix(in srgb, var(--fg) 16%, transparent);
   --shadow: 0 16px 40px rgb(0 0 0 / 32%);
+  --elev-1: 0 1px 2px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 18%);
   /* --accent is injected at render time from the chosen palette. */
   --primary: var(--accent, #facc15);
   --primary-fg: #1c1917;
@@ -108,7 +127,6 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #faf8f2;
-  --bg-glow: color-mix(in srgb, var(--primary) 22%, transparent);
   --surface: #ffffff;
   --surface-2: #f3f0e8;
   --surface-alt: color-mix(in srgb, var(--fg) 5%, transparent);
@@ -119,12 +137,24 @@
   --muted: color-mix(in srgb, var(--fg) 58%, transparent);
   --border: color-mix(in srgb, var(--fg) 14%, transparent);
   --shadow: 0 16px 40px rgb(28 25 23 / 12%);
+  --elev-1: 0 1px 2px rgb(28 25 23 / 10%), 0 2px 8px rgb(28 25 23 / 8%);
   --primary: var(--accent, #eab308);
   --primary-fg: #1c1917;
 }
 
 /* specs/web/spec.md — Arabic-script locales (Arabic, Jawi Malay) use Noto
    Naskh Arabic. Self-hosted Woff2, SIL OFL (see /fonts/OFL.txt). */
+/* The basmalah alone, subset from the Regular face (about 9 KB against 81 KB).
+   Every page draws it, so Malay and English readers never download the full
+   font; the Arabic-script locales still load it for the rest of their text. */
+@font-face {
+  font-family: 'Basmalah';
+  src: url('/fonts/NotoNaskhArabic-Basmalah.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'Noto Naskh Arabic';
   src: url('/fonts/NotoNaskhArabic-Regular.woff2') format('woff2');
@@ -166,12 +196,6 @@ body {
     Roboto,
     sans-serif;
   line-height: 1.6;
-}
-
-body {
-  background:
-    radial-gradient(120% 60% at 50% 0%, var(--bg-glow), transparent 70%),
-    var(--bg);
 }
 
 ::selection {
@@ -232,3 +256,14 @@ a {
 /* specs/web/spec.md — the dashboard is always the whole screen, so nothing in
    the deck needs a fullscreen state any more; the class stays cleared in case a
    saved page still carries it. */
+
+/* Honour the reader's motion setting everywhere, not per component. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

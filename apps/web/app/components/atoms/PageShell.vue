@@ -19,7 +19,9 @@ withDefaults(defineProps<{ measure?: 'reading' | 'wide' }>(), {
   height: 100dvh;
   display: flex;
   justify-content: center;
-  padding: 0 var(--space-5) var(--space-6);
+  padding: 0 calc(var(--space-5) + var(--safe-right))
+    calc(var(--space-6) + var(--safe-bottom))
+    calc(var(--space-5) + var(--safe-left));
   overflow-y: auto;
 }
 .content {
@@ -28,7 +30,6 @@ withDefaults(defineProps<{ measure?: 'reading' | 'wide' }>(), {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding-top: var(--space-4);
 }
 .content.is-wide {
   max-width: var(--measure-wide);

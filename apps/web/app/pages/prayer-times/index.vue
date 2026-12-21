@@ -164,7 +164,10 @@ useSeoMeta({
   height: 100dvh;
   display: flex;
   justify-content: center;
-  padding: 1rem;
+  /* The sticky header carries the top inset. */
+  padding: 0 calc(var(--space-5) + var(--safe-right))
+    calc(var(--space-5) + var(--safe-bottom))
+    calc(var(--space-5) + var(--safe-left));
   overflow: hidden;
 }
 .content {
@@ -173,12 +176,12 @@ useSeoMeta({
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-4);
 }
 .controls {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .controls :deep(.month-selector) {
   flex: 1;

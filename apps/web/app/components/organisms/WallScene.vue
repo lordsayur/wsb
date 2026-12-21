@@ -134,7 +134,6 @@
           :map="bottomMap"
           :normal-map="bottomNormalMap"
           :roughness-map="bottomRoughMap"
-          :specular-color-map="bottomSpecularMap"
           :roughness="1"
           :metalness="0.1"
           :clearcoat="1"
@@ -264,7 +263,6 @@ const topRough = useTexture('/wall/top-rough.webp')
 const bottom = useTexture('/wall/bottom.webp')
 const bottomNormal = useTexture('/wall/bottom-normal.webp')
 const bottomRough = useTexture('/wall/bottom-rough.webp')
-const bottomSpecular = useTexture('/wall/bottom-specular.webp')
 const rail = useTexture('/wall/rail.webp')
 const railNormal = useTexture('/wall/rail-normal.webp')
 const railRough = useTexture('/wall/rail-rough.webp')
@@ -283,9 +281,6 @@ const bottomNormalMap = computed(
 const bottomRoughMap = computed(
   () => (bottomRough.state.value as Texture | null) ?? null,
 )
-const bottomSpecularMap = computed(
-  () => (bottomSpecular.state.value as Texture | null) ?? null,
-)
 const railMap = computed(() => (rail.state.value as Texture | null) ?? null)
 const railNormalMap = computed(
   () => (railNormal.state.value as Texture | null) ?? null,
@@ -294,9 +289,9 @@ const railRoughMap = computed(
   () => (railRough.state.value as Texture | null) ?? null,
 )
 
-// Base-colour and specular-colour maps are sRGB; normal and roughness maps
-// stay linear (the loader's default).
-for (const map of [topMap, bottomMap, railMap, bottomSpecularMap]) {
+// Base-colour maps are sRGB; normal and roughness maps stay linear (the
+// loader's default). There is no specular colour map (specs/web/spec.md).
+for (const map of [topMap, bottomMap, railMap]) {
   watchEffect(() => {
     if (map.value) map.value.colorSpace = SRGBColorSpace
   })
@@ -357,7 +352,7 @@ watchEffect(() => {
   )
   tileBand(
     bottomMap.value,
-    [bottomNormalMap.value, bottomRoughMap.value, bottomSpecularMap.value],
+    [bottomNormalMap.value, bottomRoughMap.value],
     layout.bottom.height,
     layout.width,
   )

@@ -6,7 +6,7 @@ import AdminGate from '~/components/organisms/AdminGate.vue'
 import AnnouncementComposer from '~/components/organisms/AnnouncementComposer.vue'
 import { supabaseClient } from '~/utils/supabase'
 import { callAdmin, useAdminAuth } from '~/composables/useAdminAuth'
-import { fetchAnnouncements } from '~/composables/useNotifications'
+import { announcementSource, fetchAnnouncements } from '~/composables/useNotifications'
 
 // specs/notifications/spec.md — admin publishing. The Edge Function checks the
 // allowlist and validates; this page only composes and reflects the result.
@@ -37,7 +37,7 @@ function report(text: string, ok: boolean) {
 }
 
 async function load() {
-  items.value = await fetchAnnouncements(client)
+  items.value = await fetchAnnouncements(announcementSource())
 }
 
 async function publish(input: {

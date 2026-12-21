@@ -6,6 +6,7 @@
       :label="row.label"
       :time="row.time || pendingTime"
       :current="row.current"
+      :next="isNext(row.prayer)"
       :note="noteFor(row.prayer)"
       :note-soon="noteFor(row.prayer) !== '' && noteSoon"
       :class="{ pending: !row.time }"
@@ -62,6 +63,10 @@ const prayerOf = (key: string) => key.split('.')[0]
 
 // While a just-passed note is showing it replaces the countdown, so the two
 // never appear at once.
+function isNext(rowKey: string): boolean {
+  return !props.passedNote && !!props.countdown && prayerOf(rowKey) === props.countdownKey
+}
+
 function noteFor(rowKey: string): string {
   if (props.passedNote && prayerOf(rowKey) === props.passedKey) {
     return props.passedNote
@@ -78,15 +83,22 @@ function noteFor(rowKey: string): string {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  gap: var(--space-1);
   flex: 1;
-  min-height: 0;
-  width: 100%;
-  max-width: 26rem;
+  min-block-size: 0;
+  /* The deck column already caps the width, so the list lines up with the
+     footer under it. */
+  inline-size: 100%;
   font-size: clamp(1.1rem, 3.6vh, 1.9rem);
+  /* A short landscape phone scrolls the list, never the page. */
+  overflow-y: auto;
 }
+/* A fixed rhythm: rows share the height up to a cap, then the list centres,
+   so six entries on a tall phone no longer stretch to 100px each. */
 .prayer-list :deep(.prayer-row) {
-  flex: 1;
-  padding-block: 0.15rem;
+  flex: 1 1 0;
+  min-block-size: 2.75rem;
+  max-block-size: 4.75rem;
 }
 .prayer-list :deep(.prayer-row.pending .time-text) {
   opacity: 0.35;

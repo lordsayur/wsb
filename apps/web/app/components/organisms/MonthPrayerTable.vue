@@ -8,7 +8,13 @@
         {{ refreshingText }}
       </p>
       <p v-if="offlineText" class="state offline">{{ offlineText }}</p>
-      <div class="table-wrap" tabindex="0" role="region" :aria-label="tableLabel">
+      <div
+        ref="wrap"
+        class="table-wrap"
+        tabindex="0"
+        role="region"
+        :aria-label="tableLabel"
+      >
         <table class="table">
           <caption class="visually-hidden">{{ tableLabel }}</caption>
           <thead>
@@ -53,11 +59,12 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — organism: one month of times, scrollable, prop-driven.
+import { nextTick, ref, watch } from 'vue'
 import TimeText from '../atoms/TimeText.vue'
 import type { MonthDayRow } from '~/composables/usePrayerMonth'
 import { weekBand } from '~/utils/monthBands'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     state: 'loading' | 'ready' | 'unavailable'
     columns?: { prayer: string; label: string }[]
@@ -83,13 +90,29 @@ withDefaults(
   },
 )
 
+// A month opens on today, not on the 1st: today's row is centred once per
+// month shown. A revalidation of the same month leaves the scroll alone.
+const wrap = ref<HTMLElement | null>(null)
+watch(
+  () => props.rows[0]?.date,
+  async () => {
+    await nextTick()
+    const box = wrap.value
+    const today = box?.querySelector<HTMLElement>('tbody tr.today')
+    if (!box || !today) return
+    const offset =
+      today.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+    box.scrollTop = Math.max(0, offset - box.clientHeight / 2 + today.offsetHeight / 2)
+  },
+  { immediate: true, flush: 'post' },
+)
 </script>
 
 <style scoped>
 .month {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
   min-height: 0;
   flex: 1;
@@ -115,12 +138,12 @@ withDefaults(
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.72rem;
+  font-size: clamp(0.7rem, 3vw, 0.9rem);
   font-variant-numeric: tabular-nums;
 }
 .table th,
 .table td {
-  padding: 0.3rem 0.05rem;
+  padding: var(--space-1) 0.05rem;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -133,6 +156,9 @@ withDefaults(
   z-index: 1;
   background: var(--surface-2);
   font-weight: 600;
+  /* Full names, never "Syu…": a smaller size and no ellipsis. */
+  font-size: clamp(0.56rem, 2.5vw, 0.75rem);
+  text-overflow: clip;
 }
 .table tbody tr.band {
   background: color-mix(in srgb, var(--fg) 9%, transparent);
@@ -148,9 +174,9 @@ withDefaults(
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
-  width: 2.9rem;
+  width: 2.6rem;
   text-align: start;
-  padding-inline-start: 0.4rem;
+  padding-inline-start: var(--space-3);
   background: var(--surface);
 }
 .table tbody tr.band .date-col {
@@ -168,14 +194,14 @@ withDefaults(
 }
 .weekday {
   display: block;
-  font-size: 0.65rem;
+  font-size: var(--text-xs);
   opacity: 0.7;
 }
 .prayer-col {
   width: auto;
 }
 .state {
-  margin: 0.5rem 0;
+  margin: var(--space-3) 0;
 }
 .offline {
   font-size: 0.8rem;

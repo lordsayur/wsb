@@ -1,9 +1,21 @@
 <template>
   <main class="week-page">
+    <!-- One control row: the week stepper and the shortcut to every time.
+         The stepper used to be a second bar under the table. -->
     <header class="head">
+      <MonthSelector
+        :label="t('home.weekTitle')"
+        :title="weekTitle"
+        :current="weekCurrent"
+        :prev-label="t('home.prevWeek')"
+        :next-label="t('home.nextWeek')"
+        :today-label="t('home.thisWeek')"
+        @shift="shift"
+        @today="reset"
+      />
       <NuxtLink class="link" :to="allTimesTo">
         <Icon name="lucide:calendar-days" aria-hidden="true" />
-        {{ t('home.allTimes') }}
+        <span class="link-text">{{ t('home.allTimes') }}</span>
         <Icon name="lucide:chevron-right" class="chevron" aria-hidden="true" />
       </NuxtLink>
     </header>
@@ -20,19 +32,6 @@
       :refreshing="refreshing"
       :refreshing-text="t('state.refreshing')"
     />
-
-    <footer class="controls">
-      <MonthSelector
-        :label="t('home.weekTitle')"
-        :title="weekTitle"
-        :current="weekCurrent"
-        :prev-label="t('home.prevWeek')"
-        :next-label="t('home.nextWeek')"
-        :today-label="t('home.thisWeek')"
-        @shift="shift"
-        @today="reset"
-      />
-    </footer>
   </main>
 </template>
 
@@ -80,36 +79,39 @@ const allTimesTo = computed(() => prayerTimesLink(district.value))
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .head {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .link {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.5rem;
+  gap: var(--space-2);
+  block-size: var(--control-h);
+  padding-inline: var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  font-size: 0.75rem;
+  background: var(--surface);
+  font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
   color: var(--fg);
+}
+/* A very narrow phone keeps the stepper wide and the shortcut as an icon. */
+@media (max-width: 22rem) {
+  .link-text {
+    display: none;
+  }
 }
 .link:hover {
   background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 .chevron {
   opacity: 0.6;
-}
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 @media (min-width: 768px) {
   .week-page {

@@ -271,7 +271,7 @@ const points = computed(() =>
 .trend {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-3);
   width: 100%;
   min-height: 0;
   flex: 1;
@@ -284,26 +284,36 @@ const points = computed(() =>
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: var(--space-2);
 }
 .chip {
   font: inherit;
-  font-size: 0.7rem;
+  font-size: var(--text-sm);
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.45rem;
+  gap: var(--space-2);
+  /* A finger-sized target; the old chips were 22px tall. */
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--fg);
   cursor: pointer;
 }
+/* A shown entry reads as neutral with its colour dot; only the hidden ones
+   change, so a row of eight chips is not eight yellow outlines. */
 .chip[aria-pressed='true'] {
-  border-color: var(--primary);
+  background: var(--surface-2);
 }
 .chip.off {
-  opacity: 0.45;
+  opacity: 0.55;
+  border-style: dashed;
+  background: transparent;
+}
+.chip.off .swatch {
+  background: transparent !important;
+  box-shadow: inset 0 0 0 2px var(--border);
 }
 .chip.toggle {
   margin-inline-start: auto;

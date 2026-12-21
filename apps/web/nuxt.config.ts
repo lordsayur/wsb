@@ -14,16 +14,34 @@ export default defineNuxtConfig({
     clientBundle: { icons: [...ICONS], scan: true },
   },
   devtools: { enabled: true },
+  hooks: {
+    // specs/web/spec.md — Nuxt prefetches every layout, so each deck page also
+    // idled-in the admin layout and, through it, `supabase-js` (about 200 KB).
+    // Only the admin needs that; it loads when an admin opens it.
+    "build:manifest": (manifest) => {
+      for (const [key, file] of Object.entries(manifest)) {
+        const text = `${key} ${file.src ?? ""} ${file.file ?? ""} ${file.name ?? ""}`;
+        if (/admin|supabase/i.test(text)) {
+          file.prefetch = false;
+          file.preload = false;
+        }
+      }
+    },
+  },
+  // specs/web/spec.md — Offline: one client-only shell, prerendered at build
+  // time and precached, so any page can boot without the network.
+  routeRules: { "/__shell": { ssr: false, prerender: true } },
   css: ["~/assets/css/theme.css"],
   app: {
     head: {
       link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
-      // specs/web/spec.md — the app fits the viewport, so browser zoom is off.
+      // specs/web/spec.md — zoom stays allowed (WCAG 1.4.4); viewport-fit=cover
+      // lets the safe-area insets reach the layout on notched phones.
       meta: [
         {
           name: "viewport",
           content:
-            "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
+            "width=device-width, initial-scale=1, viewport-fit=cover",
         },
       ],
     },
@@ -54,7 +72,29 @@ export default defineNuxtConfig({
     },
     workbox: {
       globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
-      navigateFallback: "/",
+      // specs/web/spec.md — Offline: the shell fallback lives in
+      // public/sw-offline.js, so the blanket navigateFallback ("/", which was
+      // never precached and made every offline navigation fail) is off.
+      navigateFallback: null,
+      importScripts: ["/sw-offline.js"],
+      runtimeCaching: [
+        {
+          // The shell has no server payload, so it fetches each locale's
+          // messages from here. The hash in the path changes with the content,
+          // so cache first is safe.
+          urlPattern: /\/_i18n\/[^/]+\/[^/]+\/messages\.json$/,
+          handler: "CacheFirst",
+          options: { cacheName: "i18n-messages", expiration: { maxEntries: 12 } },
+        },
+        {
+          urlPattern: /\/(wall|quran)\/[^/]+\.(webp|json)$/,
+          handler: "CacheFirst",
+          options: {
+            cacheName: "lazy-assets",
+            expiration: { maxEntries: 60 },
+          },
+        },
+      ],
     },
     client: {
       // specs/web/spec.md — a browser visitor is nudged to install the PWA,
@@ -93,8 +133,28 @@ export default defineNuxtConfig({
     },
   },
   vite: {
+    plugins: [
+      {
+        // Dev only. The tunnel's CDN caches `*.css` by extension for hours, but
+        // Vite serves one URL (theme.css) as JS to a module import and as CSS to
+        // a <link>; a cached copy of the wrong kind stops the app starting. A
+        // no-store header on every dev response keeps the edge from caching any.
+        name: "wsb:dev-no-store",
+        apply: "serve",
+        configureServer(server) {
+          server.middlewares.use((_req, res, next) => {
+            const writeHead = res.writeHead.bind(res);
+            res.writeHead = ((...args: Parameters<typeof writeHead>) => {
+              res.setHeader("Cache-Control", "no-store");
+              return writeHead(...args);
+            }) as typeof res.writeHead;
+            next();
+          });
+        },
+      },
+    ],
     server: {
-      allowedHosts: [".try.routeup.dev", ".localhost"],
+      allowedHosts: [".lordsayur.fyi", ".try.routeup.dev", ".localhost"],
     },
   },
   i18n: {

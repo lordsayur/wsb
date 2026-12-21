@@ -15,6 +15,7 @@ import {
 import { MORA_PAGE_URL } from '@wsb/data/mora'
 import BasmalahText from '~/components/atoms/BasmalahText.vue'
 import AppFooter from '~/components/organisms/AppFooter.vue'
+import NightLightControls from '~/components/molecules/NightLightControls.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
 import SourceNote from '~/components/molecules/SourceNote.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
@@ -472,9 +473,6 @@ const footerProps = computed(() => ({
   backgroundLabel: t('background.label'),
   background: background.value,
   backgroundOptions: backgroundOptions.value,
-  nightLightLabel: t('nightLight.label'),
-  nightLight: nightLightDisplay.value,
-  nightLightOptions: nightLightOptions.value,
   downloadsLabel: t('action.downloads'),
   prayerTimesLabel: t('action.prayerTimes'),
   notificationsLabel: t('action.notifications'),
@@ -513,7 +511,6 @@ const footerHandlers = {
   'update:timeFormat': setTimeFormat,
   'update:handMode': setHandMode,
   'update:background': setBackground,
-  'update:nightLight': setNightLight,
   downloads: openDownloads,
   prayerTimes: openPrayerTimes,
   notifications: openNotifications,
@@ -633,6 +630,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         :aria-label="t('action.menu')"
       >
         <AppFooter v-bind="footerProps" v-on="footerHandlers" show-background />
+        <!-- The summary's own settings: they live in the dock, one tap from the
+             gear, not inside the footer's Settings panel. -->
+        <NightLightControls
+          class="fs-night"
+          :label="t('nightLight.label')"
+          :night-light="nightLightDisplay"
+          :options="nightLightOptions"
+          @update:night-light="setNightLight"
+        />
         <div v-if="wakeLockSupported" class="fs-actions">
           <button
             type="button"
@@ -677,12 +683,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   height: 100%;
   max-width: 32rem;
   margin: 0 auto;
-  padding: 1rem;
+  /* Clear the notch and the home bar; the footer is the last thing down there. */
+  padding: calc(var(--space-5) + var(--safe-top))
+    calc(var(--space-5) + var(--safe-right))
+    calc(var(--space-5) + var(--safe-bottom))
+    calc(var(--space-5) + var(--safe-left));
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: var(--space-4);
   overflow: hidden;
-  transition: transform 0.15s ease-out;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 /* The summary card is the whole screen: no deck padding, no chrome above it. */
 .layout.is-full {
@@ -697,8 +707,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: absolute;
   inset-inline-start: 0.5rem;
   top: 0.5rem;
-  z-index: 40;
-  padding: 0.4rem 0.7rem;
+  z-index: var(--z-banner);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--primary);
   color: var(--primary-fg);
@@ -750,11 +760,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
    footer (district, settings) over the card and carries keep-screen-on. */
 .fs-fab {
   position: fixed;
-  inset-block-end: 0.9rem;
+  inset-block-end: calc(0.9rem + var(--safe-bottom));
   /* specs/web/spec.md — the floating menu follows the hand mode. */
   left: var(--fab-left);
   right: var(--fab-right);
-  z-index: 70;
+  z-index: var(--z-fab);
   display: grid;
   place-items: center;
   inline-size: 2.75rem;
@@ -763,19 +773,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border-radius: 50%;
   font-size: 1.1rem;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  /* Solid and fully opaque: it sits over busy tiles and must stay readable. */
+  background: var(--surface);
   color: var(--fg);
-  box-shadow: var(--shadow);
+  box-shadow: var(--elev-1);
   cursor: pointer;
-  opacity: 0.75;
-  transition:
-    opacity 0.15s ease-out,
-    background 0.15s ease-out;
+  transition: background var(--dur-fast) var(--ease-out);
 }
 .fs-fab:hover,
 .fs-fab:focus-visible,
 .fs-fab.open {
-  opacity: 1;
   background: color-mix(in srgb, var(--primary) 20%, var(--surface));
 }
 
@@ -783,8 +790,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .fs-dock {
   position: fixed;
   inset-inline: 0.6rem;
-  inset-block-end: 4.2rem;
-  z-index: 71;
+  inset-block-end: calc(4.2rem + var(--safe-bottom));
+  z-index: var(--z-sheet);
   max-inline-size: 34rem;
   margin-inline: auto;
   padding: 0.6rem;
@@ -792,6 +799,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+.fs-night {
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--border);
 }
 .fs-actions {
   margin-block-start: 0.5rem;
@@ -826,8 +838,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 @media (max-height: 480px) {
   .layout {
-    padding: 0.5rem;
-    gap: 0.35rem;
+    padding: calc(var(--space-3) + var(--safe-top))
+      calc(var(--space-3) + var(--safe-right))
+      calc(var(--space-3) + var(--safe-bottom))
+      calc(var(--space-3) + var(--safe-left));
+    gap: var(--space-2);
   }
 }
 /* specs/web/spec.md — desktop: the deck keeps a centred reading measure instead

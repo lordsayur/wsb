@@ -34,8 +34,17 @@ export const WithNote: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByText('3 jam 15 minit lagi')).toBeVisible()
-    // The note is inline, beside the time rather than on its own line.
+    // The note sits under the name, inside the row's own line.
     await expect(canvasElement.querySelector('.line .note')).not.toBeNull()
+  },
+}
+
+export const Next: Story = {
+  args: { label: 'Asar', time: '15:20', next: true, note: '3 jam 15 minit lagi' },
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('article')
+    await expect(row).toHaveClass('next')
+    await expect(row).not.toHaveAttribute('aria-current')
   },
 }
 

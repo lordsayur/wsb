@@ -56,9 +56,9 @@ const emit = defineEmits<{
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.25rem;
+  gap: var(--space-1);
   height: var(--control-h);
-  padding: 0 0.25rem;
+  padding: 0 var(--space-1);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -69,8 +69,8 @@ const emit = defineEmits<{
   line-height: 1;
   display: grid;
   place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
   border-radius: var(--radius-sm);
   border: 0;

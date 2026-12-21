@@ -53,7 +53,7 @@ const noteSoon = computed(() => !passedNote.value && nextSoon.value)
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 0.5rem;
+  gap: var(--space-3);
 }
 .day:focus {
   outline: none;
@@ -65,7 +65,7 @@ const noteSoon = computed(() => !passedNote.value && nextSoon.value)
 }
 @media (max-height: 480px) {
   .day {
-    gap: 0.25rem;
+    gap: var(--space-1);
   }
   .weekday {
     font-size: 1.1rem;
