@@ -1,8 +1,43 @@
-<script setup lang="ts">
-import { HOME_SLIDE_COOKIE, homeSlidePath, resolveHomeSlide } from '~/utils/homeSlides'
+<template>
+  <HomeSummary
+    :weekday="weekday"
+    :dates="dates"
+    :status="dayStatus"
+    :busy="dayBusy"
+    :current-name="currentName"
+    :current-time="currentTime"
+    :current-label="t('home.currentLabel')"
+    :next-label="t('home.nextLabel')"
+    :next-name="nextName"
+    :next-time="nextTime"
+    :countdown="nextCountdown"
+    :passed-note="passedNote"
+    :next-soon="nextSoon"
+    :pending-time="t('state.pending')"
+    :background="background"
+    :district-label="districtLabel"
+    :bounds="wallBounds"
+    :night-light-on="nightLightOn"
+    :night-unlit="nightUnlit"
+    :pages="pages"
+    :current="'summary'"
+    :pages-label="t('home.pages')"
+    @select="goTo"
+  />
+</template>
 
-// specs/web/spec.md — `/` opens the slide the reader last had open; the
-// summary is the default. Older links keep working: `/?view=month` and a bare
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import HomeSummary from '~/components/organisms/HomeSummary.vue'
+import { useHomeDeckContext } from '~/composables/useHomeDeck'
+import { useSettings } from '~/composables/useSettings'
+import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
+
+// specs/web/spec.md — `/` is the dashboard slide: the running entry, then the
+// next one with its countdown. The card is the whole screen, so it carries the
+// basmalah and the page dots at its own top. It is the app's base URL, so Add to
+// Home Screen saves `/`. Older links keep working: `/?view=month` and a bare
 // `/?month=…` open the monthly table, `/?view=day` opens the daily slide, and
 // the district rides along in every case.
 function firstText(value: unknown): string | undefined {
@@ -11,7 +46,7 @@ function firstText(value: unknown): string | undefined {
 }
 
 definePageMeta({
-  layout: false,
+  layout: 'home',
   middleware: [
     (to) => {
       const district = firstText(to.query.district)
@@ -28,17 +63,45 @@ definePageMeta({
       if (view === 'day') {
         return navigateTo({ path: '/today', query }, { replace: true })
       }
-
-      const saved = useCookie<string | null>(HOME_SLIDE_COOKIE)
-      return navigateTo(
-        { path: homeSlidePath(resolveHomeSlide(saved.value)), query },
-        { replace: true },
-      )
     },
   ],
 })
-</script>
 
-<template>
-  <div />
-</template>
+const { t } = useI18n()
+const { background } = useSettings()
+const {
+  weekday,
+  dates,
+  dayStatus,
+  dayBusy,
+  pages,
+  goTo,
+  currentName,
+  currentTime,
+  nextName,
+  nextTime,
+  nextCountdown,
+  passedNote,
+  nextSoon,
+  entries,
+  district,
+  nightLightOn,
+  nightUnlit,
+} = useHomeDeckContext()
+
+/** The reader's chosen district, translated for display. */
+const districtLabel = computed(() => t(`district.${district.value}`))
+
+/** The wall's sun/moon boundaries, from today's actual prayer times; a
+ *  missing entry (today's times still loading) falls back to the default. */
+const wallBounds = computed(() => {
+  const minutesOf = (prayer: string) =>
+    entries.value.find((entry) => entry.prayer === prayer)?.minutes
+  return {
+    syuruk: minutesOf('syuruk') ?? DEFAULT_WALL_BOUNDS.syuruk,
+    asar: minutesOf('asar') ?? DEFAULT_WALL_BOUNDS.asar,
+    maghrib: minutesOf('maghrib') ?? DEFAULT_WALL_BOUNDS.maghrib,
+    subuh: minutesOf('subuh') ?? DEFAULT_WALL_BOUNDS.subuh,
+  }
+})
+</script>

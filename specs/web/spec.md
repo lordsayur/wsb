@@ -20,8 +20,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 - All user-facing text goes through `@nuxtjs/i18n` (Nuxt I18n, powered by Vue
   I18n). No literal UI strings in templates or components.
-- Supported locales: Malay (`ms`, default, Latin script), Jawi Malay
-  (`ms-Arab`), Arabic (`ar`), and English (`en`, fallback).
+- Supported locales: English (`en`, default), Malay (`ms`, Latin script), Jawi
+  Malay (`ms-Arab`) and Arabic (`ar`). A reader who has chosen a language keeps
+  it (cookie below); the browser's language is not consulted.
 - Message catalogues live in `apps/web/i18n/locales/<locale>.json`; every
   catalogue carries the same keys.
 - Locale is switchable from the footer menu at runtime; the choice is stored in
@@ -107,16 +108,26 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The home is a deck of three slides the reader swipes between: **Summary**,
   **Today** and **Weekly**, in that order, wrapping at both ends. Each slide is
   its own route, so analytics counts it as its own page:
-  - `/summary` — the dashboard slide;
+  - `/` — the dashboard slide, the app's home and base URL;
   - `/today` — the daily page (the app's original home);
   - `/week` — the weekly table.
 - All three slides share one layout (`layouts/home.vue`): the data source note,
   the page indicator, the slide area, the footer and the update prompt. The
   layout owns the day's data and the swipe; the slide pages only render it.
-- `/` redirects to the slide the reader last viewed, remembered in a
-  `wsb.homeSlide` cookie; with no cookie it opens `/summary`. Older addresses
-  keep working: `/?view=month` and a bare `/?month=YYYY-MM` open
-  `/prayer-times`, `/?view=day` opens `/today`, and `district` carries over.
+- `/` **is** the summary: it renders the dashboard directly, with no redirect,
+  so the base URL is what a browser saves for Add to Home Screen and what the
+  installed app launches. Swiping or tapping a dot to the summary returns to
+  `/`. `/summary` is an old address and redirects to `/` (query kept). The
+  slide last viewed is not remembered: the app always opens on the summary.
+  Older addresses keep working: `/?view=month` and a bare `/?month=YYYY-MM`
+  open `/prayer-times`, `/?view=day` opens `/today`, and `district` carries
+  over.
+- Installing: the page declares itself a standalone web app for iOS
+  (`apple-mobile-web-app-capable`, `mobile-web-app-capable`, a title and a
+  `black` status bar), and the manifest
+  carries `id` and `scope` of `/` beside `start_url: /`, so Add to Home Screen
+  on iOS or Android opens the app full screen, without browser chrome, on the
+  summary.
 - The page indicator sits above the slide area: one dot per slide, the current
   one marked and named for assistive tech. Tapping a dot opens that slide. On
   the summary the card is the whole screen, so the card carries the dots at its
@@ -145,9 +156,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   The menu is the same everywhere and offers **Settings** (theme, palette, time
   format, hand mode, language), **Home**, every page the footer menu reaches and
   **Privacy**. Settings therefore live on every page, not only in the deck's
-  footer. Home opens `/`, which restores the slide the reader last had open and
-  their saved district, so it returns them to the deck rather than forcing the
-  summary. The header is flat and solid — the page colour with a single bottom rule, no
+  footer. Home opens `/`, the summary, with the reader's saved district. The header is flat and solid — the page colour with a single bottom rule, no
   card, no pill and no blur — and sticks to the top of the page, with no gap
   above it.
 - The daily and weekly slides carry the basmalah alone at the top of the deck,
@@ -196,7 +205,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 ### Home slides
 
-- **Summary (`/summary`)** is the dashboard, a calm, centred view: the weekday
+- **Summary (`/`)** is the dashboard, a calm, centred view: the weekday
   and both dates at the top, the reader's chosen district translated just
   under them; the running entry as the hero (its name large, its time under
   it); and below it, in a smaller line, the next entry with its time and the
@@ -351,6 +360,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   entries down the y axis and the week's days across the x axis, so a whole
   week reads without scrolling sideways. Today's column is highlighted and the
   current entry is marked in it.
+- Each day column's header carries the Hijri day of the month in brackets
+  under the Masihi day, e.g. `22` over `(12)` (the full Hijri date is the
+  tooltip). A line under the table names the Hijri month or months the week
+  covers once each, with the year (`Hijri: Jamadilakhir – Rejab 1448`). The
+  source's Hijri date is used, with the Umm al-Qura calendar as the fallback;
+  Arabic-script locales show it in their own script and digits.
 - The weekly table steps one week at a time from the stepper in the slide's
   header row, beside the **all prayer times** shortcut (an icon alone below
   22rem), and returns to this week; a step never leaves the slide. The slide has
@@ -389,8 +404,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   daily view.
 - The table scrolls vertically inside the viewport; its date column stays
   visible while scrolling. The date column shows the day number and the short
-  weekday name only; the month name is omitted because the month selector
-  already shows it.
+  weekday name and the Hijri day in brackets (`(12)`, the full Hijri date as
+  tooltip); the month name is omitted because the month selector already shows
+  it. A line above the table names the Hijri month or months the shown month
+  covers, with the year (`Hijri: Jamadilakhir – Rejab 1448`).
 - The month is read through the Data port (`readMonth`); the shell formats the
   display-ready values with core.
 - With no data the table shows the unavailable state; cached days render
@@ -781,8 +798,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   action triggers the browser's own install dialog.
 - Where it cannot prompt natively (iOS Safari), the action opens localized
   add-to-home-screen steps instead.
-- The prompt never shows once the app runs installed (standalone display), and
-  never competes with the update prompt: a waiting update wins the bottom of
+- The prompt never shows once the app runs installed. That is read from the
+  page itself — `display-mode` standalone/fullscreen/minimal-ui, or iOS's
+  `navigator.standalone` — not from the stored dismissal, because an iOS
+  home-screen app has its own storage and would otherwise nag on first open.
+  It also never competes with the update prompt: a waiting update wins the bottom of
   the screen.
 - Dismissing the prompt remembers the choice on the device, and the prompt does
   not return on later visits.
@@ -876,7 +896,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - No Supabase/vendor import in the shell; it talks to the Data port.
 - Every user-facing string is a translation key. A hard-coded visible string is
   a bug.
-- Malay is the default locale; every key exists in `ms` before it ships.
+- English is the default locale; every key exists in `en` and `ms` before it ships.
 - A component without stories is unfinished.
 
 ## Acceptance criteria
@@ -895,11 +915,15 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Share confirms the copy to the user.
 - [ ] Press-and-hold on share offers formatted (default) and raw text.
 - [ ] Pulling down past the threshold reloads the app.
-- [ ] The home opens on the last slide viewed, remembered across reloads; with
-      no saved slide it opens the summary.
+- [ ] `/` renders the summary directly (no redirect) and the app always opens
+      on it; `/summary` redirects to `/`; swiping or tapping to the summary
+      shows `/` in the address bar.
+- [ ] The page head carries the iOS standalone meta tags and the manifest has
+      `id`, `scope` and `start_url` of `/`, so Add to Home Screen from `/`
+      installs a full-screen app.
 - [ ] A horizontal swipe moves to the next/previous slide and wraps at both
       ends; swiping over the district selector or the table does not navigate.
-- [ ] `/summary`, `/today` and `/week` are separate routes, so analytics
+- [ ] `/`, `/today` and `/week` are separate routes, so analytics
       records three separate pages.
 - [ ] The summary shows the next entry with its countdown and a progress bar,
       the day's eight entries in a grid, and a link to every prayer time.
@@ -948,6 +972,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       slides' footers.
 - [ ] The weekly table puts the eight entries down the y axis and seven days
       across the x axis, marks today's column, and names its week.
+- [ ] The weekly header shows each day's Hijri day in brackets, and a line under
+      the table names the Hijri month(s) of the week.
+- [ ] The monthly table's date column shows each day's Hijri day in brackets,
+      and a line above the table names the Hijri month(s) of the month.
 - [ ] The weekly footer steps one week and returns to this week without
       leaving the slide.
 - [ ] Rapid week stepping never leaves the table showing a different week's
@@ -1018,7 +1046,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       native install dialog where available, or add-to-home-screen steps on iOS.
 - [ ] Dismissing the install prompt hides it for later visits, and an "install
       app" entry remains in both menus while the app is not installed.
-- [ ] The install prompt never shows once installed, and yields to the update
+- [ ] The install prompt never shows once installed (standalone `display-mode`
+      or iOS `navigator.standalone`), and yields to the update
       prompt while a new build waits.
 - [ ] Reload data refetches from the source; reload app reloads the page.
 - [ ] The data source link renders at the top of the page, small and muted.
@@ -1074,7 +1103,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] A waiting service worker shows a localized reload prompt.
 - [ ] Reload activates the waiting worker; "later" leaves the app running.
 - [ ] Every shared component has stories covering default/loading/error/edge.
-- [ ] Default locale is `ms`; switching to `en` re-renders all visible text.
+- [ ] Default locale is `en`; switching to `ms` re-renders all visible text, and
+      a saved choice still wins over the default.
 - [ ] Switching to `ar` or `ms-Arab` re-renders all text in Arabic script and
       flips the layout to right-to-left.
 - [ ] Arabic-script locales render in the Noto Naskh Arabic webfont.

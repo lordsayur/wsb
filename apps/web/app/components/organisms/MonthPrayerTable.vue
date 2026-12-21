@@ -8,6 +8,7 @@
         {{ refreshingText }}
       </p>
       <p v-if="offlineText" class="state offline">{{ offlineText }}</p>
+      <p v-if="hijriNote" class="hijri-note">{{ hijriNote }}</p>
       <div
         ref="wrap"
         class="table-wrap"
@@ -40,6 +41,7 @@
               <th scope="row" class="date-col">
                 <span class="day">{{ row.day }}</span>
                 <span class="weekday">{{ row.weekday }}</span>
+                <span class="hijri" :title="row.hijriFull">({{ row.hijriDay }})</span>
               </th>
               <td
                 v-for="entry in row.entries"
@@ -76,6 +78,8 @@ const props = withDefaults(
     offlineText?: string
     refreshing?: boolean
     refreshingText?: string
+    /** The Hijri months the month covers, with its label. */
+    hijriNote?: string
   }>(),
   {
     columns: () => [],
@@ -87,6 +91,7 @@ const props = withDefaults(
     offlineText: '',
     refreshing: false,
     refreshingText: 'Updating…',
+    hijriNote: '',
   },
 )
 
@@ -196,6 +201,18 @@ watch(
   display: block;
   font-size: var(--text-xs);
   opacity: 0.7;
+}
+.hijri {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  opacity: 0.7;
+}
+.hijri-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  opacity: 0.75;
 }
 .prayer-col {
   width: auto;

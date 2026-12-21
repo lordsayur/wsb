@@ -281,6 +281,9 @@
       "failed": "Pengumuman tidak dapat disimpan."
     }
   },
+  "hijri": {
+    "label": "Hijrah"
+  },
   "month": {
     "prev": "Bulan sebelumnya",
     "next": "Bulan seterusnya",

@@ -9,6 +9,8 @@ import {
   durationUnits,
   formatDate,
   formatHijriDate,
+  formatHijriParts,
+  formatHijriSpan,
   formatNumber,
   formatTime,
   formatMonth,
@@ -502,6 +504,29 @@ describe('dates', () => {
 
   it('derives a Hijri date when the source has none', () => {
     expect(formatHijriDate('2026-10-18', 'ms')).toBe('7 Jamadilawal 1448 H')
+  })
+
+  it('splits the Hijri date into day, month and year', () => {
+    expect(formatHijriParts('2026-10-18', 'ms', '7 Jamadilawal 1448 H')).toEqual({
+      day: '7',
+      month: 'Jamadilawal',
+      year: '1448',
+    })
+    expect(formatHijriParts('2026-10-18', 'ms')).toEqual({
+      day: '7',
+      month: 'Jamadilawal',
+      year: '1448',
+    })
+    expect(formatHijriParts('2026-10-18', 'ar').day).toBe('٧')
+    expect(formatHijriParts('2026-10-18', 'en').day).toBe('7')
+  })
+
+  it('names the months a run of days covers, once each', () => {
+    const p = (day: string, month: string, year: string) => ({ day, month, year })
+    expect(formatHijriSpan([p('29', 'Rejab', '1448'), p('1', 'Syaaban', '1448'), p('2', 'Syaaban', '1448')])).toBe('Rejab – Syaaban 1448')
+    expect(formatHijriSpan([p('30', 'Zulhijjah', '1447'), p('1', 'Muharam', '1448')])).toBe('Zulhijjah 1447 – Muharam 1448')
+    expect(formatHijriSpan([p('5', 'Rejab', '1448')])).toBe('Rejab 1448')
+    expect(formatHijriSpan([])).toBe('')
   })
 })
 

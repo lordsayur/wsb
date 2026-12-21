@@ -30,7 +30,8 @@ function row(date: string, day: string, weekday: string, today = false) {
     date,
     day,
     weekday,
-    hijri: '',
+    hijriDay: String(Number(day) + 20),
+    hijriFull: `${Number(day) + 20} Jamadilawal 1448`,
     today,
     entries: columns.map((column, index) => ({
       ...column,
@@ -57,6 +58,7 @@ const meta: Meta<typeof MonthPrayerTable> = {
     loadingText: 'Memuatkan…',
     unavailableText: 'Waktu sembahyang tidak tersedia.',
     offlineText: '',
+    hijriNote: 'Hijrah: Jamadilawal 1448',
   },
 }
 export default meta
@@ -69,6 +71,7 @@ export const Ready: Story = {
     await expect(canvas.getAllByRole('row')).toHaveLength(4)
     await expect(canvas.getByText('Dhuha')).toBeVisible()
     await expect(canvas.getByText('Tarikh')).toBeVisible()
+    await expect(canvas.getByText('Hijrah: Jamadilawal 1448')).toBeVisible()
   },
 }
 

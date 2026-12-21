@@ -34,7 +34,10 @@ export default defineNuxtConfig({
   css: ["~/assets/css/theme.css"],
   app: {
     head: {
-      link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
+      link: [
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon-180x180.png" },
+      ],
       // specs/web/spec.md — zoom stays allowed (WCAG 1.4.4); viewport-fit=cover
       // lets the safe-area insets reach the layout on notched phones.
       meta: [
@@ -42,6 +45,15 @@ export default defineNuxtConfig({
           name: "viewport",
           content:
             "width=device-width, initial-scale=1, viewport-fit=cover",
+        },
+        // specs/web/spec.md — Installing: iOS needs these to open the home-screen
+        // app full screen; an opaque black bar keeps the status text readable on every theme.
+        { name: "apple-mobile-web-app-capable", content: "yes" },
+        { name: "mobile-web-app-capable", content: "yes" },
+        { name: "apple-mobile-web-app-title", content: "Waktu Sembahyang" },
+        {
+          name: "apple-mobile-web-app-status-bar-style",
+          content: "black",
         },
       ],
     },
@@ -52,12 +64,14 @@ export default defineNuxtConfig({
     manifest: {
       name: "Waktu Sembahyang Brunei",
       short_name: "Waktu Sembahyang",
-      description: "Waktu sembahyang Brunei, di mana-mana sahaja.",
-      lang: "ms",
+      description: "Brunei prayer times, wherever you are.",
+      lang: "en",
       theme_color: "#facc15",
       background_color: "#0b0d0e",
       display: "standalone",
       orientation: "portrait",
+      id: "/",
+      scope: "/",
       start_url: "/",
       icons: [
         { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
@@ -158,7 +172,7 @@ export default defineNuxtConfig({
     },
   },
   i18n: {
-    defaultLocale: "ms",
+    defaultLocale: "en",
     strategy: "no_prefix",
     detectBrowserLanguage: false,
     locales: [

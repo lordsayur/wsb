@@ -32,11 +32,11 @@ describe('homeSlides', () => {
 
   it('maps a slide to its route and back', () => {
     expect(homeSlidePath('week')).toBe('/week')
-    expect(homeSlideFromPath('/summary')).toBe('summary')
+    expect(homeSlidePath('summary')).toBe('/')
+    expect(homeSlideFromPath('/')).toBe('summary')
     expect(homeSlideFromPath('/today')).toBe('today')
     expect(homeSlideFromPath('/week')).toBe('week')
     expect(homeSlideFromPath('/prayer-times')).toBe('summary')
-    expect(homeSlideFromPath('/')).toBe('summary')
   })
 
   it('maps a slide to its index', () => {

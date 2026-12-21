@@ -281,6 +281,9 @@
       "failed": "The announcement could not be saved."
     }
   },
+  "hijri": {
+    "label": "Hijri"
+  },
   "month": {
     "prev": "Previous month",
     "next": "Next month",

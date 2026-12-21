@@ -40,6 +40,7 @@ const {
   state,
   stale,
   refreshing,
+  hijriSpan,
   shift,
   setMonth,
 } = usePrayerMonth(
@@ -140,6 +141,7 @@ useSeoMeta({
         :loading-text="t('state.loading')"
         :unavailable-text="t('state.unavailable')"
         :offline-text="stale ? t('state.offline') : ''"
+        :hijri-note="hijriSpan ? `${t('hijri.label')}: ${hijriSpan}` : ''"
       />
 
       <footer class="controls">

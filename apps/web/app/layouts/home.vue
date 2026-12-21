@@ -31,7 +31,7 @@ import { useSharePrayerTimes } from '~/composables/useSharePrayerTimes'
 import { useSwipe } from '~/composables/useSwipe'
 import { useWakeLock } from '~/composables/useWakeLock'
 import { useTheme } from '~/composables/useTheme'
-import { stepHomeSlide, HOME_SLIDE_COOKIE, homeSlideFromPath, homeSlidePath } from '~/utils/homeSlides'
+import { stepHomeSlide, homeSlideFromPath, homeSlidePath } from '~/utils/homeSlides'
 import { parseDistrict, prayerTimesLink, queryValue } from '~/utils/query'
 import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
 import { DEFAULT_WALL_BOUNDS, defaultNightLightOn, wallLight } from '~/utils/background'
@@ -194,21 +194,6 @@ watch(
 )
 
 const slide = computed(() => homeSlideFromPath(route.path))
-
-/** Remembers the slide the reader was last on, so `/` reopens it. */
-const lastSlide = useCookie<string | null>(HOME_SLIDE_COOKIE, {
-  path: '/',
-  maxAge: 60 * 60 * 24 * 365,
-  sameSite: 'lax',
-})
-
-watch(
-  slide,
-  (value) => {
-    if (import.meta.client) lastSlide.value = value
-  },
-  { immediate: true },
-)
 
 function goSlide(delta: number) {
   const next = stepHomeSlide(slide.value, delta)

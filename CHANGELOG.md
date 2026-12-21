@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.38 — 2026-12-21
+
+- Summary is now the home page at the base URL, so Add to Home Screen saves it and opens it full screen on iPhone; the install banner no longer shows inside the installed app; English is the default language; weekly and monthly tables show the Hijri date
+
 ## 4.0.0-beta.37 — 2026-12-21
 
 - Work offline: the app opens without internet and shows the saved prayer times on every page

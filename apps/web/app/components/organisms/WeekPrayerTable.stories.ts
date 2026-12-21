@@ -5,13 +5,13 @@ import WeekPrayerTable from './WeekPrayerTable.vue'
 // specs/web/spec.md — organism: one week transposed, prayers down and days
 // across, prop-driven.
 const columns = [
-  { date: '2026-11-02', day: '2', weekday: 'Isn', today: true },
-  { date: '2026-11-03', day: '3', weekday: 'Sel', today: false },
-  { date: '2026-11-04', day: '4', weekday: 'Rab', today: false },
-  { date: '2026-11-05', day: '5', weekday: 'Kha', today: false },
-  { date: '2026-11-06', day: '6', weekday: 'Jum', today: false },
-  { date: '2026-11-07', day: '7', weekday: 'Sab', today: false },
-  { date: '2026-11-08', day: '8', weekday: 'Ahd', today: false },
+  { date: '2026-11-02', day: '2', weekday: 'Isn', hijriDay: '22', hijriFull: '22 Jamadilawal 1448', today: true },
+  { date: '2026-11-03', day: '3', weekday: 'Sel', hijriDay: '23', hijriFull: '23 Jamadilawal 1448', today: false },
+  { date: '2026-11-04', day: '4', weekday: 'Rab', hijriDay: '24', hijriFull: '24 Jamadilawal 1448', today: false },
+  { date: '2026-11-05', day: '5', weekday: 'Kha', hijriDay: '25', hijriFull: '25 Jamadilawal 1448', today: false },
+  { date: '2026-11-06', day: '6', weekday: 'Jum', hijriDay: '26', hijriFull: '26 Jamadilawal 1448', today: false },
+  { date: '2026-11-07', day: '7', weekday: 'Sab', hijriDay: '27', hijriFull: '27 Jamadilawal 1448', today: false },
+  { date: '2026-11-08', day: '8', weekday: 'Ahd', hijriDay: '28', hijriFull: '28 Jamadilawal 1448', today: false },
 ]
 
 const times = [
@@ -59,6 +59,7 @@ const meta: Meta<typeof WeekPrayerTable> = {
     offlineText: '',
     refreshing: false,
     refreshingText: 'Mengemas kini…',
+    hijriNote: 'Hijrah: Jamadilawal 1448',
   },
 }
 export default meta
@@ -76,6 +77,9 @@ export const Default: Story = {
     // Prayers are the rows, days the columns, so a week reads at once.
     await expect(canvas.getAllByRole('row')).toHaveLength(9)
     await expect(canvas.getByText('Syuruk')).toBeVisible()
+    // Each day carries its Hijri day, and the months are named below.
+    await expect(canvas.getByText('(22)')).toBeVisible()
+    await expect(canvas.getByText('Hijrah: Jamadilawal 1448')).toBeVisible()
     await expect(canvasElement.querySelector('.day-col.today')).not.toBeNull()
     await expect(canvasElement.querySelector('td.current')).not.toBeNull()
   },

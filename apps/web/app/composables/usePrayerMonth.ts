@@ -8,6 +8,8 @@ import {
   adjustForDistrict,
   bruneiNow,
   formatDayNumber,
+  formatHijriParts,
+  formatHijriSpan,
   formatMonth,
   formatTime,
   formatWeekday,
@@ -32,7 +34,10 @@ export interface MonthDayRow {
   date: string
   day: string
   weekday: string
-  hijri: string
+  /** The Hijri day of the month, in the locale's script. */
+  hijriDay: string
+  /** The full Hijri date, for the cell's tooltip. */
+  hijriFull: string
   today: boolean
   entries: MonthRow[]
 }
@@ -77,11 +82,13 @@ export function usePrayerMonth(
         entries,
         isToday ? bruneiNow().seconds : -1,
       )
+      const hijri = formatHijriParts(day.date, locale(), day.hijriDate)
       return {
         date: day.date,
         day: formatDayNumber(day.date, locale()),
         weekday: formatWeekday(day.date, locale(), 'short'),
-        hijri: day.hijriDate,
+        hijriDay: hijri.day,
+        hijriFull: `${hijri.day} ${hijri.month} ${hijri.year}`,
         today: isToday,
         entries: PRAYER_ORDER.map((prayer) => {
           const entry = entries.find((item) => item.prayer === prayer)
@@ -96,6 +103,15 @@ export function usePrayerMonth(
         }),
       }
     }),
+  )
+
+  /** The Hijri months the shown month covers, e.g. `Rejab – Syaaban 1448`. */
+  const hijriSpan = computed(() =>
+    formatHijriSpan(
+      days.value.map((day) =>
+        formatHijriParts(day.date, locale(), day.hijriDate),
+      ),
+    ),
   )
 
   /** specs/web/spec.md — paint the cached month before any network work. */
@@ -163,6 +179,7 @@ export function usePrayerMonth(
     title,
     columns,
     rows,
+    hijriSpan,
     state,
     refreshing,
     stale,

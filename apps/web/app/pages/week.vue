@@ -31,6 +31,7 @@
       :offline-text="stale ? t('state.offline') : ''"
       :refreshing="refreshing"
       :refreshing-text="t('state.refreshing')"
+      :hijri-note="hijriSpan ? `${t('hijri.label')}: ${hijriSpan}` : ''"
     />
   </main>
 </template>
@@ -57,6 +58,7 @@ const {
   title: weekTitle,
   current: weekCurrent,
   columns,
+  hijriSpan,
   rows,
   state,
   stale,

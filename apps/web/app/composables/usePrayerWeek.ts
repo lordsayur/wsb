@@ -11,6 +11,8 @@ import {
   chartIsCurrent,
   formatChartPeriod,
   formatDayNumber,
+  formatHijriParts,
+  formatHijriSpan,
   formatTime,
   formatWeekday,
   monthOf,
@@ -29,6 +31,10 @@ export interface WeekColumn {
   date: string
   day: string
   weekday: string
+  /** The Hijri day of the month, in the locale's script. */
+  hijriDay: string
+  /** The full Hijri date, for the cell's tooltip. */
+  hijriFull: string
   today: boolean
 }
 
@@ -46,6 +52,7 @@ export interface WeekRow {
 interface LoadedDay {
   date: string
   entries: PrayerEntry[]
+  hijriDate: string
 }
 
 /** How often the slide re-reads the Brunei clock for today/highlights. */
@@ -110,14 +117,33 @@ export function usePrayerWeek(
     return byDate
   })
 
-  const columns = computed<WeekColumn[]>(() =>
-    dates.value.map((date) => ({
-      date,
-      day: formatDayNumber(date, locale()),
-      weekday: formatWeekday(date, locale(), 'short'),
-      today: date === today.value,
-    })),
+  // The source's own Hijri date per day, falling back to the calendar.
+  const hijriParts = computed(() =>
+    dates.value.map((date) =>
+      formatHijriParts(
+        date,
+        locale(),
+        days.value.find((day) => day.date === date)?.hijriDate ?? '',
+      ),
+    ),
   )
+
+  const columns = computed<WeekColumn[]>(() =>
+    dates.value.map((date, index) => {
+      const hijri = hijriParts.value[index]!
+      return {
+        date,
+        day: formatDayNumber(date, locale()),
+        weekday: formatWeekday(date, locale(), 'short'),
+        hijriDay: hijri.day,
+        hijriFull: `${hijri.day} ${hijri.month} ${hijri.year}`,
+        today: date === today.value,
+      }
+    }),
+  )
+
+  /** The Hijri months the week covers, e.g. `Rejab – Syaaban 1448`. */
+  const hijriSpan = computed(() => formatHijriSpan(hijriParts.value))
 
   /** The entry running now, resolved by core so both slides agree. */
   const currentPrayer = computed(() => {
@@ -224,6 +250,7 @@ export function usePrayerWeek(
     title,
     current,
     columns,
+    hijriSpan,
     rows,
     state,
     stale,

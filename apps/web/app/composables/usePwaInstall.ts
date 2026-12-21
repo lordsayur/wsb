@@ -6,7 +6,7 @@
 import type { ComputedRef, InjectionKey } from 'vue'
 import { computed, inject, onMounted, provide, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isIosDevice } from '~/utils/pwaInstall'
+import { isIosDevice, isStandaloneDisplay } from '~/utils/pwaInstall'
 
 const DISMISS_KEY = 'wsb.pwaInstallDismissed'
 
@@ -41,15 +41,22 @@ function createPwaInstall(): PwaInstall {
   const ready = ref(false)
   const dismissed = ref(false)
   const ios = ref(false)
+  const standalone = ref(false)
   const helpOpen = ref(false)
 
-  const installed = computed(() => $pwa?.isPWAInstalled ?? false)
+  const installed = computed(
+    () => standalone.value || ($pwa?.isPWAInstalled ?? false),
+  )
   // Chromium fires `beforeinstallprompt` once the app is installable; iOS never
   // does, so it is the second case that earns a banner.
   const canPrompt = computed(() => $pwa?.showInstallPrompt ?? false)
 
   onMounted(() => {
     ios.value = isIosDevice(navigator.userAgent)
+    standalone.value = isStandaloneDisplay(
+      (query) => window.matchMedia(query).matches,
+      (navigator as Navigator & { standalone?: boolean }).standalone,
+    )
     dismissed.value = window.localStorage.getItem(DISMISS_KEY) === 'true'
     ready.value = true
   })

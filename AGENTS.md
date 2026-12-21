@@ -52,13 +52,13 @@ pnpm raycast:store    # export a self-contained Raycast Store folder
 All user-facing text goes through **Nuxt I18n** (`@nuxtjs/i18n`, powered by Vue
 I18n). No hard-coded UI strings.
 
-- Default locale: **Malay (`ms`)**. English (`en`) is the fallback.
+- Default locale: **English (`en`)**. Malay (`ms`) ships alongside it.
 - Messages live in `apps/web/i18n/locales/<locale>.json`.
 - Use `$t` / `useI18n().t` for text and `$d` / `$n` for locale-aware dates and
   numbers.
 - Prayer names are domain values (`PrayerName`); their labels are translation
   keys the shell maps to. Never translate domain identifiers.
-- Every new key lands in `ms` first; missing keys are a bug.
+- Every new key lands in `en` and `ms` together; missing keys are a bug.
 
 ## Spec-driven development
 

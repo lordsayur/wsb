@@ -29,6 +29,7 @@
               >
                 <span class="weekday">{{ column.weekday }}</span>
                 <span class="day">{{ column.day }}</span>
+                <span class="hijri" :title="column.hijriFull">({{ column.hijriDay }})</span>
               </th>
             </tr>
           </thead>
@@ -47,6 +48,7 @@
           </tbody>
         </table>
       </div>
+      <p v-if="hijriNote" class="hijri-note">{{ hijriNote }}</p>
     </template>
   </section>
 </template>
@@ -69,6 +71,8 @@ withDefaults(
     offlineText?: string
     refreshing?: boolean
     refreshingText?: string
+    /** The Hijri months the week covers, with its label. */
+    hijriNote?: string
   }>(),
   {
     columns: () => [],
@@ -80,6 +84,7 @@ withDefaults(
     offlineText: '',
     refreshing: false,
     refreshingText: 'Updating…',
+    hijriNote: '',
   },
 )
 </script>
@@ -173,6 +178,18 @@ withDefaults(
 .day {
   display: block;
   font-weight: 600;
+}
+.hijri {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  opacity: 0.7;
+}
+.hijri-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  opacity: 0.75;
 }
 .state {
   margin: var(--space-3) 0;

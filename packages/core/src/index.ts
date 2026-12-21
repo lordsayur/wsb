@@ -681,6 +681,52 @@ export function formatHijriDate(
   }).format(new Date(`${date}T00:00:00Z`))
 }
 
+export interface HijriParts {
+  day: string
+  month: string
+  year: string
+}
+
+/**
+ * The Hijri date split into day, month and year, in the locale's script, for
+ * compact cells that show the day alone and name the month elsewhere. Uses the
+ * source's date when it parses, else the Umm al-Qura calendar.
+ */
+export function formatHijriParts(
+  date: string,
+  locale: string,
+  hijriDate = '',
+): HijriParts {
+  if (hijriDate.trim()) {
+    const text = formatHijriDate(date, locale, hijriDate)
+    const match = text.match(/^(\p{Nd}+)\s+(.+?)\s+(\p{Nd}+)(?:\s+\S+)?$/u)
+    if (match) return { day: match[1]!, month: match[2]!, year: match[3]! }
+  }
+  const arabic = ARABIC_SCRIPT_LOCALES.has(locale)
+  const parts = new Intl.DateTimeFormat(
+    arabic ? 'ar-u-ca-islamic-umalqura-nu-arab' : `${locale}-u-ca-islamic-umalqura`,
+    { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
+  ).formatToParts(new Date(`${date}T00:00:00Z`))
+  const pick = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return { day: pick('day'), month: pick('month'), year: pick('year') }
+}
+
+/**
+ * Names the Hijri months a run of days covers, once each and in order, with the
+ * year only where it changes: `Rejab – Syaaban 1448`.
+ */
+export function formatHijriSpan(parts: HijriParts[]): string {
+  const groups: { month: string; year: string }[] = []
+  for (const { month, year } of parts) {
+    const last = groups[groups.length - 1]
+    if (!month || (last && last.month === month && last.year === year)) continue
+    groups.push({ month, year })
+  }
+  return groups
+    .map((g, i) => (g.year === groups[i + 1]?.year ? g.month : `${g.month} ${g.year}`))
+    .join(' – ')
+}
+
 export type TimeFormat = '24h' | '12h'
 
 export const DEFAULT_TIME_FORMAT: TimeFormat = '24h'

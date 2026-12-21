@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isIosDevice } from './pwaInstall'
+import { isIosDevice, isStandaloneDisplay } from './pwaInstall'
 
 // specs/web/spec.md — only iOS gets the manual add-to-home-screen steps.
 describe('isIosDevice', () => {
@@ -17,5 +17,23 @@ describe('isIosDevice', () => {
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',
   ])('does not treat %s as iOS', (userAgent) => {
     expect(isIosDevice(userAgent)).toBe(false)
+  })
+})
+
+// specs/web/spec.md — the prompt never shows once the app runs installed.
+describe('isStandaloneDisplay', () => {
+  const only = (mode: string) => (query: string) => query === `(display-mode: ${mode})`
+  it('is true for the installed display modes', () => {
+    expect(isStandaloneDisplay(only('standalone'))).toBe(true)
+    expect(isStandaloneDisplay(only('fullscreen'))).toBe(true)
+    expect(isStandaloneDisplay(only('minimal-ui'))).toBe(true)
+  })
+  it('is true for iOS home-screen apps, which only set navigator.standalone', () => {
+    expect(isStandaloneDisplay(() => false, true)).toBe(true)
+  })
+  it('is false in a browser tab', () => {
+    expect(isStandaloneDisplay(only('browser'))).toBe(false)
+    expect(isStandaloneDisplay(() => false, false)).toBe(false)
+    expect(isStandaloneDisplay(() => false)).toBe(false)
   })
 })

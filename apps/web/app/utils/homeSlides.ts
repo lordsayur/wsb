@@ -6,11 +6,8 @@ export type HomeSlide = (typeof HOME_SLIDES)[number]
 
 export const DEFAULT_HOME_SLIDE: HomeSlide = 'summary'
 
-/** Cookie that remembers the last slide the reader was on. */
-export const HOME_SLIDE_COOKIE = 'wsb.homeSlide'
-
 const HOME_SLIDE_PATHS: Readonly<Record<HomeSlide, string>> = {
-  summary: '/summary',
+  summary: '/',  // the base URL, so Add to Home Screen saves `/`
   today: '/today',
   week: '/week',
 }
@@ -30,8 +27,8 @@ export function homeSlidePath(slide: HomeSlide): string {
 }
 
 /**
- * The slide a route path shows. Anything else (a stray path, the `/` redirect)
- * falls back to the first slide, the summary.
+ * The slide a route path shows. Anything else (a stray path)
+ * falls back to the first slide, the summary (whose path is `/`).
  */
 export function homeSlideFromPath(path: string): HomeSlide {
   const found = HOME_SLIDES.find((slide) => HOME_SLIDE_PATHS[slide] === path)
