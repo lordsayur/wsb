@@ -3,6 +3,13 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.39 — 2026-12-22
+
+- Home leads with the next prayer and its countdown, shows the running one as a Now chip, and adds a day strip of every prayer time; the Today page stays
+- Home fits short phones (iPhone SE): the text no longer runs under the page dots or past the rail, and prayer names in the strip stay on one line
+- The wall's cement no longer shows horizontal seams
+- The cement band now takes 70% of the screen and the tiles 30%, so the home text has more room
+
 ## 4.0.0-beta.38 — 2026-12-21
 
 - Summary is now the home page at the base URL, so Add to Home Screen saves it and opens it full screen on iPhone; the install banner no longer shows inside the installed app; English is the default language; weekly and monthly tables show the Hijri date

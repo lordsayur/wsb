@@ -49,7 +49,9 @@ withDefaults(
 }
 .band-top {
   inset-block-start: 0;
-  block-size: 60%;
+  /* --band-share is TEXT_SHARE, set by the summary card: one split for the
+     flat bands and the 3D wall. */
+  block-size: var(--band-share, 70%);
   background:
     radial-gradient(
       120% 80% at 50% -10%,
@@ -59,8 +61,8 @@ withDefaults(
     #e8b895;
 }
 .band-bottom {
-  inset-block-start: 60%;
-  block-size: 40%;
+  inset-block-start: var(--band-share, 70%);
+  block-size: calc(100% - var(--band-share, 70%));
   background:
     radial-gradient(
       120% 70% at 50% 0%,
@@ -79,7 +81,7 @@ withDefaults(
 .rail {
   position: absolute;
   inset-inline: 0;
-  inset-block-start: 60%;
+  inset-block-start: var(--band-share, 70%);
   block-size: 1.7%;
   translate: 0 -50%;
   background: linear-gradient(

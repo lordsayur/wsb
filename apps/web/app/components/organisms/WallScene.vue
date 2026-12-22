@@ -400,8 +400,11 @@ function tileBand(
   const repeatsY = bandHeight / tileHeight
   for (const texture of [base, ...maps]) {
     if (!texture) continue
+    // Mirror both ways: the band is taller than one tile on most screens, so a
+    // plain vertical repeat put the photo's bottom edge against its own top in
+    // a visible horizontal seam.
     texture.wrapS = mirror ? MirroredRepeatWrapping : RepeatWrapping
-    texture.wrapT = RepeatWrapping
+    texture.wrapT = mirror ? MirroredRepeatWrapping : RepeatWrapping
     texture.repeat.set(repeatsX, repeatsY)
     texture.offset.set(0, 0)
   }

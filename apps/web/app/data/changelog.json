@@ -1,6 +1,16 @@
 {
-  "version": "4.0.0-beta.38",
+  "version": "4.0.0-beta.39",
   "entries": [
+    {
+      "version": "4.0.0-beta.39",
+      "date": "2026-12-22",
+      "changes": [
+        "Home leads with the next prayer and its countdown, shows the running one as a Now chip, and adds a day strip of every prayer time; the Today page stays",
+        "Home fits short phones (iPhone SE): the text no longer runs under the page dots or past the rail, and prayer names in the strip stay on one line",
+        "The wall's cement no longer shows horizontal seams",
+        "The cement band now takes 70% of the screen and the tiles 30%, so the home text has more room"
+      ]
+    },
     {
       "version": "4.0.0-beta.38",
       "date": "2026-12-21",

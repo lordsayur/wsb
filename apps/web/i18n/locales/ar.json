@@ -419,6 +419,8 @@
     "weekTitle": "الأسبوع",
     "currentLabel": "الآن",
     "nextLabel": "التالي",
+    "since": "منذ {time}",
+    "stripLabel": "أوقات الصلاة اليوم",
     "keepAwake": "إبقاء الشاشة مضاءة",
     "entryLabel": "الصلاة",
     "allTimes": "جميع أوقات الصلاة",

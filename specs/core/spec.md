@@ -147,6 +147,12 @@ See [`../glossary.md`](../glossary.md). Owned terms: *District*, *Prayer*,
 - From Maghrib until midnight the Hijri date shown is the **next day's** Hijri
   date, because the Islamic day has already begun; the Masihi date stays
   today's.
+- The **day strip** (`dayStrip`) is the daily list in time order: today's
+  `trailing` Imsak and Subuh move to the front, and everything else keeps its
+  place, so from Asar tomorrow's Imsak and Subuh still end it. Each entry
+  carries a state: **current** (today's running entry), **next** (the entry the
+  countdown runs to; from Isyak that is tomorrow's Imsak), **past** (today's,
+  already reached, and not current) or **later**.
 
 ### Reminders
 
@@ -203,6 +209,11 @@ See [`../glossary.md`](../glossary.md). Owned terms: *District*, *Prayer*,
 - [ ] From Asar it drops Imsak, Subuh, Syuruk and Dhuha and appends tomorrow's
       Imsak and Subuh at the bottom.
 - [ ] From Maghrib the shown Hijri date is tomorrow's.
+- [ ] Before Subuh the day strip starts with today's Imsak and Subuh; by day it
+      is the documented order; from Asar it ends with tomorrow's Imsak and
+      Subuh.
+- [ ] The day strip marks past, current, next and later entries; from Isyak
+      the next one is tomorrow's Imsak.
 
 ## Interfaces
 
@@ -213,6 +224,8 @@ Names only; shapes finalized in code.
 - `PrayerTimes` — resolved times for a date + district.
 - `Selection` — the persisted choice.
 - `PrayerProgress` — current entry, next entry, and duration to next.
+- `displayPrayers` / `dayStrip` — the phase-aware daily list, and the same
+  entries in time order with a past/current/next/later state each.
 - `PrayerNotification` / `notificationSchedule` — upcoming lead and due
   reminders.
 - `formatDate` / `formatHijriDate` / `formatWeekday` — locale-explicit date
@@ -261,3 +274,5 @@ Names only; shapes finalized in code.
 - 2026-10-31 — add the 20-minute passed-entry window (Imsak excepted).
 - 2026-11-10 — show seconds in durations from one minute up to the 15-minute
   near-time threshold, and report the passed-entry window in whole seconds.
+- 2026-12-22 — add the day strip (`dayStrip`): the daily list in time order
+  with a past/current/next/later state, for the summary.

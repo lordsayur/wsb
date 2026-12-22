@@ -6,6 +6,9 @@
     :busy="dayBusy"
     :current-name="currentName"
     :current-time="currentTime"
+    :current-since="currentSince"
+    :strip="strip"
+    :strip-label="t('home.stripLabel')"
     :current-label="t('home.currentLabel')"
     :next-label="t('home.nextLabel')"
     :next-name="nextName"
@@ -34,8 +37,8 @@ import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useSettings } from '~/composables/useSettings'
 import { DEFAULT_WALL_BOUNDS } from '~/utils/background'
 
-// specs/web/spec.md — `/` is the dashboard slide: the running entry, then the
-// next one with its countdown. The card is the whole screen, so it carries the
+// specs/web/spec.md — `/` is the dashboard slide: the next entry with its
+// countdown, the running one under it, then the day strip. The card is the whole screen, so it carries the
 // basmalah and the page dots at its own top. It is the app's base URL, so Add to
 // Home Screen saves `/`. Older links keep working: `/?view=month` and a bare
 // `/?month=…` open the monthly table, `/?view=day` opens the daily slide, and
@@ -87,7 +90,13 @@ const {
   district,
   nightLightOn,
   nightUnlit,
+  strip,
 } = useHomeDeckContext()
+
+/** "since 06:48" for the running entry; empty before the day's first one. */
+const currentSince = computed(() =>
+  currentTime.value ? t('home.since', { time: currentTime.value }) : '',
+)
 
 /** The reader's chosen district, translated for display. */
 const districtLabel = computed(() => t(`district.${district.value}`))

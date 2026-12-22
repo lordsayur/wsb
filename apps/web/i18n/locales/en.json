@@ -419,6 +419,8 @@
     "weekTitle": "Weekly",
     "currentLabel": "Now",
     "nextLabel": "Next",
+    "since": "since {time}",
+    "stripLabel": "Today's prayer times",
     "keepAwake": "Keep screen on",
     "entryLabel": "Prayer",
     "allTimes": "All prayer times",

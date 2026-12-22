@@ -16,6 +16,7 @@ import {
   type District,
   type PrayerEntry,
   type TimeFormat,
+  dayStrip,
 } from '@wsb/core'
 import {
   CachedPrayerRepository,
@@ -292,12 +293,28 @@ export function usePrayerTimes(
     })),
   )
 
+  // specs/web/spec.md — the summary's day strip: the same rows in time order,
+  // each marked past, current, next or later by core.
+  const strip = computed(() =>
+    dayStrip(shown.value.entries, progress.value, nowSeconds.value).map(
+      (row) => ({
+        prayer: row.prayer,
+        state: row.state,
+        time:
+          row.minutes === null
+            ? ''
+            : formatTime(row.minutes, locale(), timeFormat()),
+      }),
+    ),
+  )
+
   return {
     state,
     refreshing,
     district,
     entries,
     rows: displayRows,
+    strip,
     baseEntries,
     date,
     dates: displayDates,

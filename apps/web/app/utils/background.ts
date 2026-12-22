@@ -29,8 +29,8 @@ export const WALL_CAMERA_Z = 7.5
 /** The wall overfills the frame a touch, for any rounding at its edge; the
  *  camera never moves, so this no longer has to absorb any drift. */
 export const WALL_OVERSCAN = 1.08
-/** The text band takes the top 60% of the frame; the tiles keep the rest. */
-export const TEXT_SHARE = 0.6
+/** The text band takes the top 70% of the frame; the tiles keep the rest. */
+export const TEXT_SHARE = 0.7
 
 /** The wooden dado rail that bridges the seam, in wall units. */
 export const RAIL_HEIGHT = 0.085

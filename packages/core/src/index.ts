@@ -352,6 +352,41 @@ export function displayPrayers(
   }
 }
 
+/** Where a day-strip entry stands against "now". */
+export type DayStripState = 'past' | 'current' | 'next' | 'later'
+
+export interface DayStripEntry extends DisplayPrayerEntry {
+  state: DayStripState
+}
+
+/**
+ * specs/core/spec.md — the summary's day strip: the daily list in time order
+ * (today's trailing Imsak and Subuh first; tomorrow's stay last), each entry
+ * marked past, current, next or later.
+ */
+export function dayStrip(
+  rows: readonly DisplayPrayerEntry[],
+  progress: Pick<PrayerProgress, 'current' | 'next'>,
+  nowSeconds: number,
+): DayStripEntry[] {
+  const ordered = [
+    ...rows.filter((row) => row.trailing),
+    ...rows.filter((row) => !row.trailing),
+  ]
+  return ordered.map((row) => {
+    const today = row.dayOffset === 0
+    const state: DayStripState =
+      today && row.prayer === progress.current
+        ? 'current'
+        : row.prayer === progress.next
+          ? 'next'
+          : today && row.minutes !== null && row.minutes * 60 <= nowSeconds
+            ? 'past'
+            : 'later'
+    return { ...row, state }
+  })
+}
+
 export function isDistrict(value: unknown): value is District {
   return typeof value === 'string' && DISTRICTS.includes(value as District)
 }

@@ -19,7 +19,7 @@ import NightLightControls from '~/components/molecules/NightLightControls.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
 import SourceNote from '~/components/molecules/SourceNote.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
-import { provideHomeDeck, type HomeRow } from '~/composables/useHomeDeck'
+import { provideHomeDeck, type HomeRow, type HomeStripStop } from '~/composables/useHomeDeck'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePrayerNotifications } from '~/composables/usePrayerNotifications'
 import { usePrayerTimes } from '~/composables/usePrayerTimes'
@@ -151,6 +151,7 @@ const {
   state,
   district,
   rows,
+  strip: stripRows,
   date,
   dates,
   entries,
@@ -247,6 +248,15 @@ const displayRows = computed<HomeRow[]>(() =>
     label: t(`prayer.${row.prayer}`),
     time: row.time,
     current: row.current,
+  })),
+)
+
+const strip = computed<HomeStripStop[]>(() =>
+  stripRows.value.map((stop) => ({
+    prayer: stop.prayer,
+    label: t(`prayer.${stop.prayer}`),
+    time: stop.time,
+    state: stop.state,
   })),
 )
 
@@ -415,6 +425,7 @@ provideHomeDeck({
   nextCountdown,
   nextSoon,
   displayRows,
+  strip,
   countdownKey,
   passedKey,
   passedNote,

@@ -419,6 +419,8 @@
     "weekTitle": "Mingguan",
     "currentLabel": "Sedang berlangsung",
     "nextLabel": "Seterusnya",
+    "since": "sejak {time}",
+    "stripLabel": "Waktu sembahyang hari ini",
     "keepAwake": "Kekalkan skrin hidup",
     "entryLabel": "Sembahyang",
     "allTimes": "Semua waktu",

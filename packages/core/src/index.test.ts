@@ -21,6 +21,7 @@ import {
   chartIsCurrent,
   chartMedian,
   displayPrayers,
+  dayStrip,
   passedPrayer,
   isChartOutlier,
   formatShortDate,
@@ -681,5 +682,67 @@ describe('formatChartPeriod', () => {
   it('localizes and stays within the range bounds', () => {
     expect(formatChartPeriod('2026-10-15', 'month', 'ms')).toBe('Oktober 2026')
     expect(formatChartPeriod('2026-01-01', 'week', 'en')).toBe('Dec 29 – Jan 4')
+  })
+})
+
+// specs/core/spec.md — the summary's day strip: the daily list in time order.
+describe('dayStrip', () => {
+  const today: PrayerEntry[] = [
+    { prayer: 'imsak', minutes: 4 * 60 + 41 },
+    { prayer: 'subuh', minutes: 4 * 60 + 50 },
+    { prayer: 'syuruk', minutes: 6 * 60 + 5 },
+    { prayer: 'doha', minutes: 6 * 60 + 40 },
+    { prayer: 'zuhur', minutes: 12 * 60 + 5 },
+    { prayer: 'asar', minutes: 15 * 60 + 20 },
+    { prayer: 'maghrib', minutes: 18 * 60 + 10 },
+    { prayer: 'isyak', minutes: 19 * 60 + 20 },
+  ]
+  const tomorrow = today.map((entry) => ({ ...entry, minutes: entry.minutes + 1 }))
+  const strip = (seconds: number) =>
+    dayStrip(
+      displayPrayers(today, tomorrow, seconds).entries,
+      prayerProgress(today, seconds),
+      seconds,
+    ).map((entry) => `${entry.prayer}:${entry.state}${entry.dayOffset ? '+1' : ''}`)
+
+  it('puts today\'s imsak and subuh first before Subuh', () => {
+    expect(strip((4 * 60 + 45) * 60)).toEqual([
+      'imsak:current',
+      'subuh:next',
+      'syuruk:later',
+      'doha:later',
+      'zuhur:later',
+      'asar:later',
+      'maghrib:later',
+      'isyak:later',
+    ])
+  })
+
+  it('has no current entry after midnight, before Imsak', () => {
+    expect(strip(60).slice(0, 2)).toEqual(['imsak:next', 'subuh:later'])
+  })
+
+  it('marks past, current and next by day', () => {
+    expect(strip(7 * 60 * 60)).toEqual([
+      'imsak:past',
+      'subuh:past',
+      'syuruk:past',
+      'doha:current',
+      'zuhur:next',
+      'asar:later',
+      'maghrib:later',
+      'isyak:later',
+    ])
+  })
+
+  it('ends with tomorrow\'s imsak and subuh from Asar, next from Isyak', () => {
+    expect(strip((20 * 60) * 60)).toEqual([
+      'zuhur:past',
+      'asar:past',
+      'maghrib:past',
+      'isyak:current',
+      'imsak:next+1',
+      'subuh:later+1',
+    ])
   })
 })

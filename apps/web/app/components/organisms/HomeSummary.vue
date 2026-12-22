@@ -50,21 +50,47 @@
           <p v-if="districtLabel" class="district">{{ districtLabel }}</p>
         </header>
 
-        <div v-if="currentName" class="current" :class="{ soon: nextSoon }">
-          <p class="current-label">{{ currentLabel }}</p>
-          <p class="current-name">{{ currentName }}</p>
-          <p class="current-meta">
-            <TimeText v-if="currentTime" class="current-time" :text="currentTime" />
-            <span v-if="passedNote" class="current-note">{{ passedNote }}</span>
+        <!-- The next entry is the hero: what the reader is waiting for. -->
+        <div class="next" :class="{ soon: nextSoon }">
+          <p class="next-label">{{ nextLabel }}</p>
+          <p class="next-name">{{ nextName }}</p>
+          <p class="next-meta">
+            <TimeText class="next-time" :text="nextTime || pendingTime" />
+            <span v-if="nextNote" class="next-note">{{ nextNote }}</span>
           </p>
         </div>
 
-        <div class="next" :class="{ soon: nextSoon }">
-          <span class="next-label">{{ nextLabel }}</span>
-          <span class="next-name">{{ nextName }}</span>
-          <TimeText class="next-time" :text="nextTime || pendingTime" />
-          <span v-if="nextNote" class="next-note">{{ nextNote }}</span>
-        </div>
+        <!-- The running entry, quietly: it carries the passed note while the
+             window is open, otherwise when it began. -->
+        <p v-if="currentName" class="current" :class="{ soon: nextSoon }">
+          <span class="current-dot" aria-hidden="true" />
+          <span class="current-label">{{ currentLabel }}</span>
+          <span class="current-name">{{ currentName }}</span>
+          <span v-if="passedNote" class="current-note">{{ passedNote }}</span>
+          <span v-else-if="currentSince" class="current-since">{{ currentSince }}</span>
+        </p>
+
+        <!-- specs/web/spec.md — the day strip: the phase-aware entries in time
+             order, passed ones filled, the running one marked, the next ringed. -->
+        <ol
+          v-if="strip.length"
+          class="strip"
+          :aria-label="stripLabel"
+          :style="{ '--stops': strip.length, '--fill': stripFill }"
+        >
+          <li
+            v-for="stop in strip"
+            :key="stop.prayer"
+            class="stop"
+            :class="`is-${stop.state}`"
+            :aria-current="stop.state === 'current' ? 'time' : undefined"
+          >
+            <span class="stop-dot" aria-hidden="true" />
+            <span class="stop-name">{{ stop.label }}</span>
+            <TimeText class="stop-time" :text="stop.time || pendingTime" />
+            <span v-if="stop.state === 'next'" class="visually-hidden">{{ nextLabel }}</span>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
@@ -74,9 +100,9 @@
 // specs/web/spec.md — organism: the summary slide. It always fills the screen:
 // the card is the whole viewport, and its own top chrome carries the basmalah
 // and the page dots, so the deck's dots are not repeated above it. Over the
-// wall, the text rides the top cement band (60%) while the glazed tiles keep
-// the bottom (40%). The running entry is the focus; the next entry and how long
-// is left sit under it in a quieter size. The backdrop is decorative.
+// wall, the text rides the top cement band (70%) while the glazed tiles keep
+// the bottom (30%). The next entry is the hero, the running one a chip under
+// it, and the day strip closes the band. The backdrop is decorative.
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import BasmalahText from '../atoms/BasmalahText.vue'
 import DateDisplay from '../molecules/DateDisplay.vue'
@@ -104,6 +130,12 @@ const props = withDefaults(
     currentName?: string
     /** The running entry's time, display-ready. */
     currentTime?: string
+    /** "since <time>" for the running entry, display-ready. */
+    currentSince?: string
+    /** The day strip's stops, in time order, display-ready. */
+    strip?: { prayer: string; label: string; time: string; state: 'past' | 'current' | 'next' | 'later' }[]
+    /** Accessible name for the day strip. */
+    stripLabel?: string
     currentLabel: string
     nextLabel: string
     nextName: string
@@ -144,6 +176,9 @@ const props = withDefaults(
     busy: false,
     currentName: '',
     currentTime: '',
+    currentSince: '',
+    strip: () => [],
+    stripLabel: '',
     countdown: '',
     passedNote: '',
     nextSoon: false,
@@ -161,6 +196,17 @@ const emit = defineEmits<{ select: [id: string] }>()
 // While the passed-entry window is open, the note sits with the running entry
 // and replaces the countdown, so the two never appear at once.
 const nextNote = computed(() => (props.passedNote ? '' : props.countdown))
+
+// The strip's joining line is filled up to the running entry (or the last one
+// passed), as a share of the distance between the first and last stops.
+const stripFill = computed(() => {
+  const stops = props.strip
+  let reached = -1
+  stops.forEach((stop, index) => {
+    if (stop.state === 'past' || stop.state === 'current') reached = index
+  })
+  return stops.length > 1 ? Math.max(0, reached) / (stops.length - 1) : 0
+})
 
 // The wall lays its bands out from the card's own aspect, so it must know the
 // box before the first frame and whenever it changes.
@@ -348,14 +394,16 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* safe: if the text ever outgrows the band it runs down, never up under the
+     page dots. */
+  justify-content: safe center;
   gap: clamp(0.75rem, 3vh, 1.7rem);
   padding: clamp(0.5rem, 2vh, 1rem) 1rem clamp(1rem, 3vh, 1.6rem);
   text-align: center;
   color: var(--summary-fg);
   text-shadow: var(--summary-shadow);
 }
-/* The cement band is the top 60% of the card, so the text keeps its room
+/* The cement band is the top 70% of the card, so the text keeps its room
    under the chrome and never crosses the rail. */
 .dashboard.is-wall .content {
   padding-block-end: 0.75rem;
@@ -389,14 +437,14 @@ onBeforeUnmount(() => {
   opacity: 0.85;
 }
 
-/* The running entry: the loudest thing on the screen. */
-.current {
+/* The next entry: the loudest thing on the screen. */
+.next {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
 }
-.current-label {
+.next-label {
   margin: 0;
   font-size: clamp(0.62rem, 1.7vh, 0.78rem);
   font-weight: 700;
@@ -404,7 +452,7 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
   color: var(--summary-muted);
 }
-.current-name {
+.next-name {
   margin: 0;
   font-size: var(--text-hero);
   font-weight: 800;
@@ -413,13 +461,7 @@ onBeforeUnmount(() => {
   color: var(--summary-strong);
   text-wrap: balance;
 }
-.current-time {
-  font-size: clamp(1.1rem, 3.6vh, 1.6rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--summary-fg);
-}
-.current-meta {
+.next-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -427,81 +469,158 @@ onBeforeUnmount(() => {
   gap: 0.4rem 0.7rem;
   margin: 0;
 }
-.current-note {
-  font-size: clamp(0.8rem, 2.2vh, 1rem);
+.next-time {
+  font-size: clamp(1.1rem, 3.6vh, 1.6rem);
+  font-weight: 700;
+  color: var(--summary-fg);
+}
+.next-note {
+  font-size: clamp(0.9rem, 2.6vh, 1.15rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--summary-accent);
   white-space: nowrap;
 }
 /* The next entry is close: warm the hero up. */
-.current.soon .current-name {
+.next.soon .next-name {
   color: var(--summary-accent);
 }
 
-/* The next entry and its countdown: deliberately quieter. */
-.next {
-  display: flex;
+/* The running entry: a quiet chip under the hero. */
+.current {
+  display: inline-flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  gap: 0.4rem 0.6rem;
-  padding: 0.55rem 1.1rem;
+  gap: 0.2rem 0.45rem;
+  margin: 0;
+  padding: 0.4rem 0.95rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--summary-chip-border);
   background: var(--summary-chip);
-  backdrop-filter: blur(8px);
-  font-size: clamp(0.9rem, 2.6vh, 1.15rem);
-}
-.next-label {
-  font-size: 0.72em;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--summary-muted);
-}
-.next-name {
-  font-weight: 700;
-}
-.next-time {
-  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.8rem, 2.2vh, 0.95rem);
   color: var(--summary-fg);
 }
-.next-note {
-  font-size: 0.82em;
+.current-dot {
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: var(--summary-accent);
+}
+.current-label {
+  font-weight: 600;
+  color: var(--summary-muted);
+}
+.current-name {
+  font-weight: 700;
+}
+.current-since {
+  color: var(--summary-muted);
+  font-variant-numeric: tabular-nums;
+}
+.current-note {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--summary-muted);
+  color: var(--summary-accent);
   white-space: nowrap;
 }
-.next.soon {
-  border-color: color-mix(in srgb, var(--summary-accent) 55%, transparent);
+
+/* The day strip: one stop per entry on a line filled up to now. */
+.strip {
+  --line: color-mix(in srgb, var(--summary-fg) 22%, transparent);
+  --dot: 1rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
+  /* Bleed into the content's side padding: eight stops on a 375px phone
+     need every pixel to keep "Maghrib" on one line. */
+  inline-size: min(100% + 1rem, 40rem);
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
 }
-.next.soon .next-note {
-  color: var(--summary-accent);
+/* The line runs between the first and last dots' centres. */
+.strip::before,
+.strip::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(var(--dot) / 2 - 1.5px);
+  inset-inline-start: calc(50% / var(--stops));
+  block-size: 3px;
+  border-radius: var(--radius-sm);
+}
+.strip::before {
+  inset-inline-end: calc(50% / var(--stops));
+  background: var(--line);
+}
+.strip::after {
+  inline-size: calc((100% - 100% / var(--stops)) * var(--fill));
+  background: var(--summary-muted);
+}
+.stop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  text-align: center;
+}
+.stop-dot {
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  margin-block-end: 0.15rem;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--summary-chip);
+}
+.stop.is-past .stop-dot {
+  border-color: var(--summary-muted);
+  background: var(--summary-muted);
+}
+.stop.is-current .stop-dot {
+  border-color: var(--summary-accent);
+  background: var(--summary-accent);
+}
+.stop.is-next .stop-dot {
+  border-color: var(--summary-strong);
+  background: var(--summary-chip);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--summary-strong) 20%, transparent);
+}
+.stop-name {
+  max-inline-size: 100%;
+  font-size: min(0.72rem, 2.8vw);
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: var(--summary-muted);
+}
+.stop-time {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--summary-fg);
+}
+.stop.is-past .stop-name,
+.stop.is-past .stop-time {
+  opacity: 0.8;
+}
+.stop.is-current .stop-name,
+.stop.is-next .stop-name {
+  color: var(--summary-strong);
+}
+.stop.is-next .stop-name,
+.stop.is-next .stop-time {
+  font-weight: 800;
+  color: var(--summary-strong);
 }
 
-/* The aurora keeps the look it had before the wall: a little more air between
-   the blocks and the hero's palette-tinted gradient rather than a flat colour. */
+/* The aurora keeps a little more air between the blocks. */
 .dashboard:not(.is-wall) .content {
   gap: clamp(1rem, 4vh, 2.2rem);
 }
-.dashboard:not(.is-wall) .current-name {
+.dashboard:not(.is-wall) .next-name {
   font-size: clamp(2.6rem, 11vh, 4.6rem);
-  background: linear-gradient(
-    160deg,
-    var(--fg),
-    color-mix(in srgb, var(--primary) 55%, var(--fg))
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.dashboard:not(.is-wall) .current.soon .current-name {
-  background: linear-gradient(160deg, var(--primary), var(--fg));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 @media (max-height: 520px) {
@@ -509,10 +628,11 @@ onBeforeUnmount(() => {
     gap: 0.6rem;
     padding-block: 0.75rem;
   }
-  .current-label {
+  .next-label,
+  .district {
     display: none;
   }
-  .current-name {
+  .next-name {
     font-size: clamp(1.8rem, 10vh, 2.6rem);
   }
 }

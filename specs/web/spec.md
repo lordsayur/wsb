@@ -207,15 +207,29 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 - **Summary (`/`)** is the dashboard, a calm, centred view: the weekday
   and both dates at the top, the reader's chosen district translated just
-  under them; the running entry as the hero (its name large, its time under
-  it); and below it, in a smaller line, the next entry with its time and the
-  countdown (or the passed-entry note). The hero turns primary when the
-  next entry is 15 minutes or less away. Before the day's first entry there is
-  no hero, only the next entry. The slide is a surface for future additions
+  under them; the **next** entry as the hero (a small "Next" label, its name
+  large, its time and the countdown under it); then the running entry as a
+  quiet chip ("Now <entry>, since <time>"), which carries the passed-entry note
+  instead while that window is open; then the day strip. The hero's name and
+  countdown turn the accent colour when the next entry is 15 minutes or less
+  away. Before the day's first entry there is no chip.
+- **Day strip.** Under the hero, on the cement band, one stop per entry the
+  daily list shows, from core's `dayStrip`: the same phase-aware entries in time
+  order (before Subuh today's Imsak and Subuh come first; from Asar tomorrow's
+  Imsak and Subuh end the strip). Each stop shows its name and time. Passed
+  stops are filled, the running one is marked, the next one is ringed and
+  emphasised, and a line joins the stops, filled up to the running one. The
+  strip is an ordered list: each stop reads as its name and time, and the
+  running and next stops carry their state for assistive tech. Times are at
+  least 0.85rem and the strip is at most 40rem wide, centred; while loading,
+  times render as the muted placeholder. It renders on the wall, on the aurora
+  and with the scene absent. The Today slide keeps the full list for readers
+  who prefer the simpler look, and its district selector stays in the footer,
+  within thumb reach. The slide is a surface for future additions
   (for example the nearest mosque); the simplified view leaves that room
   without adding them yet.
-- **Summary backdrop.** The card is a wall split across two bands. The top 60%
-  is a matte peach cement texture that carries the text; the bottom 40% is a
+- **Summary backdrop.** The card is a wall split across two bands. The top 70%
+  is a matte peach cement texture that carries the text; the bottom 30% is a
   glazed Islamic tile pattern. It is a Three.js scene (TresJS) with PBR
   materials: the cement uses `MeshStandardMaterial` and the tiles
   `MeshPhysicalMaterial` (metalness `0`, clearcoat), each carrying a base map,
@@ -319,7 +333,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   (one live Brunei-time clock, shared through `HomeDeckContext` as
   `nightLightOn`/`nightUnlit`) rather than separately per page.
 - **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
-  gradient colours of the same textures, same 60/40 split, with a flat brown
+  gradient colours of the same textures, same 70/30 split, with a flat brown
   strip and a soft drop shadow standing in for the rail), server-rendered, so
   the text and the day paint immediately. The WebGL scene is client-only and
   arrives over that fallback; the scene and Three.js are their own lazy chunk,
@@ -925,10 +939,15 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       ends; swiping over the district selector or the table does not navigate.
 - [ ] `/`, `/today` and `/week` are separate routes, so analytics
       records three separate pages.
-- [ ] The summary shows the next entry with its countdown and a progress bar,
-      the day's eight entries in a grid, and a link to every prayer time.
+- [ ] The summary's hero is the next entry with its time and countdown; the
+      running entry is a chip under it carrying the passed-entry note while
+      that window is open.
+- [ ] The summary's day strip lists the daily list's entries in time order:
+      before Subuh today's Imsak and Subuh come first, and from Asar tomorrow's
+      Imsak and Subuh end it. Passed, running and next stops are marked, and
+      the strip reads as an ordered list of names and times.
 - [ ] The summary backdrop defaults to the wall: a cement band over a tile band
-      at a 60/40 split, with the prayer text over the cement, and a wooden rail
+      at a 70/30 split, with the prayer text over the cement, and a wooden rail
       covering the seam between them.
 - [ ] The rail is lit by the same directional light as the wall and casts a
       thin shadow onto the tiles below it.
@@ -1345,3 +1364,6 @@ None published. Consumes core and the Data port.
   read over plain fetch (no `supabase-js` on the deck's path); basmalah font
   subset.
 - 2026-12-22 — the night light control moves out of the footer's Settings panel into the summary dock itself, above Keep screen on.
+- 2026-12-22 — the summary leads with the next entry, shows the running one as
+  a "Now" chip, and gains a day strip of the daily list in time order. The
+  Today slide and its footer district selector stay as they are.

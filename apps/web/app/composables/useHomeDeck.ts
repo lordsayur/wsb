@@ -1,5 +1,5 @@
 import { inject, provide, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import type { District, PrayerEntry, PrayerProgress } from '@wsb/core'
+import type { DayStripState, District, PrayerEntry, PrayerProgress } from '@wsb/core'
 
 // specs/web/spec.md — the home layout owns the day's data and the footer; the
 // slide pages only render it. This is the contract between the two.
@@ -9,6 +9,14 @@ export interface HomeRow {
   label: string
   time: string
   current: boolean
+}
+
+/** One stop on the summary's day strip, display-ready. */
+export interface HomeStripStop {
+  prayer: string
+  label: string
+  time: string
+  state: DayStripState
 }
 
 export interface HomeDeckContext {
@@ -32,6 +40,8 @@ export interface HomeDeckContext {
   nextSoon: ComputedRef<boolean>
   /** The rows the daily list shows, phase-dependent. */
   displayRows: ComputedRef<HomeRow[]>
+  /** The summary's day strip: the same entries in time order. */
+  strip: ComputedRef<HomeStripStop[]>
   countdownKey: ComputedRef<string>
   passedKey: ComputedRef<string>
   dayStatus: ComputedRef<string>
