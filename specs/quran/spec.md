@@ -57,9 +57,15 @@ Terms from [`../glossary.md`](../glossary.md): **Ayah**, **Surah**, **Juz**,
 - A reveal is a latch: once used, that hint stays visible and its button is
   disabled until **New ayah** or a filter change. Revealed text stays visible
   for that ayah.
-- The ayah area is a bounded, scrollable pane of fixed height: a long ayah or
-  passage scrolls inside it, so the reveal chips and actions below never move.
-  Appending an ayah scrolls the pane to the newest row. Consecutive ayahs are
+- The reading state fits one screen: the header, the ayah pane, the three reveal
+  tiles and the actions, with the actions last, in thumb reach. The pane takes
+  the height left over (at least 11rem) and a long ayah or passage scrolls inside
+  it, so the controls never move or leave the screen; a short ayah sits in its
+  middle. On a screen too short for that the page itself scrolls.
+- Each reveal tile shows its button label until used, then the value in its
+  place. The value is not repeated elsewhere.
+  Appending an ayah scrolls the pane to the newest row, and revealing a text
+  that runs past the pane's end brings that row to its top. Consecutive ayahs are
   separated by a hairline rule.
 - **Next ayah** appends the next ayah of the scope, repeatable, building the
   passage gradually. The appended ayah starts hidden with its own play control.
@@ -147,6 +153,8 @@ Terms from [`../glossary.md`](../glossary.md): **Ayah**, **Surah**, **Juz**,
 - [x] Audio failure shows an inline retry and still allows revealing the text.
 - [x] `1:1` and `114:6` map to the first and last recitation files; an invalid
       reference maps to none.
+- [x] At 375x667 every reveal and action is on screen without scrolling, and in
+      either state the page scrolls when its content is taller than the screen.
 
 ## Interfaces
 
@@ -186,3 +194,7 @@ The types live in core and are dataset-injected; core performs no I/O.
 - 2026-10-23 — ayah text hidden behind a skeleton until **Reveal text**; each
   ayah row carries a circular play control; per-ayah Hudhaify recitation from
   EveryAyah, one at a time, never bundled; audio failure is inline.
+
+- 2026-12-24 — the reading state fits one screen: the pane fills the free height
+  instead of a fixed one, reveals become three equal tiles that hold their own
+  value, and the actions come last. Fix: the page could not scroll on a phone.

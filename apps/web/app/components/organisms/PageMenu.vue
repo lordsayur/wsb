@@ -14,101 +14,105 @@
       <Icon :name="open ? 'lucide:x' : 'lucide:menu'" aria-hidden="true" />
     </button>
 
-    <!-- Dims the page behind the phone sheet; a press here is outside the
-         panel, so the document listener closes the menu. -->
-    <div v-if="open" class="scrim" aria-hidden="true" />
+    <!-- Dims the page behind the phone sheet. It sits inside the wrapper, so
+         the document listener ignores it and it closes the menu itself. -->
+    <Transition name="fade">
+      <div v-if="open" class="scrim" aria-hidden="true" @click="close(false)" />
+    </Transition>
 
-    <div
-      v-if="open"
-      id="page-menu"
-      ref="panelEl"
-      class="menu-panel"
-      :aria-label="t('action.menu')"
-      @keydown="onKeydown"
-    >
-      <template v-if="panel === 'menu'">
-        <nav class="menu-list" role="menu" :aria-label="t('action.menu')">
-          <button type="button" role="menuitem" aria-haspopup="true" @click="showSettings">
-            <Icon name="lucide:settings" aria-hidden="true" />
-            {{ t('settings.title') }}
-          </button>
-          <hr class="divider" />
-          <NuxtLink
-            v-for="item in items"
-            :key="item.to"
-            class="menu-item"
-            :to="item.to"
-            role="menuitem"
-            @click="close()"
-          >
-            <Icon :name="item.icon" aria-hidden="true" />
-            <span>{{ item.label }}</span>
-          </NuxtLink>
-          <hr class="divider" />
-          <button
-            v-if="install.showMenuEntry.value"
-            type="button"
-            role="menuitem"
-            @click="openInstall"
-          >
-            <Icon name="lucide:smartphone" aria-hidden="true" />
-            {{ t('action.install') }}
-          </button>
-          <NuxtLink class="menu-item" to="/privacy" role="menuitem" @click="close()">
-            <Icon name="lucide:shield-check" aria-hidden="true" />
-            <span>{{ t('action.privacy') }}</span>
-          </NuxtLink>
-        </nav>
-      </template>
-
-      <template v-else>
-        <div class="settings" role="group" :aria-label="t('settings.title')">
-          <button type="button" class="settings-back" @click="showMenu">
-            <Icon name="lucide:arrow-left" aria-hidden="true" />
-            {{ t('settings.back') }}
-          </button>
-          <hr class="divider" />
-          <ThemeControls
-            :mode-label="t('theme.mode')"
-            :mode="theme.mode"
-            :modes="themeModes"
-            :palette-label="t('theme.palette.label')"
-            :palette="theme.palette"
-            :palette-options="paletteOptions"
-            :custom="theme.custom"
-            :custom-label="t('theme.palette.custom')"
-            @update:mode="setMode"
-            @update:palette="setPalette"
-            @update:custom="setCustom"
-          />
-          <TimeFormatControls
-            :label="t('settings.timeFormat.label')"
-            :format="timeFormat"
-            :options="timeFormatOptions"
-            @update:format="setTimeFormat"
-          />
-          <HandModeControls
-            :label="t('settings.handMode.label')"
-            :mode="handMode"
-            :options="handModeOptions"
-            @update:mode="setHandMode"
-          />
-          <hr class="divider" />
-          <p class="settings-heading">{{ t('settings.language') }}</p>
-          <div class="languages">
-            <button
-              v-for="language in languages"
-              :key="language.code"
-              type="button"
-              :aria-pressed="language.code === locale"
-              @click="chooseLocale(language.code)"
-            >
-              {{ language.name }}
+    <Transition name="sheet" @after-leave="panel = 'menu'">
+      <div
+        v-if="open"
+        id="page-menu"
+        ref="panelEl"
+        class="menu-panel"
+        :aria-label="t('action.menu')"
+        @keydown="onKeydown"
+      >
+        <template v-if="panel === 'menu'">
+          <nav class="menu-list" role="menu" :aria-label="t('action.menu')">
+            <button type="button" role="menuitem" aria-haspopup="true" @click="showSettings">
+              <Icon name="lucide:settings" aria-hidden="true" />
+              {{ t('settings.title') }}
             </button>
+            <hr class="divider" />
+            <NuxtLink
+              v-for="item in items"
+              :key="item.to"
+              class="menu-item"
+              :to="item.to"
+              role="menuitem"
+              @click="close()"
+            >
+              <Icon :name="item.icon" aria-hidden="true" />
+              <span>{{ item.label }}</span>
+            </NuxtLink>
+            <hr class="divider" />
+            <button
+              v-if="install.showMenuEntry.value"
+              type="button"
+              role="menuitem"
+              @click="openInstall"
+            >
+              <Icon name="lucide:smartphone" aria-hidden="true" />
+              {{ t('action.install') }}
+            </button>
+            <NuxtLink class="menu-item" to="/privacy" role="menuitem" @click="close()">
+              <Icon name="lucide:shield-check" aria-hidden="true" />
+              <span>{{ t('action.privacy') }}</span>
+            </NuxtLink>
+          </nav>
+        </template>
+
+        <template v-else>
+          <div class="settings" role="group" :aria-label="t('settings.title')">
+            <button type="button" class="settings-back" @click="showMenu">
+              <Icon name="lucide:arrow-left" aria-hidden="true" />
+              {{ t('settings.back') }}
+            </button>
+            <hr class="divider" />
+            <ThemeControls
+              :mode-label="t('theme.mode')"
+              :mode="theme.mode"
+              :modes="themeModes"
+              :palette-label="t('theme.palette.label')"
+              :palette="theme.palette"
+              :palette-options="paletteOptions"
+              :custom="theme.custom"
+              :custom-label="t('theme.palette.custom')"
+              @update:mode="setMode"
+              @update:palette="setPalette"
+              @update:custom="setCustom"
+            />
+            <TimeFormatControls
+              :label="t('settings.timeFormat.label')"
+              :format="timeFormat"
+              :options="timeFormatOptions"
+              @update:format="setTimeFormat"
+            />
+            <HandModeControls
+              :label="t('settings.handMode.label')"
+              :mode="handMode"
+              :options="handModeOptions"
+              @update:mode="setHandMode"
+            />
+            <hr class="divider" />
+            <p class="settings-heading">{{ t('settings.language') }}</p>
+            <div class="languages">
+              <button
+                v-for="language in languages"
+                :key="language.code"
+                type="button"
+                :aria-pressed="language.code === locale"
+                @click="chooseLocale(language.code)"
+              >
+                {{ language.name }}
+              </button>
+            </div>
           </div>
-        </div>
-      </template>
-    </div>
+        </template>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -199,7 +203,6 @@ function showSettings() {
 
 function close(restore = true) {
   open.value = false
-  panel.value = 'menu'
   if (restore) menuButton.value?.focus()
 }
 
@@ -304,6 +307,8 @@ onBeforeUnmount(() =>
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow);
+  /* It hangs under its button, so it drops in from there. */
+  --pop-from: -0.5rem;
   /* The panel hangs under the button on whichever side the menu took. */
   left: var(--menu-panel-left, auto);
   right: var(--menu-panel-right, 0);
@@ -334,16 +339,10 @@ onBeforeUnmount(() =>
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     border-inline: 0;
     border-block-end: 0;
-    animation: sheet-in var(--dur-base) var(--ease-out);
   }
   .menu-panel button,
   .menu-item {
     min-block-size: 2.75rem;
-  }
-}
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
   }
 }
 

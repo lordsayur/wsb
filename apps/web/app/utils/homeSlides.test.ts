@@ -7,6 +7,10 @@ import {
   homeSlidePath,
   isHomeSlide,
   resolveHomeSlide,
+  settleSide,
+  slidePlace,
+  slideShare,
+  springAt,
   stepHomeSlide,
 } from './homeSlides'
 
@@ -51,5 +55,43 @@ describe('homeSlides', () => {
     expect(stepHomeSlide('week', 1)).toBe('summary')
     expect(stepHomeSlide('today', 1)).toBe('week')
     expect(stepHomeSlide('today', -1)).toBe('summary')
+  })
+
+  it('always has a neighbour on each side', () => {
+    expect(slidePlace('today', 'today')).toBe(0)
+    expect(slidePlace('week', 'today')).toBe(1)
+    expect(slidePlace('summary', 'today')).toBe(-1)
+    // Past either end the deck wraps.
+    expect(slidePlace('summary', 'week')).toBe(1)
+    expect(slidePlace('week', 'summary')).toBe(-1)
+  })
+
+  it('shares the screen between two slides while dragging', () => {
+    expect(slideShare(0, 0)).toBe(1)
+    expect(slideShare(0, -0.25)).toBe(0.75)
+    expect(slideShare(1, -0.25)).toBe(0.25)
+    expect(slideShare(-1, -0.25)).toBe(0)
+  })
+
+  it('springs back from a short slow drag and turns on a long one', () => {
+    expect(settleSide(-80, -80, -0.05, 390)).toBe(0)
+    expect(settleSide(-200, -200, -0.05, 390)).toBe(-1)
+    expect(settleSide(200, 200, 0, 390)).toBe(1)
+  })
+
+  it('turns on a flick, but not one back against the drag', () => {
+    expect(settleSide(-40, -40, -0.8, 390)).toBe(-1)
+    expect(settleSide(-120, -120, 0.8, 390)).toBe(0)
+    // A second flick that catches a slide still settling counts by itself.
+    expect(settleSide(60, -40, -0.8, 390)).toBe(-1)
+  })
+
+  it('springs from the release point to rest without overshooting', () => {
+    expect(springAt(-100, -390, 0, 0)).toBe(-100)
+    expect(springAt(-100, -390, 0, 600)).toBeCloseTo(-390, 0)
+    for (let t = 0; t < 600; t += 16) {
+      expect(springAt(-100, -390, 0, t)).toBeGreaterThanOrEqual(-390)
+      expect(springAt(-100, -390, -9, t)).toBeGreaterThanOrEqual(-390)
+    }
   })
 })

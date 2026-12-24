@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { expect, userEvent, within } from '@storybook/test'
+import { expect, userEvent, waitFor, within } from '@storybook/test'
 import PageHeader from './PageHeader.vue'
 
 // specs/web/spec.md — organism: the header every page outside the home deck
@@ -46,7 +46,7 @@ export const MenuOpensOnClick: Story = {
     await userEvent.click(button)
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     const home = canvas.getByRole('menuitem', { name: /Utama/ })
-    await expect(home).toBeVisible()
+    await waitFor(() => expect(home).toBeVisible())
     await expect(home).toHaveAttribute('href', '/')
   },
 }
@@ -70,7 +70,7 @@ export const MenuOffersInstall: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     const install = canvas.getByRole('menuitem', { name: 'Pasang aplikasi' })
-    await expect(install).toBeVisible()
+    await waitFor(() => expect(install).toBeVisible())
     await userEvent.click(install)
     // The steps dialog belongs to the app root, so here only the menu closing
     // proves the entry was taken.
@@ -86,7 +86,7 @@ export const SettingsReachableFromEveryPage: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     const settings = canvas.getByRole('menuitem', { name: /Tetapan/ })
-    await expect(settings).toBeVisible()
+    await waitFor(() => expect(settings).toBeVisible())
     await userEvent.click(settings)
     await new Promise((r) => setTimeout(r, 0))
     // Theme, palette, time format, hand mode and language all arrive.
@@ -104,7 +104,7 @@ export const SettingsBackReturnsToMenu: Story = {
     await userEvent.click(canvas.getByRole('menuitem', { name: /Tetapan/ }))
     await new Promise((r) => setTimeout(r, 0))
     await userEvent.click(canvas.getByRole('button', { name: /Kembali/ }))
-    await expect(canvas.getByRole('menuitem', { name: /Utama/ })).toBeVisible()
+    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /Utama/ })).toBeVisible())
   },
 }
 
@@ -116,5 +116,16 @@ export const EscapeClosesAndRestoresFocus: Story = {
     await userEvent.keyboard('{Escape}')
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     await expect(button).toHaveFocus()
+  },
+}
+
+export const ScrimTapClosesTheMenu: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    canvasElement.querySelector<HTMLElement>('.scrim')!.click()
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.menu-panel')).toBeNull(),
+    )
   },
 }

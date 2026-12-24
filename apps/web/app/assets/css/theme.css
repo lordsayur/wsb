@@ -23,6 +23,9 @@
   --text-md: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+  /* The day heading, and the entry on Today's card. */
+  --text-display: clamp(1.9rem, 5.2vh, 2.75rem);
   --text-hero: clamp(2.4rem, 10vh, 4.4rem);
 
   /* Notch and home-bar insets; 0 on a screen without them. Needs
@@ -32,9 +35,10 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* Motion: one short duration for state changes, one for movement. */
+  /* Motion: state changes, movement, and a slide or scene arriving. */
   --dur-fast: 0.15s;
   --dur-base: 0.25s;
+  --dur-slow: 0.4s;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 
   /* Stacking order, lowest first. */
@@ -121,6 +125,8 @@
   --elev-1: 0 1px 2px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 18%);
   /* --accent is injected at render time from the chosen palette. */
   --primary: var(--accent, #facc15);
+  /* The accent as text. Fills and borders use --primary. */
+  --accent-text: var(--primary);
   --primary-fg: #1c1917;
 }
 
@@ -134,11 +140,13 @@
   --danger-fg: #ffffff;
   --success: #16a34a;
   --fg: #1c1917;
-  --muted: color-mix(in srgb, var(--fg) 58%, transparent);
+  --muted: color-mix(in srgb, var(--fg) 64%, transparent);
   --border: color-mix(in srgb, var(--fg) 14%, transparent);
   --shadow: 0 16px 40px rgb(28 25 23 / 12%);
   --elev-1: 0 1px 2px rgb(28 25 23 / 10%), 0 2px 8px rgb(28 25 23 / 8%);
   --primary: var(--accent, #eab308);
+  /* A yellow accent on a pale page fails contrast, so as text it darkens. */
+  --accent-text: color-mix(in srgb, var(--primary) 45%, var(--fg));
   --primary-fg: #1c1917;
 }
 
@@ -212,13 +220,14 @@ button {
   color: inherit;
 }
 
-a {
-  color: var(--primary);
-  text-underline-offset: 2px;
+/* Every button answers a press the same way. */
+button:active:not(:disabled) {
+  scale: 0.97;
 }
-/* A yellow accent on a pale page fails contrast, so light mode darkens link text. */
-:root[data-theme='light'] a {
-  color: color-mix(in srgb, var(--primary) 45%, var(--fg));
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 2px;
 }
 
 /* specs/web/spec.md — shared utilities. One screen-reader-only rule and one
@@ -251,6 +260,126 @@ a {
   .spinner {
     animation: none;
   }
+}
+
+/* specs/web/spec.md — a placeholder block while data loads. */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    color-mix(in srgb, var(--surface-2) 60%, var(--fg) 8%) 50%,
+    var(--surface-2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+/* specs/web/spec.md — Motion. Vue transition names shared by every surface that
+   opens over the page: `fade` (scrims), `pop` (popovers, banners, the dock) and
+   `sheet` (menus: a popover on a wide screen, a bottom sheet on a phone). They
+   leave faster than they arrive, and a leaving surface takes no taps. */
+.fade-enter-active,
+.pop-enter-active,
+.sheet-enter-active,
+.swap-enter-active {
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+}
+.fade-leave-active,
+.pop-leave-active,
+.sheet-leave-active,
+.swap-leave-active {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+  pointer-events: none;
+}
+.fade-enter-from,
+.fade-leave-to,
+.pop-enter-from,
+.pop-leave-to,
+.sheet-enter-from,
+.sheet-leave-to,
+.swap-enter-from,
+.swap-leave-to {
+  opacity: 0;
+}
+.pop-enter-from,
+.pop-leave-to,
+.sheet-enter-from,
+.sheet-leave-to,
+.swap-enter-from {
+  transform: translateY(var(--pop-from, 0.5rem));
+}
+@media (max-width: 40rem) {
+  .sheet-enter-from,
+  .sheet-leave-to {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+}
+
+/* specs/web/spec.md — a page change cross-fades; the home slides move by
+   themselves (useSlidePager), not through a View Transition. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+}
+
+/* specs/web/spec.md — the first page of a visit comes up a block at a time, once. */
+@keyframes rise {
+  from {
+    transform: translateY(0.75rem);
+    opacity: 0;
+  }
+}
+.is-arriving .rise {
+  animation: rise 0.5s var(--ease-out) backwards;
+}
+.is-arriving .rise:nth-child(2) {
+  animation-delay: 70ms;
+}
+.is-arriving .rise:nth-child(3) {
+  animation-delay: 140ms;
+}
+.is-arriving .rise:nth-child(n + 4) {
+  animation-delay: 210ms;
+}
+
+/* specs/web/spec.md — text over the summary's backdrop, for the slide and for
+   the deck's top bar above it. The aurora keeps the theme's colours. */
+.on-backdrop {
+  --summary-fg: var(--fg);
+  --summary-strong: var(--fg);
+  --summary-muted: var(--muted);
+  --summary-accent: var(--accent-text);
+}
+/* Dark text over the light cement, in both themes. */
+.on-backdrop.is-wall {
+  /* slop-ok: matched to the wall photograph, not the theme */
+  --summary-fg: #3a2a1e;
+  --summary-strong: #2f2116;
+  --summary-muted: rgb(47 33 22 / 84%);
+  --summary-accent: #6e330a;
+}
+/* The night light off turns the cement moonlit, and the text light. */
+.on-backdrop.is-wall.night-unlit {
+  /* slop-ok: matched to the wall photograph, not the theme */
+  --summary-fg: #eef1fb;
+  --summary-strong: #ffffff;
+  --summary-muted: rgb(238 241 251 / 78%);
+  --summary-accent: #bdd3ff;
 }
 
 /* specs/web/spec.md — the dashboard is always the whole screen, so nothing in

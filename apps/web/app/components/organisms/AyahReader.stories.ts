@@ -6,6 +6,12 @@ import AyahReader from './AyahReader.vue'
 const meta: Meta<typeof AyahReader> = {
   title: 'Organisms/AyahReader',
   component: AyahReader,
+  // It fills the page's column in the app; give it a phone-sized one here.
+  decorators: [
+    () => ({
+      template: '<div style="block-size: 30rem; display: flex; flex-direction: column"><story /></div>',
+    }),
+  ],
   args: {
     texts: ['بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'],
     shown: [true],
@@ -16,9 +22,12 @@ const meta: Meta<typeof AyahReader> = {
     pauseLabel: 'Hentikan bacaan',
     revealTextLabel: 'Tunjuk ayat',
     audioErrorLabel: 'Bacaan tidak dapat dimuatkan.',
-    juzLabel: 'Juzuk 1',
-    surahLabel: 'الفاتحة · Surah Al-Fatihah',
-    ayahNumberLabel: 'Ayat 1',
+    reveals: [
+      { kind: 'juz', label: 'Tunjuk juzuk', value: 'Juzuk 1', icon: 'lucide:layers' },
+      { kind: 'surah', label: 'Tunjuk surah', value: 'الفاتحة · Surah Al-Fatihah', icon: 'lucide:book-open' },
+      { kind: 'ayah', label: 'Tunjuk nombor ayat', value: 'Ayat 1', icon: 'lucide:hash' },
+    ],
+    revealsLabel: 'Pendedahan',
     passageLabel: 'Bacaan',
     ayahLabel: 'Ayat',
     nextLabel: 'Ayat seterusnya',
@@ -31,6 +40,7 @@ const meta: Meta<typeof AyahReader> = {
     unavailable: false,
     atEnd: false,
     onNext: fn(),
+    onReveal: fn(),
     onNewAyah: fn(),
     onChangeFilter: fn(),
     onRetry: fn(),
@@ -112,6 +122,7 @@ export const PartialReveal: Story = {
     const canvas = within(canvasElement)
     await expect(canvas.getByText('Juzuk 1')).toBeVisible()
     await expect(canvas.queryByText(/الفاتحة/)).toBeNull()
+    await expect(canvas.getByRole('button', { name: 'Juzuk 1' })).toBeDisabled()
   },
 }
 
@@ -183,6 +194,8 @@ export const Actions: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Ayat seterusnya' }))
     await userEvent.click(canvas.getByRole('button', { name: 'Ayat baharu' }))
     await userEvent.click(canvas.getByRole('button', { name: 'Tukar penapis' }))
+    await userEvent.click(canvas.getByRole('button', { name: 'Tunjuk surah' }))
+    await expect(args.onReveal).toHaveBeenCalledWith('surah')
     await expect(args.onNext).toHaveBeenCalledTimes(1)
     await expect(args.onNewAyah).toHaveBeenCalledTimes(1)
     await expect(args.onChangeFilter).toHaveBeenCalledTimes(1)

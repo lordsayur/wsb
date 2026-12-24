@@ -66,7 +66,7 @@ withDefaults(
 }
 .kind.version {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--accent-text);
 }
 .date {
   font-size: 0.75rem;
@@ -98,6 +98,6 @@ withDefaults(
   gap: 0.15rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--accent-text);
 }
 </style>

@@ -223,7 +223,8 @@ Names only; shapes finalized in code.
 - `PrayerName` — union of the eight entries.
 - `PrayerTimes` — resolved times for a date + district.
 - `Selection` — the persisted choice.
-- `PrayerProgress` — current entry, next entry, and duration to next.
+- `PrayerProgress` — current entry, next entry, duration to next, and the share
+  (0..1) of the running interval already elapsed; 0 before the first entry.
 - `displayPrayers` / `dayStrip` — the phase-aware daily list, and the same
   entries in time order with a past/current/next/later state each.
 - `PrayerNotification` / `notificationSchedule` — upcoming lead and due
@@ -276,3 +277,4 @@ Names only; shapes finalized in code.
   near-time threshold, and report the passed-entry window in whole seconds.
 - 2026-12-22 — add the day strip (`dayStrip`): the daily list in time order
   with a past/current/next/later state, for the summary.
+- 2026-12-24 — `PrayerProgress` carries `elapsedShare`, for the day strip's line.

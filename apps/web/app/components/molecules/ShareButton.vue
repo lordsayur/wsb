@@ -20,21 +20,23 @@
       <Icon name="lucide:share-2" size="1.15rem" aria-hidden="true" />
     </button>
 
-    <div
-      v-if="open"
-      ref="menuEl"
-      class="share-menu"
-      role="menu"
-      :aria-label="label"
-      @keydown="onGroupKeydown"
-    >
-      <button type="button" role="menuitem" @click="choose('formatted')">
-        {{ formattedLabel }}
-      </button>
-      <button type="button" role="menuitem" @click="choose('raw')">
-        {{ rawLabel }}
-      </button>
-    </div>
+    <Transition name="pop">
+      <div
+        v-if="open"
+        ref="menuEl"
+        class="share-menu"
+        role="menu"
+        :aria-label="label"
+        @keydown="onGroupKeydown"
+      >
+        <button type="button" role="menuitem" @click="choose('formatted')">
+          {{ formattedLabel }}
+        </button>
+        <button type="button" role="menuitem" @click="choose('raw')">
+          {{ rawLabel }}
+        </button>
+      </div>
+    </Transition>
 
     <span class="status" role="status">{{ copied ? copiedLabel : '' }}</span>
   </div>
@@ -167,7 +169,8 @@ if (typeof document !== 'undefined') {
   font: inherit;
   font-size: 0.85rem;
   text-align: start;
-  padding: 0.4rem 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.75rem;
   border-radius: var(--radius-sm);
   background: transparent;
   border: 0;

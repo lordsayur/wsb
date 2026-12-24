@@ -33,7 +33,7 @@ withDefaults(
   border-radius: var(--radius-pill);
   border: 1px solid var(--primary);
   background: color-mix(in srgb, var(--primary) 16%, transparent);
-  color: var(--primary);
+  color: var(--accent-text);
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.06em;

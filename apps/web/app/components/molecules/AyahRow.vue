@@ -89,7 +89,7 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
   cursor: pointer;
 }
 .play.playing {
-  color: var(--primary);
+  color: var(--accent-text);
   background: color-mix(in srgb, var(--primary) 18%, transparent);
   border-color: color-mix(in srgb, var(--primary) 45%, transparent);
 }
@@ -110,14 +110,6 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
 .skeleton {
   height: 3.25rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(
-    90deg,
-    var(--surface-2) 25%,
-    color-mix(in srgb, var(--surface-2) 60%, var(--fg) 8%) 50%,
-    var(--surface-2) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
 }
 .error {
   display: flex;
@@ -137,13 +129,5 @@ const emit = defineEmits<{ toggleAudio: []; revealText: [] }>()
   border-radius: var(--radius-md);
   padding: 0.2rem 0.6rem;
   cursor: pointer;
-}
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
 }
 </style>

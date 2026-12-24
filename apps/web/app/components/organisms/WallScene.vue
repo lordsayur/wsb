@@ -1,6 +1,7 @@
 <template>
   <div
     class="wall-scene"
+    :class="{ ready }"
     :data-light="light.kind"
     :data-night-light="isNight ? (isLampOn ? 'on' : 'off') : undefined"
   >
@@ -181,6 +182,7 @@
       :unit-width="bands.width"
       :visible-width="viewWidth"
       :reduced-motion="reducedMotion"
+      :paused="paused"
     />
     </TresCanvas>
   </div>
@@ -253,6 +255,8 @@ const props = defineProps<{
    * day. Absent, defaults on — has no effect by day.
    */
   nightLightOn?: boolean
+  /** Holds the drift, so the scene costs no frames. */
+  paused?: boolean
 }>()
 
 const isLampOn = computed(() => props.nightLightOn ?? true)
@@ -436,12 +440,23 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => window.clearInterval(clock))
+
+/** The scene fades over the CSS bands once every band has its base picture. */
+const ready = computed(
+  () => !!(topMap.value && bottomMap.value && railMap.value),
+)
 </script>
 
 <style scoped>
 .wall-scene {
+  opacity: 0;
+  /* The short delay lets the first lit frame land before it shows. */
+  transition: opacity 0.8s var(--ease-out) 0.1s;
   inline-size: 100%;
   block-size: 100%;
+}
+.wall-scene.ready {
+  opacity: 1;
 }
 .wall-canvas {
   inline-size: 100%;

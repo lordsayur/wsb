@@ -33,157 +33,161 @@
 
         <!-- Outside the panel a tap closes it; on a phone it also dims the page
              behind the sheet. -->
-        <div v-if="open" class="scrim" aria-hidden="true" @click="close" />
+        <Transition name="fade">
+          <div v-if="open" class="scrim" data-no-swipe aria-hidden="true" @click="close" />
+        </Transition>
 
-        <div
-          v-if="open"
-          ref="panelEl"
-          class="menu-panel"
-          role="menu"
-          :aria-label="menuLabel"
-          @keydown="onPanelKeydown"
-        >
-          <template v-if="panel === 'menu'">
-            <button
-              type="button"
-              role="menuitem"
-              aria-haspopup="true"
-              @click="showSettings"
-            >
-              <Icon name="lucide:settings" aria-hidden="true" />
-              {{ settingsLabel }}
-            </button>
-            <hr class="divider" />
-            <button type="button" role="menuitem" @click="openPrayerTimes">
-              <Icon name="lucide:chart-line" aria-hidden="true" />
-              {{ prayerTimesLabel }}
-            </button>
-            <button type="button" role="menuitem" @click="openNotifications">
-              <Icon name="lucide:bell" aria-hidden="true" />
-              <span class="notify-label">{{ notificationsLabel }}</span>
-              <span
-                v-if="hasUnread"
-                class="unread-dot"
-                aria-hidden="true"
-              />
-              <span v-if="hasUnread" class="visually-hidden">{{ unreadLabel }}</span>
-            </button>
-            <button type="button" role="menuitem" @click="openTasbih">
-              <Icon name="lucide:circle-dot-dashed" aria-hidden="true" />
-              {{ tasbihLabel }}
-            </button>
-            <button type="button" role="menuitem" @click="openAyat">
-              <Icon name="lucide:book-open" aria-hidden="true" />
-              {{ ayatLabel }}
-            </button>
-            <button type="button" role="menuitem" @click="openDownloads">
-              <Icon name="lucide:download" aria-hidden="true" />
-              {{ downloadsLabel }}
-            </button>
-            <button
-              v-if="showInstall"
-              type="button"
-              role="menuitem"
-              @click="openInstall"
-            >
-              <Icon name="lucide:smartphone" aria-hidden="true" />
-              {{ installLabel }}
-            </button>
-            <button type="button" role="menuitem" @click="openAbout">
-              <Icon name="lucide:info" aria-hidden="true" />
-              {{ aboutLabel }}
-            </button>
-            <button type="button" role="menuitem" @click="openFeedback">
-              <Icon name="lucide:message-square" aria-hidden="true" />
-              {{ feedbackLabel }}
-            </button>
-          </template>
-
-          <template v-else>
-            <button
-              type="button"
-              role="menuitem"
-              class="back"
-              @click="showMenu"
-            >
-              <Icon name="lucide:arrow-left" aria-hidden="true" /> {{ backLabel }}
-            </button>
-            <hr class="divider" />
-            <ThemeControls
-              :mode-label="themeModeLabel"
-              :mode="themeMode"
-              :modes="themeModes"
-              :palette-label="themePaletteLabel"
-              :palette="palette"
-              :palette-options="paletteOptions"
-              :custom="customColor"
-              :custom-label="customColorLabel"
-              @update:mode="emit('update:themeMode', $event)"
-              @update:palette="emit('update:palette', $event)"
-              @update:custom="emit('update:customColor', $event)"
-            />
-            <TimeFormatControls
-              :label="timeFormatLabel"
-              :format="timeFormat"
-              :options="timeFormatOptions"
-              @update:format="emit('update:timeFormat', $event)"
-            />
-            <HandModeControls
-              :label="handModeLabel"
-              :mode="handMode"
-              :options="handModeOptions"
-              @update:mode="emit('update:handMode', $event)"
-            />
-            <BackgroundControls
-              v-if="showBackground"
-              :label="backgroundLabel"
-              :background="background"
-              :options="backgroundOptions"
-              @update:background="emit('update:background', $event)"
-            />
-            <hr class="divider" />
-            <p class="menu-heading">{{ languageLabel }}</p>
-            <div class="languages">
+        <Transition name="sheet" @after-leave="panel = 'menu'">
+          <div
+            v-if="open"
+            ref="panelEl"
+            class="menu-panel"
+            role="menu"
+            :aria-label="menuLabel"
+            @keydown="onPanelKeydown"
+          >
+            <template v-if="panel === 'menu'">
               <button
-                v-for="option in languages"
-                :key="option.code"
                 type="button"
-                role="menuitemradio"
-                :aria-checked="option.code === locale"
-                :aria-pressed="option.code === locale"
-                @click="chooseLocale(option.code)"
+                role="menuitem"
+                aria-haspopup="true"
+                @click="showSettings"
               >
-                {{ option.name }}
+                <Icon name="lucide:settings" aria-hidden="true" />
+                {{ settingsLabel }}
               </button>
-            </div>
-            <hr class="divider" />
-            <button
-              type="button"
-              role="menuitemcheckbox"
-              :aria-checked="notificationsEnabled"
-              :aria-pressed="notificationsEnabled"
-              :disabled="notificationsSupported === false"
-              @click="toggleNotifications"
-            >
-              <Icon name="lucide:bell" aria-hidden="true" />
-              {{ notificationLabel }}
-            </button>
-            <hr class="divider" />
-            <button type="button" role="menuitem" @click="reloadData">
-              <Icon name="lucide:refresh-cw" aria-hidden="true" />
-              {{ reloadDataLabel }}
-            </button>
-            <button type="button" role="menuitem" @click="reloadApp">
-              <Icon name="lucide:rotate-ccw" aria-hidden="true" />
-              {{ reloadAppLabel }}
-            </button>
-            <hr class="divider" />
-            <button type="button" role="menuitem" @click="openPrivacy">
-              <Icon name="lucide:shield-check" aria-hidden="true" />
-              {{ privacyLabel }}
-            </button>
-          </template>
-        </div>
+              <hr class="divider" />
+              <button type="button" role="menuitem" @click="openPrayerTimes">
+                <Icon name="lucide:chart-line" aria-hidden="true" />
+                {{ prayerTimesLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="openNotifications">
+                <Icon name="lucide:bell" aria-hidden="true" />
+                <span class="notify-label">{{ notificationsLabel }}</span>
+                <span
+                  v-if="hasUnread"
+                  class="unread-dot"
+                  aria-hidden="true"
+                />
+                <span v-if="hasUnread" class="visually-hidden">{{ unreadLabel }}</span>
+              </button>
+              <button type="button" role="menuitem" @click="openTasbih">
+                <Icon name="lucide:circle-dot-dashed" aria-hidden="true" />
+                {{ tasbihLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="openAyat">
+                <Icon name="lucide:book-open" aria-hidden="true" />
+                {{ ayatLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="openDownloads">
+                <Icon name="lucide:download" aria-hidden="true" />
+                {{ downloadsLabel }}
+              </button>
+              <button
+                v-if="showInstall"
+                type="button"
+                role="menuitem"
+                @click="openInstall"
+              >
+                <Icon name="lucide:smartphone" aria-hidden="true" />
+                {{ installLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="openAbout">
+                <Icon name="lucide:info" aria-hidden="true" />
+                {{ aboutLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="openFeedback">
+                <Icon name="lucide:message-square" aria-hidden="true" />
+                {{ feedbackLabel }}
+              </button>
+            </template>
+
+            <template v-else>
+              <button
+                type="button"
+                role="menuitem"
+                class="back"
+                @click="showMenu"
+              >
+                <Icon name="lucide:arrow-left" aria-hidden="true" /> {{ backLabel }}
+              </button>
+              <hr class="divider" />
+              <ThemeControls
+                :mode-label="themeModeLabel"
+                :mode="themeMode"
+                :modes="themeModes"
+                :palette-label="themePaletteLabel"
+                :palette="palette"
+                :palette-options="paletteOptions"
+                :custom="customColor"
+                :custom-label="customColorLabel"
+                @update:mode="emit('update:themeMode', $event)"
+                @update:palette="emit('update:palette', $event)"
+                @update:custom="emit('update:customColor', $event)"
+              />
+              <TimeFormatControls
+                :label="timeFormatLabel"
+                :format="timeFormat"
+                :options="timeFormatOptions"
+                @update:format="emit('update:timeFormat', $event)"
+              />
+              <HandModeControls
+                :label="handModeLabel"
+                :mode="handMode"
+                :options="handModeOptions"
+                @update:mode="emit('update:handMode', $event)"
+              />
+              <BackgroundControls
+                v-if="showBackground"
+                :label="backgroundLabel"
+                :background="background"
+                :options="backgroundOptions"
+                @update:background="emit('update:background', $event)"
+              />
+              <hr class="divider" />
+              <p class="menu-heading">{{ languageLabel }}</p>
+              <div class="languages">
+                <button
+                  v-for="option in languages"
+                  :key="option.code"
+                  type="button"
+                  role="menuitemradio"
+                  :aria-checked="option.code === locale"
+                  :aria-pressed="option.code === locale"
+                  @click="chooseLocale(option.code)"
+                >
+                  {{ option.name }}
+                </button>
+              </div>
+              <hr class="divider" />
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                :aria-checked="notificationsEnabled"
+                :aria-pressed="notificationsEnabled"
+                :disabled="notificationsSupported === false"
+                @click="toggleNotifications"
+              >
+                <Icon name="lucide:bell" aria-hidden="true" />
+                {{ notificationLabel }}
+              </button>
+              <hr class="divider" />
+              <button type="button" role="menuitem" @click="reloadData">
+                <Icon name="lucide:refresh-cw" aria-hidden="true" />
+                {{ reloadDataLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="reloadApp">
+                <Icon name="lucide:rotate-ccw" aria-hidden="true" />
+                {{ reloadAppLabel }}
+              </button>
+              <hr class="divider" />
+              <button type="button" role="menuitem" @click="openPrivacy">
+                <Icon name="lucide:shield-check" aria-hidden="true" />
+                {{ privacyLabel }}
+              </button>
+            </template>
+          </div>
+        </Transition>
       </div>
     </section>
   </footer>
@@ -305,6 +309,7 @@ const menuButton = ref<HTMLButtonElement | null>(null)
 const panelEl = ref<HTMLElement | null>(null)
 
 function openMenu() {
+  panel.value = 'menu'
   open.value = true
   nextTick(() => focusables(panelEl.value)[0]?.focus())
 }
@@ -389,7 +394,6 @@ function reloadApp() {
 function close() {
   const hadFocus = panelEl.value?.contains(document.activeElement)
   open.value = false
-  panel.value = 'menu'
   if (hadFocus) nextTick(() => menuButton.value?.focus())
 }
 
@@ -540,15 +544,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     border-inline: 0;
     border-block-end: 0;
-    animation: sheet-in var(--dur-base) var(--ease-out);
   }
   .menu-panel button {
     min-block-size: 2.75rem;
-  }
-}
-@keyframes sheet-in {
-  from {
-    transform: translateY(100%);
   }
 }
 .unread-dot {

@@ -1,6 +1,9 @@
 <template>
   <section class="month">
-    <p v-if="state === 'loading'" class="state">{{ loadingText }}</p>
+    <div v-if="state === 'loading'" class="loading" role="status">
+      <span class="visually-hidden">{{ loadingText }}</span>
+      <span v-for="row in 14" :key="row" class="skeleton" aria-hidden="true" />
+    </div>
     <p v-else-if="state === 'unavailable'" class="state">{{ unavailableText }}</p>
     <template v-else>
       <p v-if="refreshing" class="state refreshing" role="status">
@@ -122,6 +125,17 @@ watch(
   min-height: 0;
   flex: 1;
 }
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+  overflow: hidden;
+}
+.loading .skeleton {
+  flex: none;
+  block-size: 3rem;
+}
 .refreshing {
   display: inline-flex;
   align-items: center;
@@ -173,7 +187,7 @@ watch(
 }
 .table td.current {
   font-weight: 700;
-  color: var(--primary);
+  color: var(--accent-text);
 }
 .date-col {
   position: sticky;

@@ -1,19 +1,22 @@
 <template>
-  <aside
-    v-if="show"
-    class="banner"
-    :class="{ 'is-raised': raised }"
-    role="status"
-    aria-live="polite"
-  >
-    <span class="message">{{ message }}</span>
-    <button type="button" class="action" @click="emit('action')">
-      {{ actionLabel }}
-    </button>
-    <button type="button" class="dismiss" @click="emit('dismiss')">
-      {{ dismissLabel }}
-    </button>
-  </aside>
+  <Transition name="pop">
+    <aside
+      v-if="show"
+      class="banner"
+      :class="{ 'is-raised': raised }"
+      role="status"
+      data-no-swipe
+      aria-live="polite"
+    >
+      <span class="message">{{ message }}</span>
+      <button type="button" class="action" @click="emit('action')">
+        {{ actionLabel }}
+      </button>
+      <button type="button" class="dismiss" @click="emit('dismiss')">
+        {{ dismissLabel }}
+      </button>
+    </aside>
+  </Transition>
 </template>
 
 <script setup lang="ts">
@@ -59,6 +62,7 @@ const emit = defineEmits<{ action: []; dismiss: [] }>()
 .action,
 .dismiss {
   font: inherit;
+  min-block-size: 2.75rem;
   padding: var(--space-2) 0.8rem;
   border: 0;
   border-radius: var(--radius-md);

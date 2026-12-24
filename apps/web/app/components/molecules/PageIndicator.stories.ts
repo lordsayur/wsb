@@ -1,3 +1,4 @@
+import { onMounted, ref } from 'vue'
 import type { Meta, StoryObj } from '@storybook/vue3'
 import { expect, fn, userEvent, within } from '@storybook/test'
 import PageIndicator from './PageIndicator.vue'
@@ -42,5 +43,40 @@ export const FirstSlide: Story = {
     await expect(
       within(canvasElement).getByRole('button', { name: 'Ringkasan' }),
     ).toHaveAttribute('aria-current', 'page')
+  },
+}
+
+// Halfway through a drag the pill is shared between two dots.
+export const MidDrag: Story = {
+  render: (args) => ({
+    components: { PageIndicator },
+    setup() {
+      const dots = ref<InstanceType<typeof PageIndicator> | null>(null)
+      onMounted(() => dots.value?.paint([0, 0.5, 0.5]))
+      return { args, dots }
+    },
+    template: '<PageIndicator ref="dots" v-bind="args" />',
+  }),
+  play: async ({ canvasElement }) => {
+    const dots = within(canvasElement).getAllByRole('button')
+    const width = (dot: Element) => parseFloat(getComputedStyle(dot, '::before').width)
+    await expect(width(dots[1]!)).toBeCloseTo(width(dots[2]!), 1)
+    await expect(width(dots[1]!)).toBeGreaterThan(width(dots[0]!))
+  },
+}
+
+export const TouchTargetAndFocus: Story = {
+  play: async ({ canvasElement }) => {
+    const dots = within(canvasElement).getAllByRole('button')
+    for (const dot of dots) {
+      const { width, height } = dot.getBoundingClientRect()
+      await expect(width).toBeGreaterThanOrEqual(44)
+      await expect(height).toBeGreaterThanOrEqual(44)
+    }
+    await userEvent.tab()
+    await expect(dots[0]).toHaveFocus()
+    const ring = getComputedStyle(dots[0]!)
+    await expect(ring.outlineStyle).toBe('solid')
+    await expect(ring.outlineColor).not.toBe('rgba(0, 0, 0, 0)')
   },
 }

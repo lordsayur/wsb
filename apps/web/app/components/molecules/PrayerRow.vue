@@ -1,25 +1,19 @@
 <template>
-  <article
+  <li
     class="prayer-row"
-    :class="{ current, next }"
-    :aria-current="current ? 'true' : undefined"
+    :class="`is-${state}`"
+    :aria-current="state === 'current' ? 'time' : undefined"
   >
-    <div class="line">
-      <span class="who">
-        <PrayerNameLabel :label="label" />
-        <span v-if="note" class="note" :class="{ soon: noteSoon }">{{
-          note
-        }}</span>
-      </span>
-      <TimeText class="time" :text="time" />
-    </div>
-  </article>
+    <span class="node" aria-hidden="true" />
+    <PrayerNameLabel class="name" :label="label" />
+    <span v-if="note" class="note">{{ note }}</span>
+    <TimeText class="time" :text="time" />
+  </li>
 </template>
 
 <script setup lang="ts">
-// specs/web/spec.md — molecule: composes atoms, prop-driven. The note sits
-// under the name, so it never competes with the time for width: the countdown
-// for the next entry, or how long ago this one passed.
+// specs/web/spec.md — molecule: one stop on Today's timeline, prop-driven. The
+// rail runs from node to node; the list trims it at both ends.
 import PrayerNameLabel from '../atoms/PrayerNameLabel.vue'
 import TimeText from '../atoms/TimeText.vue'
 
@@ -27,70 +21,81 @@ withDefaults(
   defineProps<{
     label: string
     time: string
-    current?: boolean
-    /** The entry the countdown is running to; a faint tint marks it. */
-    next?: boolean
-    /** Note under the name. */
+    state?: 'past' | 'current' | 'next' | 'later'
+    /** A short word beside the name, such as "Next". */
     note?: string
-    /** Turns the note primary when the next entry is close. */
-    noteSoon?: boolean
   }>(),
-  { current: false, next: false, note: '', noteSoon: false },
+  { state: 'later', note: '' },
 )
 </script>
 
 <style scoped>
 .prayer-row {
+  --node: 0.6rem;
+  position: relative;
   display: flex;
   align-items: center;
-  padding: var(--space-2) var(--space-4);
-  /* The divider is a shadow, not a border, so it stays straight whatever the
-     row's own corners do. */
-  box-shadow: inset 0 -1px 0 var(--border);
-  border-inline-start: 3px solid transparent;
-  text-align: start;
-  transition:
-    background var(--dur-base) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out);
-}
-.line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
-  inline-size: 100%;
-  min-inline-size: 0;
+  font-size: var(--text-xl);
+  text-align: start;
 }
-.who {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-inline-size: 0;
+.prayer-row::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--node) / 2 - 1px);
+  inline-size: 2px;
+  background: var(--border);
+}
+.prayer-row:first-child::before {
+  inset-block-start: 50%;
+}
+.prayer-row:last-child::before {
+  inset-block-end: 50%;
+}
+.node {
+  position: relative;
+  flex: none;
+  inline-size: var(--node);
+  block-size: var(--node);
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--fg) 45%, var(--bg));
+  background: var(--bg);
+}
+.name {
+  font-weight: 550;
 }
 .time {
-  flex: none;
-  font-size: 1.1em;
+  margin-inline-start: auto;
 }
 .note {
-  color: var(--muted);
-  font-size: 0.55em;
+  font-size: var(--text-sm);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  color: var(--accent-text);
+  white-space: nowrap;
 }
-.note.soon {
-  color: var(--primary);
+.is-past .name,
+.is-past .time {
+  color: var(--muted);
 }
-.prayer-row.next {
-  background: var(--surface-alt);
-  border-radius: var(--radius-lg);
-  box-shadow: none;
+.is-past .node {
+  border-color: color-mix(in srgb, var(--fg) 45%, var(--bg));
+  background: color-mix(in srgb, var(--fg) 45%, var(--bg));
 }
-.prayer-row.current {
+.is-next .node {
+  border-color: var(--accent-text);
+}
+.is-next .name,
+.is-next .time {
   font-weight: 700;
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-  border-inline-start-color: var(--primary);
+}
+.is-current .node {
+  border-color: var(--primary);
+  background: var(--primary);
+  outline: 4px solid color-mix(in srgb, var(--primary) 25%, var(--bg));
+}
+.is-current .name,
+.is-current .time {
+  font-weight: 750;
 }
 </style>

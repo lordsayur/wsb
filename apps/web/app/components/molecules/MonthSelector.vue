@@ -1,5 +1,5 @@
 <template>
-  <div class="month-selector">
+  <div class="month-selector" :class="{ 'is-plain': plain }">
     <button
       type="button"
       class="step"
@@ -41,6 +41,8 @@ defineProps<{
   prevLabel: string
   nextLabel: string
   todayLabel: string
+  /** No box: the title leads as a heading, with quiet arrows after it. */
+  plain?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -103,5 +105,29 @@ button.label {
 }
 button.label:hover {
   background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.is-plain {
+  flex: none;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.is-plain .label {
+  order: -1;
+  padding: 0;
+  font-size: var(--text-2xl);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-align: start;
+}
+.is-plain .step {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.step:dir(rtl) {
+  scale: -1 1;
 }
 </style>

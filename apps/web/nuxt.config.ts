@@ -32,6 +32,9 @@ export default defineNuxtConfig({
   // time and precached, so any page can boot without the network.
   routeRules: { "/__shell": { ssr: false, prerender: true } },
   css: ["~/assets/css/theme.css"],
+  // specs/web/spec.md — Motion: page changes use the browser's own View
+  // Transitions; Nuxt skips them under prefers-reduced-motion.
+  experimental: { viewTransition: true },
   app: {
     head: {
       link: [

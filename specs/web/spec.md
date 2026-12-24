@@ -56,23 +56,15 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   opening the app never shows a blank sheet.
 - From Maghrib until midnight the Hijri date shown is the next day's; the
   Masihi date is unchanged.
-- Highlight the current entry (from core's current/next progress) with a visible
-  style and an accessible current marker: it is the one raised, rounded row,
-  tinted with the primary colour and carrying the accent bar. The entry the
-  countdown is running to gets a faint neutral tint, so the eye reads now, then
-  next. Every other row is flat with a straight divider.
-- The countdown to the next entry ("<duration> left" from the localized
-  `next.countdown` phrase) sits in that entry's own row, on a small line under
-  its name, so it never wraps and never competes with the time for width. No
-  prayer name or time is ever repeated, and there is no separate card or
-  progress bar. Only that note turns primary with 15 minutes or less left.
-- For the first 20 minutes after an entry (Imsak excepted) that entry's row
-  reports how long ago it passed as a localized duration ("<duration> passed",
-  or "just started" in its first seconds) inline beside its time; while it shows,
-  the countdown is hidden, so only one note is ever visible. The yellow near-time
-  styling applies only to a real countdown.
-- Every entry renders at the same type size; only the countdown line is
-  secondary in weight and tone.
+- The current entry (core's `progress.current`) leads: it is the big one on the
+  summary and on Today's card, named "Now". The next entry and its countdown
+  ("<duration> left", from `next.countdown`) follow right under it. Before the
+  day's first entry nothing is running, so the next one leads alone.
+- For the first 20 minutes after an entry (Imsak excepted) the lead also says how
+  long ago it began as a localized duration ("<duration> passed", or "just
+  started" in its first seconds). The countdown stays on screen beside it.
+- With 15 minutes or less left the next entry's line is emphasised: accent
+  colour on the summary, heavier type on Today's card.
 - Entries moved to the bottom — the next day's Imsak and Subuh after Asar, or
   today's own before Subuh — follow the rest of the list without a divider.
 - The day's data state is one status line directly under the dates, with a
@@ -111,9 +103,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   - `/` — the dashboard slide, the app's home and base URL;
   - `/today` — the daily page (the app's original home);
   - `/week` — the weekly table.
-- All three slides share one layout (`layouts/home.vue`): the data source note,
-  the page indicator, the slide area, the footer and the update prompt. The
-  layout owns the day's data and the swipe; the slide pages only render it.
+- The three slides are one page with three addresses. One layout
+  (`layouts/home.vue`) owns the day's data, the slides and everything that stays
+  still behind and around them: the backdrop, the top bar (basmalah, then page
+  dots), the footer and the update prompt. Moving between slides remounts none of
+  them. The slide shown first builds first; its neighbours build in an idle
+  moment, or when a drag begins. Slides off screen are `inert`.
 - `/` **is** the summary: it renders the dashboard directly, with no redirect,
   so the base URL is what a browser saves for Add to Home Screen and what the
   installed app launches. Swiping or tapping a dot to the summary returns to
@@ -128,12 +123,17 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   carries `id` and `scope` of `/` beside `start_url: /`, so Add to Home Screen
   on iOS or Android opens the app full screen, without browser chrome, on the
   summary.
-- The page indicator sits above the slide area: one dot per slide, the current
-  one marked and named for assistive tech. Tapping a dot opens that slide. On
-  the summary the card is the whole screen, so the card carries the dots at its
-  own top rather than the layout; the dots are in the same place on every slide.
-- A horizontal swipe moves one slide left or right and wraps at the ends.
-  Swipes that start on a control or a selectable table area do not navigate.
+- The page indicator sits in the top bar: one dot per slide, the current one a
+  longer pill, marked and named for assistive tech. Tapping a dot opens that
+  slide, and the pill stretches between two dots as a drag moves.
+- A horizontal drag moves the deck with the finger, the next slide beside this
+  one, and wraps at the ends. On release it turns if the slide came 35% of the
+  way across or the finger flicked (0.35px per ms); otherwise it springs back. A
+  new swipe may catch a slide that is still settling. In a right-to-left locale
+  the next slide is on the left. Swipes that start on a control do not navigate,
+  and a downward pull still reloads.
+- The left and right arrow keys turn the deck to that side, except where the
+  focused control uses them.
 - Every slide keeps the district in the address (`district=<district>`, only
   when it is not the default), so the footer, the share button and the weekly
   table always agree.
@@ -159,14 +159,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   footer. Home opens `/`, the summary, with the reader's saved district. The header is flat and solid — the page colour with a single bottom rule, no
   card, no pill and no blur — and sticks to the top of the page, with no gap
   above it.
-- The daily and weekly slides carry the basmalah alone at the top of the deck,
-  centred, with no back link (the deck is home) and no rule under it. Under the
-  basmalah come the page dots, then the data-source note; the text and the day
-  sit below them.
-- The summary is always full screen: its card is the whole viewport and carries
-  the basmalah and the page dots at its own top edge, in the same order and
-  position as the other slides. The deck's chrome is not repeated above it, and
-  there is no separate fullscreen state to enter or leave.
+- The deck's top bar carries the basmalah, centred, and the page dots under it,
+  with no back link (the deck is home) and no rule. It is drawn once, above the
+  slides, and takes the wall's text colours on the summary and the theme's on the
+  others.
+- The summary is always full screen, its backdrop behind the top bar; there is no
+  separate fullscreen state to enter or leave.
 - The basmalah is centred in both navs, whatever the hand mode and writing
   direction do to the controls on either side of it. The nav row always spans
   the full header width, so the menu lands on the real edge even where the page
@@ -205,30 +203,38 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 ### Home slides
 
-- **Summary (`/`)** is the dashboard, a calm, centred view: the weekday
-  and both dates at the top, the reader's chosen district translated just
-  under them; the **next** entry as the hero (a small "Next" label, its name
-  large, its time and the countdown under it); then the running entry as a
-  quiet chip ("Now <entry>, since <time>"), which carries the passed-entry note
-  instead while that window is open; then the day strip. The hero's name and
-  countdown turn the accent colour when the next entry is 15 minutes or less
-  away. Before the day's first entry there is no chip.
+- **One family.** The three slides share the same side margins, a start-aligned
+  heading in the same place and the same type steps. Space and type carry them;
+  nothing sits in a box except Today's card.
+- **Summary (`/`)** is the dashboard, a calm view: the day heading (weekday, both
+  dates, the reader's chosen district translated, the loading/offline status) at
+  the top; the **current** entry as the hero (a small "Now" label, its name very
+  large, then its time and, while fresh, how long ago it began); then the next
+  entry on one plain line ("Next <entry> <time>" and its countdown); then the day
+  strip. Before the day's first entry the next one is the hero, labelled "Next",
+  and there is no second line.
 - **Day strip.** Under the hero, on the cement band, one stop per entry the
   daily list shows, from core's `dayStrip`: the same phase-aware entries in time
   order (before Subuh today's Imsak and Subuh come first; from Asar tomorrow's
-  Imsak and Subuh end the strip). Each stop shows its name and time. Passed
-  stops are filled, the running one is marked, the next one is ringed and
-  emphasised, and a line joins the stops, filled up to the running one. The
+  Imsak and Subuh end the strip). Each stop shows its name and time. The
+  running stop is the strongest mark, the next one is ringed and the rest are
+  small. A thin line joins the
+  stops, filled up to the running one. The
   strip is an ordered list: each stop reads as its name and time, and the
   running and next stops carry their state for assistive tech. Times are at
-  least 0.85rem and the strip is at most 40rem wide, centred; while loading,
-  times render as the muted placeholder. It renders on the wall, on the aurora
+  least 0.85rem and the strip is at most 40rem wide; while loading,
+  times render as the muted placeholder. Between two stops the line keeps
+  filling by the share of the running interval already gone (core's
+  `elapsedShare`). It renders on the wall, on the aurora
   and with the scene absent. The Today slide keeps the full list for readers
   who prefer the simpler look, and its district selector stays in the footer,
   within thumb reach. The slide is a surface for future additions
   (for example the nearest mosque); the simplified view leaves that room
   without adding them yet.
-- **Summary backdrop.** The card is a wall split across two bands. The top 70%
+- **Summary backdrop.** It belongs to the deck, stands still behind the slides,
+  and fades with a drag: full on the summary, gone on the others. Its drift pauses
+  while it is hidden or a slide is moving, and it is not built until the summary
+  is on screen or near. It is a wall split across two bands. The top 70%
   is a matte peach cement texture that carries the text; the bottom 30% is a
   glazed Islamic tile pattern. It is a Three.js scene (TresJS) with PBR
   materials: the cement uses `MeshStandardMaterial` and the tiles
@@ -356,9 +362,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - **Summary menu.** The dashboard never shows the deck footer. Instead a
   floating menu button sits on the hand-mode side and opens a dock over the
   card holding the same footer the other slides use (district selector, share,
-  settings). Escape closes the dock, and so does leaving the summary slide by
-  swipe or dot. The button is absent on the other slides, which keep their
-  inline footer.
+  settings). Escape or a tap outside closes the dock and returns focus to the
+  button; opening it moves focus inside. Leaving the summary slide by swipe or
+  dot closes it too. The button and the other slides' footer
+  cross-fade in place as the deck moves.
 - **Keep screen on.** The dock carries a **keep screen on** toggle, offered
   only where the Screen Wake Lock API exists. Turning it on requests a screen
   wake lock so the phone does not sleep while the dashboard is on show;
@@ -367,23 +374,28 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   re-requested when the page becomes visible again. A refused request leaves
   the preference stored and the UI quiet. The toggle carries `aria-pressed` and
   a single label; while on it is marked primary.
-- **Today (`/today`)** is the daily page exactly as it was: the phase-aware
-  list, the current-entry highlight, the countdown, the passed-entry note and
-  the loading/offline status.
+- **Today (`/today`)** opens with the day heading: the weekday, large and
+  start-aligned, with both dates and the loading/offline status under it. Below
+  it is the one strong card, in the solid accent colour: the current entry
+  and its time, a bar for the share of its interval already gone, then the next
+  entry with its time and countdown. The other entries of the day strip follow
+  as a timeline in time order, without boxes or rules: passed ones dimmed, the
+  next one marked and labelled, later ones plain. The entry leading the card is
+  not repeated in the timeline. The data-source link closes the page.
 - **Weekly (`/week`)** is a table of one Monday-first week, transposed: prayer
   entries down the y axis and the week's days across the x axis, so a whole
-  week reads without scrolling sideways. Today's column is highlighted and the
-  current entry is marked in it.
+  week reads without scrolling sideways. It has no box and no rules. Today is one
+  soft rounded column with its date in a solid accent circle; the current entry is
+  a solid accent pill; past days are muted.
 - Each day column's header carries the Hijri day of the month in brackets
   under the Masihi day, e.g. `22` over `(12)` (the full Hijri date is the
   tooltip). A line under the table names the Hijri month or months the week
   covers once each, with the year (`Hijri: Jamadilakhir – Rejab 1448`). The
   source's Hijri date is used, with the Umm al-Qura calendar as the fallback;
   Arabic-script locales show it in their own script and digits.
-- The weekly table steps one week at a time from the stepper in the slide's
-  header row, beside the **all prayer times** shortcut (an icon alone below
-  22rem), and returns to this week; a step never leaves the slide. The slide has
-  no second bar under the table. Its rows hug their content, capped at 3.75rem,
+- The weekly slide's heading is its week, with quiet arrows after it that step
+  one week at a time; the title itself returns to this week. A step never leaves the slide.
+  **All prayer times** is a plain link under the table. Rows are capped at 3.5rem,
   and its text scales with the width up to 0.95rem, so a desktop column is not
   12px type.
 - The slide header names the week it shows (for example `2 Nov – 8 Nov`).
@@ -472,8 +484,6 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   the app running is out of scope until a push backend exists.
 - The toggle reflects the browser permission state: unsupported and blocked are
   shown as disabled/labelled states.
-- The duration to the next entry renders in the primary colour when 15 minutes
-  or less remain.
 
 ### Tasbih
 
@@ -859,7 +869,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   motion (`--dur-fast`, `--dur-base`, `--ease-out`), stacking
   (`--z-header|popover|banner|fab|sheet`) and elevation (`--elev-1`, `--shadow`).
   `prefers-reduced-motion` shortens every transition and animation globally.
-- Touch targets: step buttons, chips and menu items are at least 2.25rem; the
+- `--accent-text` is the accent used as text: the accent itself in dark mode,
+  darkened towards `--fg` in light mode. `--primary` is for fills and borders,
+  never for text on a surface.
+- `.skeleton` is the one loading placeholder block; a table loads as skeleton
+  rows of its own row height, with the loading text kept for assistive tech.
+- Touch targets: page dots and banner actions are 2.75rem; step buttons, chips and menu items are at least 2.25rem; the
   sheet's items 2.75rem.
 - The basmalah has its own `Basmalah` font face, the Naskh Regular subset to
   its glyphs (about 9 KB), so Malay and English readers never download the full
@@ -871,6 +886,33 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The current entry's accent bar is one logical `border-inline-start`, so it
   needs no right-to-left override.
 
+### Motion
+
+- Motion explains a change: where a slide came from, what opened, what was
+  counted. It is never decoration on its own.
+- Movement uses `transform` and `opacity`, with the duration tokens
+  (`--dur-fast` for state, `--dur-base` for surfaces, `--dur-slow` for slides
+  and progress) and `--ease-out`. The page dot's pill is the one exception.
+- Only four things loop: the wall's drift (and the aurora), spinners, skeletons,
+  and the next stop's ring in the last 15 minutes before it.
+- With the night light off, the flat bands behind the wall darken too, so the
+  light text reads before the scene arrives or without it.
+- The home deck moves by hand, not by View Transition: the slides follow the
+  finger 1:1 and settle on a spring with no bounce in under half a second, while
+  the backdrop, top bar and footer stay put and fade.
+- The first slide of a visit brings its blocks up one after another, once.
+- Every other page change cross-fades through the browser's View Transitions. A
+  browser without them swaps at once.
+- Menus, the dock, scrims, the share menu and banners share the `sheet`, `pop`
+  and `fade` transitions in `theme.css`; they leave faster than they arrive, and
+  a leaving surface takes no taps.
+- When the current entry changes, the summary's hero name swaps in place. The 3D
+  wall fades in over its CSS bands once its base textures have loaded.
+- Every tasbih count presses the main key, whichever way it was counted; a
+  milestone adds one ring.
+- Under `prefers-reduced-motion` none of this moves: page changes are instant and
+  every animation and transition ends at once.
+
 ### Components (atomic design)
 
 - Atoms/molecules are pure and prop-driven (prayer name, time text, district
@@ -881,7 +923,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Every atom, molecule and organism ships with Storybook stories covering
   default, loading, error and edge values. Stories double as tests via `play`
   functions run headless in CI.
-- The summary's wall stories opt into the real client-only slot
+- The wall's stories (`HomeBackdrop`) opt into the real client-only slot
   (`parameters.clientOnly`), so the Three.js scene mounts in the browser test
   instead of only its CSS fallback. `WallMorning` and `WallNight` pin the
   scene's light with a fixed `hour`, so the sun and moon looks are identical on
@@ -915,6 +957,21 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 ## Acceptance criteria
 
+- [ ] While a finger drags, the slide and its neighbour follow it and the backdrop
+      and top bar stay still; a short slow drag springs back, a flick turns, and
+      a second swipe counts while the first is settling.
+- [ ] A dot tap and the arrow keys use the same movement; reduced motion swaps at
+      once. Nothing in a slide off screen can take focus.
+- [ ] Moving between slides does not rebuild the wall.
+- [ ] Each page dot is a 44px target with a visible focus ring.
+- [ ] A tap outside the summary dock closes it and returns focus to its button.
+- [ ] A tap on the scrim closes the page menu's sheet.
+- [ ] Accent-coloured text reaches 4.5:1 on its surface in both themes for the
+      default palette.
+- [ ] The weekly and monthly tables load as skeleton rows, and assistive tech
+      still hears the loading text.
+- [ ] The day strip's line moves on between stops as the interval passes.
+- [ ] Every tasbih count presses the main key.
 - [ ] Loading renders the eight named entries for the default district with
       placeholder times, Imsak and Dhuha included.
 - [ ] From Asar the list shows the four remaining prayers plus tomorrow's Imsak
@@ -936,12 +993,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       `id`, `scope` and `start_url` of `/`, so Add to Home Screen from `/`
       installs a full-screen app.
 - [ ] A horizontal swipe moves to the next/previous slide and wraps at both
-      ends; swiping over the district selector or the table does not navigate.
-- [ ] `/`, `/today` and `/week` are separate routes, so analytics
+      ends; swiping over the district selector does not navigate.
+- [ ] `/`, `/today` and `/week` are separate addresses, so analytics
       records three separate pages.
-- [ ] The summary's hero is the next entry with its time and countdown; the
-      running entry is a chip under it carrying the passed-entry note while
-      that window is open.
+- [ ] The summary's hero is the current entry with its time; the next entry and
+      its countdown sit on a line under it. Before the day's first entry the
+      next one is the hero.
 - [ ] The summary's day strip lists the daily list's entries in time order:
       before Subuh today's Imsak and Subuh come first, and from Asar tomorrow's
       Imsak and Subuh end it. Passed, running and next stops are marked, and
@@ -980,11 +1037,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       by day.
 - [ ] The summary shows the reader's chosen district, translated, near the
       weekday and date.
-- [ ] The summary is always full screen, with its card the whole viewport and
-      the basmalah then the page dots at its own top, in the same order and
-      place as the other slides; there is no fullscreen action to toggle.
-- [ ] On the daily and weekly slides the basmalah comes first, then the page
-      dots, then the data-source note.
+- [ ] The basmalah then the page dots sit in the same place on every slide, and
+      the summary is always full screen.
+- [ ] Today's card leads with the current entry and names the next one with its
+      countdown; the timeline leaves the current one out; the slide closes with the data-source
+      link.
 - [ ] The summary settings offer **Background** (Wall / Aurora), default Wall,
       and the choice survives a reload with the first paint already using it.
 - [ ] The background choice appears only in the summary dock, not on the other
@@ -1072,27 +1129,20 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] The data source link renders at the top of the page, small and muted.
 - [ ] The chosen district survives a reload.
 - [ ] The chosen locale survives a reload.
-- [ ] The current entry renders highlighted with a current marker; exactly one
-      row is highlighted at a time.
-- [ ] The next entry appears once as a card with a countdown line, its name and
-      time on the next line, and an interval progress bar, placed between the
-      current entry and the following one.
-- [ ] The next entry's name and time use the same type size as every other row.
+- [ ] Exactly one entry leads on each slide, and the summary and Today always name
+      the same one.
 - [ ] Choosing a district updates the times and the address even when the page
       was opened with a different `?district=` link, and the choice survives a
       reload.
 - [ ] From midnight until Subuh the day's Imsak and Subuh sit at the bottom of
       the list.
-- [ ] For 20 minutes after an entry that entry's row shows how long ago it
-      passed in place of the countdown, and Imsak is skipped.
+- [ ] For 20 minutes after an entry the lead shows how long ago it began beside
+      the countdown's line, and Imsak is skipped.
 - [ ] The loading / updating / offline status renders under the dates.
-- [ ] Only the countdown line turns primary with 15 minutes or less remaining;
-      the entry's name and time are never highlighted.
-- [ ] The progress bar sits above the countdown line.
+- [ ] The next entry's line is emphasised with 15 minutes or less remaining.
 - [ ] Revalidating shows the spinner and updating hint in the separator above
       the card.
 - [ ] Next day's Imsak and Subuh are separated by a dashed divider.
-- [ ] The duration turns the primary colour with 15 minutes or less remaining.
 - [ ] Enabling notifications requests permission and persists the choice.
 - [ ] Notifications fire at each prayer and 15 minutes before; syuruk never
       notifies.
@@ -1367,3 +1417,14 @@ None published. Consumes core and the Data port.
 - 2026-12-22 — the summary leads with the next entry, shows the running one as
   a "Now" chip, and gains a day strip of the daily list in time order. The
   Today slide and its footer district selector stay as they are.
+- 2026-12-24 — motion: directional slide turns, animated menus, dock, banners
+  and hero, a wall that fades in, a day strip that fills continuously, and a
+  tasbih key that presses. Fixes: 44px page dots with a focus ring, the dock and
+  the page menu close on an outside tap, `--accent-text` for readable accent text
+  in light mode, skeleton tables, and the week's dates shown whole on a phone.
+- 2026-12-24 — the home redrawn, clean and minimal: a deck that follows the finger
+  over a still backdrop and top bar (this replaces the directional turns above),
+  Today as one accent card and a timeline, a Weekly table without boxes, and a
+  summary with one large hero. Arrow keys turn the deck.
+- 2026-12-24 — the current entry leads on the summary and on Today's card, with the
+  next one and its countdown under it; both notes may show at once.

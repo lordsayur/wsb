@@ -15,7 +15,24 @@
 
       <circle class="side-key" cx="95" cy="182" r="24" />
       <circle class="side-key" cx="205" cy="182" r="24" />
-      <circle class="main-key" cx="150" cy="282" r="62" />
+      <!-- Keyed by the beat, so every count replays the press from the start,
+           whichever way it came: the key, the page or the keyboard. -->
+      <circle
+        v-if="milestone"
+        :key="`ring-${beat}`"
+        class="milestone-ring"
+        cx="150"
+        cy="282"
+        r="62"
+      />
+      <circle
+        :key="`key-${beat}`"
+        class="main-key"
+        :class="{ pressed: beat > 0 }"
+        cx="150"
+        cy="282"
+        r="62"
+      />
     </svg>
 
     <button
@@ -55,13 +72,20 @@
 // the page (or a composable); this only renders and emits.
 import TasbihDisplay from '../molecules/TasbihDisplay.vue'
 
-defineProps<{
-  digits: string[]
-  label: string
-  incrementLabel: string
-  decrementLabel: string
-  resetLabel: string
-}>()
+withDefaults(
+  defineProps<{
+    digits: string[]
+    label: string
+    incrementLabel: string
+    decrementLabel: string
+    resetLabel: string
+    /** Goes up by one with each count, and presses the main key. */
+    beat?: number
+    /** The latest count landed on the notification step. */
+    milestone?: boolean
+  }>(),
+  { beat: 0, milestone: false },
+)
 
 const emit = defineEmits<{ increment: []; decrement: []; reset: [] }>()
 </script>
@@ -106,6 +130,35 @@ const emit = defineEmits<{ increment: []; decrement: []; reset: [] }>()
   stroke: color-mix(in srgb, var(--fg) 26%, transparent);
   stroke-width: 2;
   transition: fill 0.12s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.main-key.pressed {
+  animation: key-press var(--dur-base) var(--ease-out);
+}
+.milestone-ring {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: milestone 0.7s var(--ease-out);
+}
+@keyframes key-press {
+  30% {
+    transform: scale(0.93);
+  }
+}
+@keyframes milestone {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.35);
+    opacity: 0;
+  }
 }
 .device-button {
   position: absolute;

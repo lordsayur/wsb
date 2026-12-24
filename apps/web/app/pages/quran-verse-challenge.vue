@@ -10,7 +10,7 @@ import {
 import AyahReader from '~/components/organisms/AyahReader.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import AyahSetup from '~/components/organisms/AyahSetup.vue'
-import RevealChip from '~/components/molecules/RevealChip.vue'
+import PageShell from '~/components/atoms/PageShell.vue'
 import { useAyahAudio } from '~/composables/useAyahAudio'
 import { useQuran } from '~/composables/useQuran'
 import { surahDisplay } from '~/utils/quran'
@@ -88,6 +88,27 @@ const revealedAyah = computed(() =>
   current.value ? formatNumber(current.value.ayah, locale.value) : '',
 )
 
+const revealItems = computed(() => [
+  {
+    kind: 'juz' as const,
+    label: t('ayat.revealJuz'),
+    value: t('ayat.revealedJuz', { juz: revealedJuz.value }),
+    icon: 'lucide:layers',
+  },
+  {
+    kind: 'surah' as const,
+    label: t('ayat.revealSurah'),
+    value: t('ayat.revealedSurah', { surah: revealedSurah.value }),
+    icon: 'lucide:book-open',
+  },
+  {
+    kind: 'ayah' as const,
+    label: t('ayat.revealAyah'),
+    value: t('ayat.revealedAyah', { ayah: revealedAyah.value }),
+    icon: 'lucide:hash',
+  },
+])
+
 const countLabel = computed(() =>
   t('ayat.count', {
     count: formatNumber(count.value, locale.value),
@@ -102,140 +123,90 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="page">
-    <main class="content">
-      <PageHeader
-        :title="t('ayat.title')"
-        :intro="phase === 'setup' ? t('ayat.intro') : ''"
+  <PageShell>
+    <PageHeader
+      :title="t('ayat.title')"
+      :intro="phase === 'setup' ? t('ayat.intro') : ''"
+    />
+
+    <AyahSetup
+      v-if="phase === 'setup'"
+      :scope-label="t('ayat.scope')"
+      :all-label="t('ayat.whole')"
+      :juz-label="t('ayat.juz')"
+      :from-label="t('ayat.from')"
+      :to-label="t('ayat.to')"
+      :surah-label="t('ayat.surah')"
+      :search-placeholder="t('ayat.search')"
+      :start-label="t('ayat.start')"
+      :empty-label="t('ayat.searchEmpty')"
+      :empty-reason="t('ayat.empty')"
+      :count-label="countLabel"
+      :attribution-label="t('ayat.attribution')"
+      :attribution-name="QURAN_ATTRIBUTION.source"
+      :attribution-url="QURAN_ATTRIBUTION.url"
+      :disabled="rangeEmpty"
+      :locale="locale"
+      :index="index"
+      :scope="draft"
+      :juz-max-value="JUZ_COUNT"
+      @select-scope="draft = $event"
+      @start="startReading"
+    />
+
+    <template v-else>
+      <AyahReader
+        :texts="texts"
+        :shown="shown"
+        :revealed="hints"
+        :audio-index="audioActive"
+        :audio-status="audioStatus"
+        :play-label="t('ayat.play')"
+        :pause-label="t('ayat.pause')"
+        :reveal-text-label="t('ayat.revealText')"
+        :audio-error-label="t('ayat.audioError')"
+        :reveals="revealItems"
+        :reveals-label="t('ayat.reveals')"
+        :passage-label="t('ayat.passage')"
+        :ayah-label="t('ayat.ayahLabel')"
+        :next-label="t('ayat.next')"
+        :new-ayah-label="t('ayat.new')"
+        :change-filter-label="t('ayat.changeFilter')"
+        :end-label="t('ayat.end')"
+        :unavailable-label="t('state.unavailable')"
+        :retry-label="t('action.retry')"
+        :loading="loading"
+        :unavailable="failed"
+        :at-end="atEnd"
+        @next="next"
+        @reveal="reveal"
+        @new-ayah="newVerse"
+        @change-filter="openFilter"
+        @retry="retry"
+        @toggle-audio="playRow"
+        @reveal-text="revealText"
       />
 
-      <AyahSetup
-        v-if="phase === 'setup'"
-        :scope-label="t('ayat.scope')"
-        :all-label="t('ayat.whole')"
-        :juz-label="t('ayat.juz')"
-        :from-label="t('ayat.from')"
-        :to-label="t('ayat.to')"
-        :surah-label="t('ayat.surah')"
-        :search-placeholder="t('ayat.search')"
-        :start-label="t('ayat.start')"
-        :empty-label="t('ayat.searchEmpty')"
-        :empty-reason="t('ayat.empty')"
-        :count-label="countLabel"
-        :attribution-label="t('ayat.attribution')"
-        :attribution-name="QURAN_ATTRIBUTION.source"
-        :attribution-url="QURAN_ATTRIBUTION.url"
-        :disabled="rangeEmpty"
-        :locale="locale"
-        :index="index"
-        :scope="draft"
-        :juz-max-value="JUZ_COUNT"
-        @select-scope="draft = $event"
-        @start="startReading"
-      />
-
-      <template v-else>
-        <AyahReader
-          :texts="texts"
-          :shown="shown"
-          :revealed="hints"
-          :audio-index="audioActive"
-          :audio-status="audioStatus"
-          :play-label="t('ayat.play')"
-          :pause-label="t('ayat.pause')"
-          :reveal-text-label="t('ayat.revealText')"
-          :audio-error-label="t('ayat.audioError')"
-          :juz-label="t('ayat.revealedJuz', { juz: revealedJuz })"
-          :surah-label="t('ayat.revealedSurah', { surah: revealedSurah })"
-          :ayah-number-label="t('ayat.revealedAyah', { ayah: revealedAyah })"
-          :passage-label="t('ayat.passage')"
-          :ayah-label="t('ayat.ayahLabel')"
-          :next-label="t('ayat.next')"
-          :new-ayah-label="t('ayat.new')"
-          :change-filter-label="t('ayat.changeFilter')"
-          :end-label="t('ayat.end')"
-          :unavailable-label="t('state.unavailable')"
-          :retry-label="t('action.retry')"
-          :loading="loading"
-          :unavailable="failed"
-          :at-end="atEnd"
-          @next="next"
-          @new-ayah="newVerse"
-          @change-filter="openFilter"
-          @retry="retry"
-          @toggle-audio="playRow"
-          @reveal-text="revealText"
-        />
-
-        <div class="reveals" role="group" :aria-label="t('ayat.reveals')">
-          <RevealChip
-            :label="t('ayat.revealJuz')"
-            :value="t('ayat.revealedJuz', { juz: revealedJuz })"
-            icon="lucide:layers"
-            :revealed="hints.juz"
-            :disabled="loading || failed"
-            @reveal="reveal('juz')"
-          />
-          <RevealChip
-            :label="t('ayat.revealSurah')"
-            :value="t('ayat.revealedSurah', { surah: revealedSurah })"
-            icon="lucide:book-open"
-            :revealed="hints.surah"
-            :disabled="loading || failed"
-            @reveal="reveal('surah')"
-          />
-          <RevealChip
-            :label="t('ayat.revealAyah')"
-            :value="t('ayat.revealedAyah', { ayah: revealedAyah })"
-            icon="lucide:hash"
-            :revealed="hints.ayah"
-            :disabled="loading || failed"
-            @reveal="reveal('ayah')"
-          />
-        </div>
-
-        <p class="attribution">
-          {{ t('ayat.attribution') }}:
-          <a :href="QURAN_ATTRIBUTION.url" target="_blank" rel="noopener noreferrer">
-            {{ QURAN_ATTRIBUTION.source }}
-          </a>
-          ·
-          {{ t('ayat.recitation', { reciter: AYAH_AUDIO_ATTRIBUTION.reciter }) }}:
-          <a :href="AYAH_AUDIO_ATTRIBUTION.url" target="_blank" rel="noopener noreferrer">
-            {{ AYAH_AUDIO_ATTRIBUTION.source }}
-          </a>
-        </p>
-      </template>
-    </main>
-  </div>
+      <p class="attribution">
+        {{ t('ayat.attribution') }}:
+        <a :href="QURAN_ATTRIBUTION.url" target="_blank" rel="noopener noreferrer">
+          {{ QURAN_ATTRIBUTION.source }}
+        </a>
+        ·
+        {{ t('ayat.recitation', { reciter: AYAH_AUDIO_ATTRIBUTION.reciter }) }}:
+        <a :href="AYAH_AUDIO_ATTRIBUTION.url" target="_blank" rel="noopener noreferrer">
+          {{ AYAH_AUDIO_ATTRIBUTION.source }}
+        </a>
+      </p>
+    </template>
+  </PageShell>
 </template>
 
 <style scoped>
-.page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  justify-content: center;
-  padding: 0 1rem 1rem;
-}
-.content {
-  width: 100%;
-  max-width: 42rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding-bottom: 2rem;
-  padding-top: 1rem;
-}
-.reveals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
 .attribution {
   margin: 0;
   font-size: 0.7rem;
-  opacity: 0.55;
+  color: var(--muted);
   text-align: center;
 }
 </style>

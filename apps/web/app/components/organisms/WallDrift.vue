@@ -24,6 +24,8 @@ const props = defineProps<{
    *  recycles once it has genuinely scrolled out of frame. */
   visibleWidth: number
   reducedMotion?: boolean
+  /** Holds the drift: the wall is hidden, or a slide is being dragged. */
+  paused?: boolean
 }>()
 
 const { invalidate } = useTres()
@@ -82,8 +84,16 @@ function stop() {
 onMounted(() => {
   layOut()
   invalidate()
-  if (!props.reducedMotion) start()
+  if (!props.reducedMotion && !props.paused) start()
 })
+
+watch(
+  () => props.paused,
+  (paused) => {
+    if (paused || props.reducedMotion) stop()
+    else start()
+  },
+)
 
 // A rotation or a resize changes how wide a unit is; re-lay the pool out at
 // its new spacing immediately, or the units drift apart or overlap until the

@@ -68,6 +68,8 @@ export interface PrayerProgress {
   minutesToNext: number
   /** Seconds from now to the next entry; 0..86399. */
   secondsToNext: number
+  /** How far the running entry has gone towards the next; 0..1, 0 before the first. */
+  elapsedShare: number
 }
 
 /** Minutes before a prayer when a reminder is due. */
@@ -194,6 +196,7 @@ export function prayerProgress(
       next: PRAYER_ORDER[0]!,
       minutesToNext: 0,
       secondsToNext: 0,
+      elapsedShare: 0,
     }
   }
 
@@ -204,11 +207,16 @@ export function prayerProgress(
 
   const nextEntry = ordered[(currentIndex + 1) % ordered.length]!
   const secondsToNext = wrapSeconds(nextEntry.minutes * 60 - nowSeconds)
+  const currentEntry = ordered[currentIndex]
+  const interval = currentEntry
+    ? wrapSeconds((nextEntry.minutes - currentEntry.minutes) * 60)
+    : 0
   return {
     current: currentIndex === -1 ? null : ordered[currentIndex]!.prayer,
     next: nextEntry.prayer,
     minutesToNext: Math.floor(secondsToNext / 60),
     secondsToNext,
+    elapsedShare: interval > 0 ? 1 - secondsToNext / interval : 0,
   }
 }
 

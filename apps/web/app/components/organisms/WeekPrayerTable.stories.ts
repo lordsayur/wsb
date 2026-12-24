@@ -88,7 +88,8 @@ export const Default: Story = {
 export const Loading: Story = {
   args: { state: 'loading', rows: [], columns: [] },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText('Memuatkan…')).toBeVisible()
+    await expect(within(canvasElement).getByRole('status')).toHaveTextContent('Memuatkan…')
+    await expect(canvasElement.querySelectorAll('.skeleton').length).toBeGreaterThan(5)
   },
 }
 

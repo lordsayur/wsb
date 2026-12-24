@@ -3,12 +3,14 @@
     <button
       v-for="page in pages"
       :key="page.id"
+      ref="dots"
       type="button"
       class="dot"
       :class="{ 'is-current': page.id === modelValue }"
       :aria-label="page.label"
       :aria-current="page.id === modelValue ? 'page' : undefined"
       :aria-pressed="page.id === modelValue"
+      :style="{ '--on': page.id === modelValue ? 1 : 0 }"
       @click="emit('update:modelValue', page.id)"
     >
       <span class="visually-hidden">{{ page.label }}</span>
@@ -19,14 +21,32 @@
 <script setup lang="ts">
 // specs/web/spec.md — molecule: one dot per home slide; tapping selects and
 // the current slide is marked for assistive tech.
+import { ref } from 'vue'
+
 export interface PageOption {
   id: string
   label: string
 }
 
-defineProps<{ pages: PageOption[]; modelValue: string; label: string }>()
+defineProps<{
+  pages: PageOption[]
+  modelValue: string
+  label: string
+}>()
 
 const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
+
+const dots = ref<HTMLElement[]>([])
+
+/** How much of each slide shows, 0..1: the pill stretches between dots as a
+ *  drag moves. Drawn straight to the DOM, once a frame. */
+function paint(shares: number[]) {
+  dots.value.forEach((dot, index) =>
+    dot.style.setProperty('--on', String(shares[index] ?? 0)),
+  )
+}
+
+defineExpose({ paint })
 </script>
 
 <style scoped>
@@ -34,27 +54,35 @@ const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.6rem;
   /* The dots follow the surface they sit on: the deck's chrome uses the
      theme's accent, the summary's overlay sets its own on the wall. */
   --dot-color: var(--primary);
 }
+/* The button is the 44px target; the visible dot is drawn inside it. The
+   negative margin keeps the taller target from spreading the chrome apart. */
 .dot {
-  width: 0.6rem;
-  height: 0.6rem;
+  display: grid;
+  place-items: center;
+  /* 44px each, overlapping nothing: the row stays compact by its small dots. */
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-block: -1.05rem;
   padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--dot-color);
+  border: 0;
+  border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
-  transition: background 0.15s ease-out, transform 0.15s ease-out;
-  /* Visible dot stays small; the hit area meets the touch target minimum. */
-  outline: 0.55rem solid transparent;
-  outline-offset: 0;
-  box-sizing: content-box;
 }
-.dot.is-current {
+.dot::before {
+  content: '';
+  inline-size: calc(0.4rem + 1rem * var(--on));
+  block-size: 0.4rem;
+  border-radius: var(--radius-pill);
   background: var(--dot-color);
-  transform: scale(1.25);
+  opacity: calc(0.35 + 0.65 * var(--on));
+}
+.dot:focus-visible {
+  outline-color: var(--dot-color);
+  outline-offset: -0.5rem;
 }
 </style>

@@ -520,7 +520,7 @@ textarea {
   align-items: center;
   gap: 0.3rem;
   font-size: 0.85rem;
-  color: var(--primary);
+  color: var(--accent-text);
 }
 .message {
   margin: 0;
@@ -530,6 +530,6 @@ textarea {
   color: var(--danger);
 }
 .success {
-  color: var(--primary);
+  color: var(--accent-text);
 }
 </style>

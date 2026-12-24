@@ -35,12 +35,22 @@ export function usePullToRefresh(onRefresh: () => void) {
     if (refreshing.value || event.touches.length !== 1) return
     if (interactive(event.target)) return
     if (window.scrollY > 0) return
+    // A slide that has been scrolled goes back to its top first.
+    const scroller =
+      event.target instanceof Element ? event.target.closest('[data-scroll]') : null
+    if (scroller && scroller.scrollTop > 0) return
     startY = event.touches[0]!.clientY
     tracking = true
   }
 
   function onTouchMove(event: TouchEvent) {
     if (!tracking) return
+    // The home deck claimed this touch as a sideways drag.
+    if (event.defaultPrevented) {
+      tracking = false
+      pull.value = 0
+      return
+    }
     const distance = pullDistance(event.touches[0]!.clientY - startY)
     if (distance <= 0) {
       pull.value = 0

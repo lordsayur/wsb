@@ -34,23 +34,36 @@ const emit = defineEmits<{ reveal: [] }>()
 
 <style scoped>
 .reveal-chip {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2rem;
-  padding: 0 0.7rem;
+  justify-content: center;
+  gap: 0.3rem;
+  /* Room for two lines, so revealing a value never moves the page. */
+  min-block-size: 4.25rem;
+  padding: var(--space-2);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: center;
   color: var(--fg);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   cursor: pointer;
+}
+.text {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.reveal-chip :deep(svg) {
+  color: var(--muted);
 }
 .reveal-chip:disabled {
   cursor: default;
 }
 .reveal-chip.revealed {
+  font-weight: 600;
   background: color-mix(in srgb, var(--primary) 18%, transparent);
   border-color: color-mix(in srgb, var(--primary) 45%, transparent);
 }

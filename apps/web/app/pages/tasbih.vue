@@ -53,9 +53,15 @@ function onStepInput(event: Event) {
   step.value = clampStep(Number((event.target as HTMLInputElement).value))
 }
 
+/** Each count presses the device's key, wherever the tap landed. */
+const beat = ref(0)
+const milestone = ref(false)
+
 function increment() {
   count.value = incrementCount(count.value)
-  if (isMilestone(count.value, step.value)) {
+  beat.value += 1
+  milestone.value = isMilestone(count.value, step.value)
+  if (milestone.value) {
     vibrate(MILESTONE_VIBRATION)
     void notifyMilestone()
     return
@@ -146,6 +152,8 @@ useSeoMeta({
       <div class="device-slot">
         <TasbihCounter
           :digits="digits"
+          :beat="beat"
+          :milestone="milestone"
           :label="t('tasbih.label', { count: formatted })"
           :increment-label="t('tasbih.increment')"
           :decrement-label="t('tasbih.decrement')"

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { expect, fn, userEvent, within } from '@storybook/test'
+import { expect, fn, userEvent, waitFor, within } from '@storybook/test'
 import AppFooter from './AppFooter.vue'
 
 // specs/web/spec.md — organism: district + menu controls.
@@ -117,9 +117,7 @@ export const MenuOpen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
-    await expect(
-      canvas.getByRole('menuitem', { name: 'Tetapan' }),
-    ).toBeVisible()
+    await waitFor(() => expect(canvas.getByRole('menuitem', { name: 'Tetapan' })).toBeVisible())
     await expect(
       canvas.getByRole('menuitem', { name: 'Platform lain' }),
     ).toBeVisible()
@@ -150,7 +148,7 @@ export const SettingsOpen: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Tetapan' }))
-    await expect(canvas.getByText('Bahasa')).toBeVisible()
+    await waitFor(() => expect(canvas.getByText('Bahasa')).toBeVisible())
     await expect(canvas.getByRole('button', { name: 'Gelap' })).toBeVisible()
     await expect(canvas.getByText('Format masa')).toBeVisible()
     await expect(
@@ -183,7 +181,7 @@ export const SwitchBackground: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Tetapan' }))
-    await expect(canvas.getByText('Latar belakang')).toBeVisible()
+    await waitFor(() => expect(canvas.getByText('Latar belakang')).toBeVisible())
     await userEvent.click(canvas.getByRole('button', { name: 'Aurora' }))
     await expect(args['onUpdate:background']).toHaveBeenCalledWith('aurora')
   },
@@ -374,10 +372,10 @@ export const KeyboardEscapeClosesAndRestoresFocus: Story = {
     const canvas = within(canvasElement)
     const button = canvas.getByRole('button', { name: 'Menu' })
     await userEvent.click(button)
-    await expect(canvas.getByRole('menuitem', { name: 'Tetapan' })).toBeVisible()
+    await waitFor(() => expect(canvas.getByRole('menuitem', { name: 'Tetapan' })).toBeVisible())
     await userEvent.keyboard('{Escape}')
     await expect(button).toHaveFocus()
-    await expect(canvas.queryByRole('menu')).toBeNull()
+    await waitFor(() => expect(canvas.queryByRole('menu')).toBeNull())
   },
 }
 
@@ -397,7 +395,7 @@ export const UnreadNotifications: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     const item = canvas.getByRole('menuitem', { name: /Notifikasi/ })
-    await expect(item).toBeVisible()
+    await waitFor(() => expect(item).toBeVisible())
     await expect(item).toHaveTextContent('Ada notifikasi belum dibaca')
   },
 }

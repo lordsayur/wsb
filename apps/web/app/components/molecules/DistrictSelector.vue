@@ -55,22 +55,22 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
   flex: 1 1 auto;
   min-width: 0;
   font: inherit;
-  font-size: clamp(0.7rem, 3.2vw, 0.85rem);
+  font-size: clamp(0.7rem, 3.1vw, 0.85rem);
   line-height: 1.05;
   white-space: nowrap;
-  padding: 0 var(--space-3);
+  padding: 0 clamp(0.3rem, 1.9vw, var(--space-3));
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--fg);
+  color: var(--muted);
   cursor: pointer;
   text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .district-selector button.active {
-  background: var(--primary);
-  color: var(--primary-fg);
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+  color: var(--fg);
   font-weight: 700;
 }
 </style>

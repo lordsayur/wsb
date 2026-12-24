@@ -21,9 +21,10 @@ defineProps<{ label: string; name: string; url: string }>()
   justify-content: center;
   gap: 0.25rem;
   font-size: 0.7rem;
-  opacity: 0.55;
+  color: var(--muted);
 }
 a {
+  color: inherit;
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;

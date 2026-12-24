@@ -3,6 +3,16 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.40 — 2026-12-24
+
+- Home, Today and Week have a new clean look: the prayer time you are in now leads on Home and on Today's one bold card, with the next prayer and its countdown right under it and a timeline of the day, and Week is an open table with today standing out
+- Swiping now moves the page with your finger, with the next page right beside it, while the wall and the top bar stay still; the arrow keys work too
+- Menus, banners and the summary panel open and close smoothly
+- The day strip on Home fills gradually towards the next prayer, and the wall fades in
+- Easier to use: bigger page dots, tap outside to close the summary panel and the page menu, readable highlight text in light mode, loading placeholders for the tables, and full week dates on phones
+- Quran verse challenge fits one screen: the verse takes the free space, the reveal buttons are three equal tiles that show the answer in place, and the page scrolls on short phones instead of cutting off
+- The tasbih key presses with every count, with a ring when you reach your notify step
+
 ## 4.0.0-beta.39 — 2026-12-22
 
 - Home leads with the next prayer and its countdown, shows the running one as a Now chip, and adds a day strip of every prayer time; the Today page stays

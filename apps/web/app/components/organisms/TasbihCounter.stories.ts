@@ -54,3 +54,18 @@ export const Reset: Story = {
     await expect(args.onReset).toHaveBeenCalledTimes(1)
   },
 }
+
+export const PressedByACount: Story = {
+  args: { digits: ['0', '0', '0', '1'], beat: 1 },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.main-key')).toHaveClass('pressed')
+    await expect(canvasElement.querySelector('.milestone-ring')).toBeNull()
+  },
+}
+
+export const Milestone: Story = {
+  args: { digits: ['0', '1', '0', '0'], beat: 100, milestone: true },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.milestone-ring')).not.toBeNull()
+  },
+}

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   DEFAULT_DISTRICT,
@@ -12,14 +12,16 @@ import {
   formatTime,
   formatWeekday,
 } from '@wsb/core'
-import { MORA_PAGE_URL } from '@wsb/data/mora'
 import BasmalahText from '~/components/atoms/BasmalahText.vue'
 import AppFooter from '~/components/organisms/AppFooter.vue'
+import HomeBackdrop from '~/components/organisms/HomeBackdrop.vue'
+import SummarySlide from '~/components/slides/SummarySlide.vue'
+import TodaySlide from '~/components/slides/TodaySlide.vue'
+import WeekSlide from '~/components/slides/WeekSlide.vue'
 import NightLightControls from '~/components/molecules/NightLightControls.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
-import SourceNote from '~/components/molecules/SourceNote.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
-import { provideHomeDeck, type HomeRow, type HomeStripStop } from '~/composables/useHomeDeck'
+import { provideHomeDeck, type HomeEntry, type HomeStripStop } from '~/composables/useHomeDeck'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePrayerNotifications } from '~/composables/usePrayerNotifications'
 import { usePrayerTimes } from '~/composables/usePrayerTimes'
@@ -28,21 +30,29 @@ import { usePwaUpdate } from '~/composables/usePwaUpdate'
 import { usePullToRefresh } from '~/composables/usePullToRefresh'
 import { useSettings, type NightLightSetting } from '~/composables/useSettings'
 import { useSharePrayerTimes } from '~/composables/useSharePrayerTimes'
-import { useSwipe } from '~/composables/useSwipe'
+import { useSlidePager } from '~/composables/useSlidePager'
 import { useWakeLock } from '~/composables/useWakeLock'
 import { useTheme } from '~/composables/useTheme'
-import { stepHomeSlide, homeSlideFromPath, homeSlidePath } from '~/utils/homeSlides'
+import {
+  HOME_SLIDES,
+  homeSlideFromPath,
+  homeSlidePath,
+  slidePlace,
+  slideShare,
+  stepHomeSlide,
+  type HomeSlide,
+} from '~/utils/homeSlides'
 import { parseDistrict, prayerTimesLink, queryValue } from '~/utils/query'
 import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
 import { DEFAULT_WALL_BOUNDS, defaultNightLightOn, wallLight } from '~/utils/background'
 
-// specs/web/spec.md — the home deck: one layout owns the day's data, the
-// footer and the swipe, and three separate routes render its slides. Because
-// each slide is a route, analytics counts them apart; the address mirrors the
-// slide and the last one is remembered in a cookie.
+// specs/web/spec.md — the home deck: one layout owns the day's data, the chrome
+// that stays still (backdrop, top bar, footer) and the track its three slides
+// move on. `/`, `/today` and `/week` are addresses of the same page, so a turn
+// remounts nothing while analytics still counts the slides apart.
 const route = useRoute()
 const router = useRouter()
-const { t, locale, locales, setLocale } = useI18n()
+const { t, locale, locales, localeProperties, setLocale } = useI18n()
 
 const { theme, setMode, setPalette, setCustom } = useTheme()
 const {
@@ -70,9 +80,12 @@ const nightLightOptions = computed(() => [
  *  default schedule, are both Brunei-local regardless of where the reader's
  *  device thinks it is. Computed once here, not per-page, since every page
  *  shares one HomeDeckContext. */
-const nowMinutes = ref(bruneiNow().minutes)
+// Shared state, so the browser first agrees with the page it was sent and then
+// moves to its own time; otherwise an older page keeps its night colours by day.
+const nowMinutes = useState('deck-now', () => bruneiNow().minutes)
 let wallClock = 0
 onMounted(() => {
+  nowMinutes.value = bruneiNow().minutes
   wallClock = window.setInterval(() => (nowMinutes.value = bruneiNow().minutes), 60_000)
 })
 onBeforeUnmount(() => window.clearInterval(wallClock))
@@ -194,19 +207,102 @@ watch(
   },
 )
 
-const slide = computed(() => homeSlideFromPath(route.path))
+// --- The deck: which slide is current, and what a drag paints ---
 
-function goSlide(delta: number) {
-  const next = stepHomeSlide(slide.value, delta)
-  if (next === slide.value) return
-  void router.replace({ path: homeSlidePath(next), query: route.query })
+const slide = ref<HomeSlide>(homeSlideFromPath(route.path))
+/** The slide this visit opened on; only its content rises in. */
+const firstSlide = slide.value
+/** Slides built so far. The others wait for an idle moment, or a drag. */
+const built = reactive(new Set<HomeSlide>([firstSlide]))
+/** The wall is heavy, so it is only built once Home is on screen or near. */
+const backdropWanted = ref(firstSlide === 'summary')
+const deckMoving = ref(false)
+
+const mainEl = ref<HTMLElement | null>(null)
+const trackEl = ref<HTMLElement | null>(null)
+const backdropEl = ref<HTMLElement | null>(null)
+const topEl = ref<HTMLElement | null>(null)
+const footEl = ref<HTMLElement | null>(null)
+const dotsEl = ref<InstanceType<typeof PageIndicator> | null>(null)
+
+/** 1 when the next slide is on the right, -1 in a right-to-left locale. */
+const direction = computed(() => (localeProperties.value.dir === 'rtl' ? -1 : 1))
+
+function fadeTo(el: HTMLElement | null, share: number) {
+  if (!el) return
+  // Empty at rest: an opacity would trap the footer's sheets in its own layer.
+  el.style.opacity = share === 1 ? '' : String(share)
+  el.style.visibility = share > 0 ? 'visible' : 'hidden'
 }
+
+/** Draws the deck with the track `shift` slide widths to the right of rest. */
+function paintDeck(shift: number) {
+  const along = shift * direction.value
+  const shares = HOME_SLIDES.map((id) => slideShare(slidePlace(id, slide.value), along))
+  const home = shares[0]!
+  if (trackEl.value) {
+    trackEl.value.style.transform = shift ? `translate3d(${shift * 100}%, 0, 0)` : ''
+  }
+  topEl.value?.style.setProperty('--home-share', String(home))
+  fadeTo(backdropEl.value, home)
+  fadeTo(fabEl.value, home)
+  fadeTo(footEl.value, 1 - home)
+  dotsEl.value?.paint(shares)
+}
+
+function buildAll() {
+  for (const id of HOME_SLIDES) built.add(id)
+}
+
+/** Our own address changes; the slide is already right when they land. */
+let mirroring = 0
+
+const pager = useSlidePager({
+  width: () => mainEl.value?.clientWidth ?? window.innerWidth,
+  paint: paintDeck,
+  moving(moving) {
+    deckMoving.value = moving
+    if (!moving) return
+    buildAll()
+    backdropWanted.value = true
+  },
+  async turned(side) {
+    slide.value = stepHomeSlide(slide.value, side * direction.value)
+    await nextTick()
+    mirroring += 1
+    void router
+      .replace({ path: homeSlidePath(slide.value), query: route.query })
+      .finally(() => (mirroring -= 1))
+  },
+})
 
 function goToSlide(id: string) {
-  const next = stepHomeSlide(id, 0)
-  if (next === slide.value) return
-  void router.replace({ path: homeSlidePath(next), query: route.query })
+  void pager.turn(() => (slidePlace(id, slide.value) * direction.value) as -1 | 0 | 1)
 }
+
+// Back, Forward or a link: show that slide at once.
+const stopRouteHook = router.afterEach((to) => {
+  if (mirroring) return
+  const id = HOME_SLIDES.find((item) => homeSlidePath(item) === to.path)
+  if (!id || id === slide.value) return
+  slide.value = id
+  built.add(id)
+  if (id === 'summary') backdropWanted.value = true
+  void nextTick(() => paintDeck(0))
+})
+onBeforeUnmount(stopRouteHook)
+
+watch(direction, () => void nextTick(() => paintDeck(0)))
+
+onMounted(() => {
+  paintDeck(0)
+  // Once the day is on screen, ready the neighbours for the first swipe.
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(buildAll, { timeout: 4_000 })
+  } else {
+    setTimeout(buildAll, 1_500)
+  }
+})
 
 const { copied: shareCopied, share } = useSharePrayerTimes(
   () => baseEntries.value,
@@ -242,15 +338,6 @@ const languageOptions = computed(() =>
   ),
 )
 
-const displayRows = computed<HomeRow[]>(() =>
-  rows.value.map((row) => ({
-    prayer: row.prayer,
-    label: t(`prayer.${row.prayer}`),
-    time: row.time,
-    current: row.current,
-  })),
-)
-
 const strip = computed<HomeStripStop[]>(() =>
   stripRows.value.map((stop) => ({
     prayer: stop.prayer,
@@ -259,6 +346,8 @@ const strip = computed<HomeStripStop[]>(() =>
     state: stop.state,
   })),
 )
+
+const elapsedShare = computed(() => progress.value.elapsedShare)
 
 const weekday = computed(() => formatWeekday(date.value, locale.value))
 
@@ -319,35 +408,38 @@ const passedNote = computed(() => {
   return t('prayer.passed', { duration })
 })
 
-const countdownKey = computed(() =>
-  passedNote.value ? '' : progress.value.next,
-)
-
-const passedKey = computed(() => (passed.value ? passed.value.prayer : ''))
-
-const nextName = computed(() => t(`prayer.${progress.value.next}`))
-const nextTime = computed(
-  () =>
-    displayRows.value.find((row) => row.prayer === progress.value.next)?.time ??
-    '',
-)
-
-/** The running entry, for the dashboard's hero. Empty before today's first. */
-const currentName = computed(() =>
-  progress.value.current ? t(`prayer.${progress.value.current}`) : '',
-)
-const currentTime = computed(() => {
+/** The running entry; null before the day's first one. */
+const currentEntry = computed<HomeEntry | null>(() => {
   const prayer = progress.value.current
-  if (!prayer) return ''
+  if (!prayer) return null
   const entry = entries.value.find((item) => item.prayer === prayer)
-  return entry ? formatTime(entry.minutes, locale.value, timeFormat.value) : ''
+  return {
+    prayer,
+    label: t('home.currentLabel'),
+    name: t(`prayer.${prayer}`),
+    time: entry ? formatTime(entry.minutes, locale.value, timeFormat.value) : '',
+    note: passed.value?.prayer === prayer ? passedNote.value : '',
+  }
 })
+
+const nextEntry = computed<HomeEntry>(() => ({
+  prayer: progress.value.next,
+  label: t('home.nextLabel'),
+  name: t(`prayer.${progress.value.next}`),
+  time: rows.value.find((row) => row.prayer === progress.value.next)?.time ?? '',
+  note: nextCountdown.value,
+}))
+
+// specs/web/spec.md — the running entry leads on Home and Today, with the next
+// one under it. With nothing running yet, the next one leads alone.
+const lead = computed(() => currentEntry.value ?? nextEntry.value)
+const upNext = computed(() => (currentEntry.value ? nextEntry.value : null))
 
 /** The slides, in swipe order, named for the page indicator. */
 const slidePages = computed(() => [
-  { id: 'summary', label: t('home.summaryTitle') },
-  { id: 'today', label: t('home.todayTitle') },
-  { id: 'week', label: t('home.weekTitle') },
+  { id: 'summary' as const, label: t('home.summaryTitle') },
+  { id: 'today' as const, label: t('home.todayTitle') },
+  { id: 'week' as const, label: t('home.weekTitle') },
 ])
 
 function chooseLocale(code: string) {
@@ -398,14 +490,31 @@ function openFeedback() {
 // specs/web/spec.md — the dashboard always fills the screen: its card is the
 // whole viewport and the deck chrome lives inside it, so the dots sit under the
 // basmalah exactly as they do on the other slides. A floating menu button opens
-// a dock with the district selector and the settings menu. Escape closes it.
+// a dock with the district selector and the settings menu. Escape or a tap
+// outside closes it; focus moves in on open and back to the button on close.
 const fsMenu = ref(false)
+const fabEl = ref<HTMLButtonElement | null>(null)
+const dockEl = ref<HTMLElement | null>(null)
 
 const { supported: wakeLockSupported, enabled: keepAwake, toggle: toggleKeepAwake, hydrate: hydrateWakeLock } =
   useWakeLock()
 
 function toggleDock() {
-  fsMenu.value = !fsMenu.value
+  if (fsMenu.value) {
+    closeDock()
+    return
+  }
+  fsMenu.value = true
+  void nextTick(() =>
+    dockEl.value
+      ?.querySelector<HTMLElement>('button:not([disabled]):not([tabindex="-1"])')
+      ?.focus({ preventScroll: true }),
+  )
+}
+
+function closeDock() {
+  fsMenu.value = false
+  fabEl.value?.focus({ preventScroll: true })
 }
 
 watch(slide, () => {
@@ -417,23 +526,13 @@ provideHomeDeck({
   date,
   dates,
   weekday,
-  entries,
-  currentName,
-  currentTime,
-  nextName,
-  nextTime,
-  nextCountdown,
+  lead,
+  upNext,
   nextSoon,
-  displayRows,
   strip,
-  countdownKey,
-  passedKey,
-  passedNote,
+  elapsedShare,
   dayStatus,
   dayBusy,
-  pages: slidePages,
-  goTo: goToSlide,
-  nightLightOn,
   nightUnlit,
 })
 
@@ -521,15 +620,24 @@ const footerHandlers = {
   toggleNotifications: toggleNotifications,
 }
 
-const rootEl = ref<HTMLElement | null>(null)
-const { offset: dragOffset } = useSwipe(
-  { right: () => goSlide(-1), left: () => goSlide(1) },
-  () => rootEl.value,
-)
+/** Where an arrow key already means something else. */
+const ARROW_OWNERS =
+  'input, select, textarea, dialog, [role="menu"], [role="listbox"], [role="radiogroup"], [role="region"], [role="dialog"]'
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || !fsMenu.value) return
-  fsMenu.value = false
+  // A menu open inside the dock takes its own Escape first.
+  if (event.defaultPrevented) return
+  if (event.key === 'Escape' && fsMenu.value) {
+    closeDock()
+    return
+  }
+  // specs/web/spec.md — the arrow keys turn the deck towards their own side.
+  const side = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+  if (!side || fsMenu.value) return
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.target instanceof Element && event.target.closest(ARROW_OWNERS)) return
+  event.preventDefault()
+  void pager.turn(() => side)
 }
 
 onMounted(async () => {
@@ -561,56 +669,81 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     </div>
 
     <div
-      ref="rootEl"
       class="layout"
-      :class="{ 'is-full': slide === 'summary' }"
+      :class="`at-${slide}`"
       :style="{ transform: pull ? `translateY(${pull}px)` : undefined }"
     >
       <a class="skip-link" href="#main">{{ t('a11y.skipToContent') }}</a>
 
-      <!-- specs/web/spec.md — the summary card is the whole screen and carries
-           its own basmalah and page dots, so the deck's chrome is skipped there.
-           The other slides read basmalah, dots, then the data-source note. -->
-      <template v-if="slide !== 'summary'">
-        <BasmalahText class="basmalah" />
+      <!-- specs/web/spec.md — the still layer: the backdrop, the top bar and the
+           footer never move with a slide, they fade with it. -->
+      <div ref="backdropEl" class="backdrop-layer">
+        <HomeBackdrop
+          v-if="backdropWanted"
+          :background="background"
+          :bounds="wallBounds"
+          :night-light-on="nightLightOn"
+          :night-unlit="nightUnlit"
+          :paused="deckMoving || slide !== 'summary'"
+        />
+      </div>
 
+      <header
+        ref="topEl"
+        class="top on-backdrop"
+        :class="{
+          'is-wall': background === 'wall',
+          'night-unlit': background === 'wall' && nightUnlit,
+        }"
+      >
+        <BasmalahText class="basmalah" />
         <PageIndicator
+          ref="dotsEl"
           :label="t('home.pages')"
           :pages="slidePages"
           :model-value="slide"
           @update:model-value="goToSlide"
         />
+      </header>
 
-        <SourceNote
-          :label="t('source.label')"
-          :name="t('source.name')"
-          :url="MORA_PAGE_URL"
-        />
-      </template>
-
-      <div
-        id="main"
-        class="deck"
-        :style="{
-          transform: dragOffset ? `translateX(${dragOffset}px)` : undefined,
-          transition: dragOffset ? 'none' : undefined,
-        }"
-        tabindex="-1"
-      >
+      <main id="main" ref="mainEl" class="deck" tabindex="-1">
         <!-- specs/web/spec.md — times come from the device cache and the
-             network, never SSR, so the slide paints after hydration. -->
+             network, never SSR, so the slides paint after hydration. -->
         <ClientOnly>
-          <slot />
+          <div ref="trackEl" class="track">
+            <section
+              v-for="page in slidePages"
+              :key="page.id"
+              class="slide"
+              :class="[`slide-${page.id}`, { 'is-arriving': page.id === firstSlide }]"
+              :style="{ '--place': slidePlace(page.id, slide) * direction }"
+              :aria-label="page.label"
+              :inert="page.id !== slide"
+              data-scroll
+            >
+              <template v-if="built.has(page.id)">
+                <SummarySlide v-if="page.id === 'summary'" />
+                <TodaySlide v-else-if="page.id === 'today'" />
+                <WeekSlide v-else />
+              </template>
+            </section>
+          </div>
         </ClientOnly>
+      </main>
+      <slot />
+
+      <div ref="footEl" class="foot" :inert="slide === 'summary'">
+        <AppFooter v-bind="footerProps" v-on="footerHandlers" />
       </div>
 
       <button
-        v-if="slide === 'summary'"
+        ref="fabEl"
+        :inert="slide !== 'summary'"
         type="button"
         class="fs-fab"
         :class="{ open: fsMenu }"
         :aria-label="t('action.menu')"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         :aria-expanded="fsMenu"
         :aria-controls="fsMenu ? 'fs-dock' : undefined"
         @click="toggleDock"
@@ -618,45 +751,53 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <Icon :name="fsMenu ? 'lucide:x' : 'lucide:settings'" aria-hidden="true" />
       </button>
 
-      <div
-        v-if="slide === 'summary' && fsMenu"
-        id="fs-dock"
-        class="fs-dock"
-        role="menu"
-        :aria-label="t('action.menu')"
-      >
-        <AppFooter v-bind="footerProps" v-on="footerHandlers" show-background />
-        <!-- The summary's own settings: they live in the dock, one tap from the
-             gear, not inside the footer's Settings panel. -->
-        <NightLightControls
-          class="fs-night"
-          :label="t('nightLight.label')"
-          :night-light="nightLightDisplay"
-          :options="nightLightOptions"
-          @update:night-light="setNightLight"
+      <Transition name="fade">
+        <div
+          v-if="slide === 'summary' && fsMenu"
+          class="fs-scrim"
+          data-no-swipe
+          aria-hidden="true"
+          @click="closeDock"
         />
-        <div v-if="wakeLockSupported" class="fs-actions">
-          <button
-            type="button"
-            class="fs-action"
-            :class="{ on: keepAwake }"
-            :aria-pressed="keepAwake"
-            @click="toggleKeepAwake"
-          >
-            <Icon
-              :name="keepAwake ? 'lucide:sun' : 'lucide:sun-dim'"
-              aria-hidden="true"
-            />
-            <span>{{ t('home.keepAwake') }}</span>
-          </button>
+      </Transition>
+      <Transition name="pop">
+        <div
+          v-if="slide === 'summary' && fsMenu"
+          id="fs-dock"
+          ref="dockEl"
+          class="fs-dock"
+          role="dialog"
+          data-no-swipe
+          :aria-label="t('action.menu')"
+        >
+          <AppFooter v-bind="footerProps" v-on="footerHandlers" show-background />
+          <!-- The summary's own settings: they live in the dock, one tap from the
+               gear, not inside the footer's Settings panel. -->
+          <NightLightControls
+            class="fs-night"
+            :label="t('nightLight.label')"
+            :night-light="nightLightDisplay"
+            :options="nightLightOptions"
+            @update:night-light="setNightLight"
+          />
+          <div v-if="wakeLockSupported" class="fs-actions">
+            <button
+              type="button"
+              class="fs-action"
+              :class="{ on: keepAwake }"
+              :aria-pressed="keepAwake"
+              @click="toggleKeepAwake"
+            >
+              <Icon
+                :name="keepAwake ? 'lucide:sun' : 'lucide:sun-dim'"
+                aria-hidden="true"
+              />
+              <span>{{ t('home.keepAwake') }}</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </Transition>
 
-      <AppFooter
-        v-if="slide !== 'summary'"
-        v-bind="footerProps"
-        v-on="footerHandlers"
-      />
 
       <UpdatePrompt
         :show="needRefresh"
@@ -676,28 +817,97 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   height: 100dvh;
 }
 .layout {
-  height: 100%;
-  max-width: 32rem;
-  margin: 0 auto;
-  /* Clear the notch and the home bar; the footer is the last thing down there. */
-  padding: calc(var(--space-5) + var(--safe-top))
-    calc(var(--space-5) + var(--safe-right))
-    calc(var(--space-5) + var(--safe-bottom))
-    calc(var(--space-5) + var(--safe-left));
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  position: relative;
+  block-size: 100%;
+  /* The still chrome's heights; the slides sit between them. */
+  --top-h: calc(var(--safe-top) + 5.25rem);
+  --foot-h: calc(var(--safe-bottom) + var(--control-h) + var(--space-6));
+  --edge: clamp(var(--space-4), 5.4vw, var(--space-6));
   overflow: hidden;
+  touch-action: pan-y pinch-zoom;
   transition: transform var(--dur-fast) var(--ease-out);
 }
-/* The summary card is the whole screen: no deck padding, no chrome above it. */
-.layout.is-full {
-  max-width: none;
-  padding: 0;
-  gap: 0;
+.backdrop-layer {
+  position: absolute;
+  inset: 0;
 }
-.basmalah {
-  flex: none;
+.top {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: var(--z-header);
+  block-size: var(--top-h);
+  padding-block-start: calc(var(--safe-top) + var(--space-3));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  /* Only its controls take a touch. */
+  pointer-events: none;
+  --home-share: 0;
+}
+.at-summary .top {
+  --home-share: 1;
+}
+.top > * {
+  pointer-events: auto;
+}
+.top .basmalah {
+  color: color-mix(in srgb, var(--summary-muted) calc(var(--home-share) * 100%), var(--muted));
+}
+.top .page-indicator {
+  --dot-color: color-mix(
+    in srgb,
+    var(--summary-strong) calc(var(--home-share) * 100%),
+    var(--primary)
+  );
+}
+.deck {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.deck:focus {
+  outline: none;
+}
+.track {
+  block-size: 100%;
+  will-change: transform;
+}
+.slide {
+  position: absolute;
+  inset-block: var(--top-h) var(--foot-h);
+  /* The neighbours wait one screen to either side. */
+  left: calc(var(--place) * 100%);
+  inline-size: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-inline: max(
+    calc(var(--edge) + var(--safe-left)),
+    calc(50% - var(--measure-deck) / 2)
+  );
+}
+/* specs/web/spec.md — Home's words end where the wall's fixture band begins. */
+.slide-summary {
+  inset-block-end: 30%;
+  padding-block-end: var(--space-5);
+}
+.foot {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding: 0 max(calc(var(--edge) + var(--safe-right)), calc(50% - var(--measure-deck) / 2))
+    calc(var(--safe-bottom) + var(--space-4));
+}
+/* Before hydration, as the drag will leave them (see paintDeck). */
+.at-summary .foot,
+.layout:not(.at-summary) > .fs-fab,
+.layout:not(.at-summary) > .backdrop-layer {
+  visibility: hidden;
 }
 .skip-link {
   position: absolute;
@@ -716,16 +926,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 .skip-link:focus-visible {
   translate: 0 0;
-}
-.deck {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.18s ease-out;
-}
-.deck:focus {
-  outline: none;
 }
 .pull-indicator {
   position: fixed;
@@ -782,6 +982,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background: color-mix(in srgb, var(--primary) 20%, var(--surface));
 }
 
+/* Outside the dock a tap closes it; the menu button stays above the scrim. */
+.fs-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-fab) - 1);
+  background: rgb(0 0 0 / 35%);
+}
+
 /* The docked footer: the real controls, so district and settings stay in reach. */
 .fs-dock {
   position: fixed;
@@ -829,26 +1037,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 }
 .fs-action.on {
   border-color: color-mix(in srgb, var(--primary) 60%, transparent);
-  color: var(--primary);
+  color: var(--accent-text);
 }
 
+/* A short, wide screen: the chrome gives way to the times. */
 @media (max-height: 480px) {
   .layout {
-    padding: calc(var(--space-3) + var(--safe-top))
-      calc(var(--space-3) + var(--safe-right))
-      calc(var(--space-3) + var(--safe-bottom))
-      calc(var(--space-3) + var(--safe-left));
-    gap: var(--space-2);
+    --top-h: calc(var(--safe-top) + 3.6rem);
+    --edge: var(--space-5);
   }
-}
-/* specs/web/spec.md — desktop: the deck keeps a centred reading measure instead
-   of stretching the phone layout across the monitor; the summary stays
-   full-bleed through `.is-full`. */
-@media (min-width: 768px) {
-  .layout {
-    max-width: var(--measure-deck);
-    padding: var(--space-6);
-    gap: var(--space-4);
+  .top {
+    padding-block-start: var(--safe-top);
+    gap: 0;
   }
 }
 </style>

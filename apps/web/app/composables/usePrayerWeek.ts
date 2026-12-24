@@ -36,6 +36,8 @@ export interface WeekColumn {
   /** The full Hijri date, for the cell's tooltip. */
   hijriFull: string
   today: boolean
+  /** Before today, so the table can quiet it. */
+  past?: boolean
 }
 
 export interface WeekCell {
@@ -138,6 +140,7 @@ export function usePrayerWeek(
         hijriDay: hijri.day,
         hijriFull: `${hijri.day} ${hijri.month} ${hijri.year}`,
         today: date === today.value,
+        past: date < today.value,
       }
     }),
   )
@@ -170,19 +173,17 @@ export function usePrayerWeek(
     const months = [...new Set(dates.value.map(monthOf))]
     const loaded: LoadedDay[] = []
     let any = false
-    let anyStale = false
     for (const month of months) {
       const result = repo.peekMonth(month, district())
       if (result?.status !== 'ok') continue
       any = true
-      anyStale ||= result.stale
       for (const day of result.days) loaded.push(day)
     }
     if (!any) return false
     days.value = loaded
-    // Same rule as the network path, so cache and revalidate agree.
-    stale.value =
-      anyStale || dates.value.some((date) => !loaded.some((d) => d.date === date))
+    // "Offline" is the network read's conclusion, never the cache's: a week not
+    // fully cached yet is only still loading.
+    stale.value = false
     state.value = 'ready'
     return true
   }
@@ -220,6 +221,8 @@ export function usePrayerWeek(
       if (state.value !== 'ready') {
         state.value = 'unavailable'
         days.value = []
+      } else {
+        stale.value = true
       }
       return
     }

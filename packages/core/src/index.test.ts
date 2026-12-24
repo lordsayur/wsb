@@ -327,6 +327,7 @@ describe('prayerProgress', () => {
       next: 'imsak',
       minutesToNext: 41,
       secondsToNext: 41 * 60,
+      elapsedShare: 0,
     })
   })
 
@@ -358,7 +359,19 @@ describe('prayerProgress', () => {
       next: 'asar',
       minutesToNext: 3 * 60 + 15,
       secondsToNext: (3 * 60 + 15) * 60,
+      elapsedShare: 0,
     })
+  })
+
+  it('reports how far the running entry has gone, across midnight too', () => {
+    // Zuhur 12:05 to Asar 15:20: halfway is 13:42:30.
+    expect(
+      prayerProgress(entries, (13 * 60 + 42) * 60 + 30).elapsedShare,
+    ).toBeCloseTo(0.5)
+    // Isyak 19:20 to Imsak 04:41 is 561 minutes; 23:00 is 220 in.
+    expect(prayerProgress(entries, 23 * 60 * 60).elapsedShare).toBeCloseTo(
+      220 / 561,
+    )
   })
 
   it('reports seconds remaining under a minute', () => {

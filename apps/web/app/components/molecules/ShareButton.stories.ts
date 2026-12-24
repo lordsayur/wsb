@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { expect, fn, userEvent, within } from '@storybook/test'
+import { expect, fn, userEvent, waitFor, within } from '@storybook/test'
 import ShareButton from './ShareButton.vue'
 
 // specs/web/spec.md — molecule: tap shares formatted, hold offers raw.
@@ -74,6 +74,6 @@ export const KeyboardOpensMenu: Story = {
     ).toHaveFocus()
     await userEvent.keyboard('{Escape}')
     await expect(button).toHaveFocus()
-    await expect(canvas.queryByRole('menu')).toBeNull()
+    await waitFor(() => expect(canvas.queryByRole('menu')).toBeNull())
   },
 }

@@ -123,7 +123,7 @@ function copyCommand() {
   padding: 0.15rem 0.5rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--primary);
-  color: var(--primary);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 .description {
@@ -196,7 +196,7 @@ function copyCommand() {
 }
 .action.secondary {
   background: transparent;
-  color: var(--primary);
+  color: var(--accent-text);
   border: 1px solid var(--primary);
 }
 .action.disabled {
