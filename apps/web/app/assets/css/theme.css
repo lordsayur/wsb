@@ -365,21 +365,76 @@ a {
   --summary-muted: var(--muted);
   --summary-accent: var(--accent-text);
 }
-/* Dark text over the light cement, in both themes. */
-.on-backdrop.is-wall {
-  /* slop-ok: matched to the wall photograph, not the theme */
-  --summary-fg: #3a2a1e;
-  --summary-strong: #2f2116;
-  --summary-muted: rgb(47 33 22 / 84%);
-  --summary-accent: #6e330a;
-}
-/* The night light off turns the cement moonlit, and the text light. */
-.on-backdrop.is-wall.night-unlit {
-  /* slop-ok: matched to the wall photograph, not the theme */
-  --summary-fg: #eef1fb;
+/* Words over each pattern: its own light and dark ink. */
+.on-backdrop.is-lattice {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #f4ecda;
   --summary-strong: #ffffff;
-  --summary-muted: rgb(238 241 251 / 78%);
-  --summary-accent: #bdd3ff;
+  --summary-muted: #d3d1bf;
+  --summary-accent: #ffcb74;
+}
+:root[data-theme='light'] .on-backdrop.is-lattice {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #39352d;
+  --summary-strong: #211e18;
+  --summary-muted: #524c41;
+  --summary-accent: #6f450a;
+}
+.on-backdrop.is-tenunan {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #efe5c9;
+  --summary-strong: #fff8e0;
+  --summary-muted: #b9ae8f;
+  --summary-accent: #f0c95f;
+}
+:root[data-theme='light'] .on-backdrop.is-tenunan {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #23402f;
+  --summary-strong: #12301f;
+  --summary-muted: #5a6a57;
+  --summary-accent: #0f6a45;
+}
+.on-backdrop.is-kipas {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #e9eef2;
+  --summary-strong: #ffffff;
+  --summary-muted: #a9b8c4;
+  --summary-accent: #f1c879;
+}
+:root[data-theme='light'] .on-backdrop.is-kipas {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #33363a;
+  --summary-strong: #1b1e22;
+  --summary-muted: #565d63;
+  --summary-accent: #775509;
+}
+.on-backdrop.is-mosaic {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #f3ecdc;
+  --summary-strong: #ffffff;
+  --summary-muted: #cfdad2;
+  --summary-accent: #f6cf78;
+}
+:root[data-theme='light'] .on-backdrop.is-mosaic {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #2c2a24;
+  --summary-strong: #1d1c17;
+  --summary-muted: #4b483e;
+  --summary-accent: #0b5a55;
+}
+.on-backdrop.is-zellij {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #f8e6d2;
+  --summary-strong: #ffffff;
+  --summary-muted: #dcc0a8;
+  --summary-accent: #ffc76b;
+}
+:root[data-theme='light'] .on-backdrop.is-zellij {
+  /* slop-ok: matched to the drawing, not the palette */
+  --summary-fg: #3d1e10;
+  --summary-strong: #331709;
+  --summary-muted: #4a2917;
+  --summary-accent: #073f4a;
 }
 
 /* specs/web/spec.md — the dashboard is always the whole screen, so nothing in

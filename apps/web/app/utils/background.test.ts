@@ -1,24 +1,44 @@
 import { describe, expect, it } from 'vitest'
 import {
+  BACKGROUNDS,
   DEFAULT_BACKGROUND,
-  defaultNightLightOn,
   isBackgroundStyle,
-  railRepeats,
+  mosaicLayout,
+  patternTile,
+  readBackground,
   wallLight,
 } from './background'
 
-// specs/web/spec.md — the summary backdrop's sun/moon cycle and texture cover.
+// specs/web/spec.md — the summary backdrop's choice, tile size and sun/moon cycle.
 describe('background choice', () => {
-  it('defaults to the wall and accepts only the two looks', () => {
-    expect(DEFAULT_BACKGROUND).toBe('wall')
-    expect(isBackgroundStyle('wall')).toBe(true)
-    expect(isBackgroundStyle('aurora')).toBe(true)
+  it('defaults to the star screen and accepts only the six looks', () => {
+    expect(DEFAULT_BACKGROUND).toBe('lattice')
+    expect(BACKGROUNDS).toHaveLength(6)
+    for (const look of BACKGROUNDS) expect(isBackgroundStyle(look)).toBe(true)
     expect(isBackgroundStyle('video')).toBe(false)
     expect(isBackgroundStyle(undefined)).toBe(false)
   })
+
+  it('reads a saved choice, and the old photographed wall as its redrawing', () => {
+    expect(readBackground('mosaic')).toBe('mosaic')
+    expect(readBackground('wall')).toBe('zellij')
+    expect(readBackground('gone')).toBe('lattice')
+  })
 })
 
-describe('wall light', () => {
+describe('pattern tile', () => {
+  it('fills the band and keeps the drawing\'s shape', () => {
+    expect(patternTile('tenunan', 270)).toEqual({ width: 260, height: 270 })
+    expect(patternTile('tenunan', 324).height).toBe(324)
+    expect(patternTile('tenunan', 324).width).toBeCloseTo(312)
+  })
+
+  it('crops on a low band instead of shrinking away', () => {
+    expect(patternTile('kipas', 117).height).toBe(216)
+  })
+})
+
+describe('band light', () => {
   // A representative day: syuruk 6:00, asar 15:30, maghrib 18:15, subuh 5:00.
   const bounds = {
     syuruk: 6 * 60,
@@ -59,7 +79,7 @@ describe('wall light', () => {
     expect(wallLight(bounds.asar - 1, bounds).position[0]).toBeGreaterThan(0)
   })
 
-  it('keeps the body above the wall all day', () => {
+  it('keeps the body above the band all day', () => {
     for (let minute = 0; minute < 1440; minute += 30) {
       expect(wallLight(minute, bounds).position[1]).toBeGreaterThan(0)
     }
@@ -79,41 +99,27 @@ describe('wall light', () => {
   })
 })
 
-describe('default night light', () => {
-  // syuruk 6:00, asar 15:30, maghrib 18:15, subuh 5:00.
-  const bounds = {
-    syuruk: 6 * 60,
-    asar: 15 * 60 + 30,
-    maghrib: 18 * 60 + 15,
-    subuh: 5 * 60,
-  }
-
-  it('is on from maghrib (through isyak) until 10pm', () => {
-    expect(defaultNightLightOn(bounds.maghrib, bounds)).toBe(true)
-    expect(defaultNightLightOn(20 * 60, bounds)).toBe(true) // isyak-ish
-    expect(defaultNightLightOn(22 * 60 - 1, bounds)).toBe(true)
+describe('mosaic layout', () => {
+  it('gives a phone nearly its whole width for the words, with no side bands', () => {
+    const wall = mosaicLayout(375, 667)
+    expect(wall.panel.right - wall.panel.left).toBe(363)
+    expect(wall.sides).toBe(false)
   })
 
-  it('is off from 10pm until subuh', () => {
-    expect(defaultNightLightOn(22 * 60, bounds)).toBe(false)
-    expect(defaultNightLightOn(0, bounds)).toBe(false)
-    expect(defaultNightLightOn(bounds.subuh - 1, bounds)).toBe(false)
+  it('climbs the vine up both sides once there is room beside the panel', () => {
+    const wall = mosaicLayout(1440, 900)
+    expect(wall.sides).toBe(true)
+    expect(wall.panel.left).toBeGreaterThan(wall.frieze)
+    expect(wall.panel.left).toBe(1440 - wall.panel.right)
   })
 
-  it('is back on from subuh', () => {
-    expect(defaultNightLightOn(bounds.subuh, bounds)).toBe(true)
-    expect(defaultNightLightOn(bounds.subuh + 30, bounds)).toBe(true)
+  it('ends the panel where the text share ends', () => {
+    expect(mosaicLayout(390, 800).panel.bottom).toBeCloseTo(560)
+  })
+
+  it('lowers the arch on a phone lying on its side', () => {
+    expect(mosaicLayout(844, 390).panel.spring).toBeLessThan(
+      mosaicLayout(390, 844).panel.spring,
+    )
   })
 })
-
-describe('rail repeats', () => {
-  it('repeats a grain strip along a long board, one tile per grain length', () => {
-    expect(railRepeats(12, 1.2)).toBe(10)
-  })
-
-  it('never asks for a fraction of a repeat', () => {
-    expect(railRepeats(0.4, 1.2)).toBe(1)
-    expect(railRepeats(4.7, 1.2)).toBe(4)
-  })
-})
-

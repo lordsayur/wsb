@@ -10,11 +10,12 @@ export const RADIUS_STEPS = [
   ['xl', 14],
 ]
 
-/** Files whose colours are matched to the wall photographs, not the theme. */
+/** Files whose colours are matched to the pattern drawings, not the theme. */
 export const PHYSICAL_COLOUR_FILES = [
   'apps/web/app/components/organisms/SummaryBackdrop.vue',
-  'apps/web/app/components/organisms/WallScene.vue',
-  'apps/web/app/components/organisms/WallParallax.vue',
+  'apps/web/app/components/organisms/MosaicScene.vue',
+  'apps/web/app/components/organisms/PatternScene.vue',
+  'apps/web/app/components/organisms/PatternLight.vue',
   'apps/web/app/components/organisms/HomeSummary.vue',
 ]
 

@@ -1,6 +1,18 @@
 {
-  "version": "4.0.0-beta.40",
+  "version": "4.0.0-beta.41",
   "entries": [
+    {
+      "version": "4.0.0-beta.41",
+      "date": "2026-12-24",
+      "changes": [
+        "Home has five new backgrounds: Star screen (after Balai Khazanah Islam, the default), Woven cloth (kain tenunan in gold thread), Ceiling fans (after Jame' Asr mosque), Mosaic (gold, marble and the air muleh vine) and Zellige tiles, our first tile wall redrawn with true ten-point stars; Aurora is still there",
+        "Choose your background and switch dark mode right in Home's gear panel",
+        "The settings menu on Home is no longer cut off on tablets and computers",
+        "Each one has its own light and dark look, and it really shines as a light moves over it and follows your finger",
+        "The light still follows the prayer times, so the night light switch is no longer needed and is gone",
+        "Home's day strip now fits very short phones without scrolling"
+      ]
+    },
     {
       "version": "4.0.0-beta.40",
       "date": "2026-12-24",

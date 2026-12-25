@@ -5,7 +5,6 @@ import {
   DEFAULT_DISTRICT,
   DISTRICTS,
   NEXT_SOON_MINUTES,
-  bruneiNow,
   durationParts,
   durationUnits,
   formatNumber,
@@ -18,7 +17,6 @@ import HomeBackdrop from '~/components/organisms/HomeBackdrop.vue'
 import SummarySlide from '~/components/slides/SummarySlide.vue'
 import TodaySlide from '~/components/slides/TodaySlide.vue'
 import WeekSlide from '~/components/slides/WeekSlide.vue'
-import NightLightControls from '~/components/molecules/NightLightControls.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
 import { provideHomeDeck, type HomeEntry, type HomeStripStop } from '~/composables/useHomeDeck'
@@ -28,7 +26,8 @@ import { usePrayerTimes } from '~/composables/usePrayerTimes'
 import { usePwaInstall } from '~/composables/usePwaInstall'
 import { usePwaUpdate } from '~/composables/usePwaUpdate'
 import { usePullToRefresh } from '~/composables/usePullToRefresh'
-import { useSettings, type NightLightSetting } from '~/composables/useSettings'
+import BackgroundControls from '~/components/molecules/BackgroundControls.vue'
+import { useSettings } from '~/composables/useSettings'
 import { useSharePrayerTimes } from '~/composables/useSharePrayerTimes'
 import { useSlidePager } from '~/composables/useSlidePager'
 import { useWakeLock } from '~/composables/useWakeLock'
@@ -44,7 +43,7 @@ import {
 } from '~/utils/homeSlides'
 import { parseDistrict, prayerTimesLink, queryValue } from '~/utils/query'
 import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
-import { DEFAULT_WALL_BOUNDS, defaultNightLightOn, wallLight } from '~/utils/background'
+import { BACKGROUNDS, DEFAULT_WALL_BOUNDS } from '~/utils/background'
 
 // specs/web/spec.md — the home deck: one layout owns the day's data, the chrome
 // that stays still (backdrop, top bar, footer) and the track its three slides
@@ -62,35 +61,13 @@ const {
   setHandMode,
   background,
   setBackground,
-  nightLight,
-  setNightLight,
 } = useSettings()
 
-const backgroundOptions = computed(() => [
-  { value: 'wall' as const, label: t('background.wall') },
-  { value: 'aurora' as const, label: t('background.aurora') },
-])
+const backgroundOptions = computed(() =>
+  BACKGROUNDS.map((value) => ({ value, label: t(`background.${value}`) })),
+)
 
-const nightLightOptions = computed(() => [
-  { value: 'on' as const, label: t('nightLight.on') },
-  { value: 'off' as const, label: t('nightLight.off') },
-])
-
-/** Brunei's own clock, not the browser's — the prayer times, and the lamp's
- *  default schedule, are both Brunei-local regardless of where the reader's
- *  device thinks it is. Computed once here, not per-page, since every page
- *  shares one HomeDeckContext. */
-// Shared state, so the browser first agrees with the page it was sent and then
-// moves to its own time; otherwise an older page keeps its night colours by day.
-const nowMinutes = useState('deck-now', () => bruneiNow().minutes)
-let wallClock = 0
-onMounted(() => {
-  nowMinutes.value = bruneiNow().minutes
-  wallClock = window.setInterval(() => (nowMinutes.value = bruneiNow().minutes), 60_000)
-})
-onBeforeUnmount(() => window.clearInterval(wallClock))
-
-/** The wall's sun/moon boundaries, from today's actual prayer times; a
+/** The band's sun/moon boundaries, from today's actual prayer times; a
  *  missing entry (today's times still loading) falls back to the default. */
 const wallBounds = computed(() => {
   const minutesOf = (prayer: string) =>
@@ -102,26 +79,6 @@ const wallBounds = computed(() => {
     subuh: minutesOf('subuh') ?? DEFAULT_WALL_BOUNDS.subuh,
   }
 })
-const isNight = computed(
-  () => wallLight(nowMinutes.value, wallBounds.value).kind === 'moon',
-)
-
-/** By night, whether the wall's lamp is lit: the reader's explicit choice,
- *  or — absent one — its own default schedule (on from maghrib to 10pm, off
- *  until subuh, on again), not the app's theme. */
-const nightLightOn = computed(() =>
-  nightLight.value === null
-    ? defaultNightLightOn(nowMinutes.value, wallBounds.value)
-    : nightLight.value === 'on',
-)
-/** What the control shows as pressed. */
-const nightLightDisplay = computed<NightLightSetting>(() =>
-  nightLightOn.value ? 'on' : 'off',
-)
-/** The night light off darkens the cement enough that the text needs its own
- *  lighter colours (see HomeSummary's `.night-unlit`). */
-const nightUnlit = computed(() => isNight.value && !nightLightOn.value)
-
 const timeFormatOptions = computed(() => [
   { value: '24h' as const, label: t('settings.timeFormat.h24') },
   { value: '12h' as const, label: t('settings.timeFormat.h12') },
@@ -214,7 +171,7 @@ const slide = ref<HomeSlide>(homeSlideFromPath(route.path))
 const firstSlide = slide.value
 /** Slides built so far. The others wait for an idle moment, or a drag. */
 const built = reactive(new Set<HomeSlide>([firstSlide]))
-/** The wall is heavy, so it is only built once Home is on screen or near. */
+/** The lit band is heavy, so it is only built once Home is on screen or near. */
 const backdropWanted = ref(firstSlide === 'summary')
 const deckMoving = ref(false)
 
@@ -533,7 +490,6 @@ provideHomeDeck({
   elapsedShare,
   dayStatus,
   dayBusy,
-  nightUnlit,
 })
 
 // specs/web/spec.md — the footer's props and handlers live in one place: the
@@ -563,11 +519,6 @@ const footerProps = computed(() => ({
   handModeLabel: t('settings.handMode.label'),
   handMode: handMode.value,
   handModeOptions: handModeOptions.value,
-  // specs/web/spec.md — the backdrop is a summary-slide choice, so only the
-  // dashboard's dock offers it; the other slides keep the plain footer.
-  backgroundLabel: t('background.label'),
-  background: background.value,
-  backgroundOptions: backgroundOptions.value,
   downloadsLabel: t('action.downloads'),
   prayerTimesLabel: t('action.prayerTimes'),
   notificationsLabel: t('action.notifications'),
@@ -605,7 +556,6 @@ const footerHandlers = {
   'update:customColor': setCustom,
   'update:timeFormat': setTimeFormat,
   'update:handMode': setHandMode,
-  'update:background': setBackground,
   downloads: openDownloads,
   prayerTimes: openPrayerTimes,
   notifications: openNotifications,
@@ -682,8 +632,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           v-if="backdropWanted"
           :background="background"
           :bounds="wallBounds"
-          :night-light-on="nightLightOn"
-          :night-unlit="nightUnlit"
+          :theme="theme.mode"
           :paused="deckMoving || slide !== 'summary'"
         />
       </div>
@@ -691,10 +640,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <header
         ref="topEl"
         class="top on-backdrop"
-        :class="{
-          'is-wall': background === 'wall',
-          'night-unlit': background === 'wall' && nightUnlit,
-        }"
+        :class="`is-${background}`"
       >
         <BasmalahText class="basmalah" />
         <PageIndicator
@@ -770,18 +716,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           data-no-swipe
           :aria-label="t('action.menu')"
         >
-          <AppFooter v-bind="footerProps" v-on="footerHandlers" show-background />
-          <!-- The summary's own settings: they live in the dock, one tap from the
-               gear, not inside the footer's Settings panel. -->
-          <NightLightControls
-            class="fs-night"
-            :label="t('nightLight.label')"
-            :night-light="nightLightDisplay"
-            :options="nightLightOptions"
-            @update:night-light="setNightLight"
+          <AppFooter v-bind="footerProps" v-on="footerHandlers" />
+          <BackgroundControls
+            class="fs-background"
+            :label="t('background.label')"
+            :background="background"
+            :theme="theme.mode"
+            :options="backgroundOptions"
+            @update:background="setBackground"
           />
-          <div v-if="wakeLockSupported" class="fs-actions">
+          <div class="fs-actions">
             <button
+              type="button"
+              class="fs-action"
+              :class="{ on: theme.mode === 'dark' }"
+              :aria-pressed="theme.mode === 'dark'"
+              @click="setMode(theme.mode === 'dark' ? 'light' : 'dark')"
+            >
+              <Icon name="lucide:moon" aria-hidden="true" />
+              <span>{{ t('home.darkMode') }}</span>
+            </button>
+            <button
+              v-if="wakeLockSupported"
               type="button"
               class="fs-action"
               :class="{ on: keepAwake }"
@@ -820,7 +776,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: relative;
   block-size: 100%;
   /* The still chrome's heights; the slides sit between them. */
-  --top-h: calc(var(--safe-top) + 5.25rem);
+  --top-h: calc(var(--safe-top) + 5.75rem);
   --foot-h: calc(var(--safe-bottom) + var(--control-h) + var(--space-6));
   --edge: clamp(var(--space-4), 5.4vw, var(--space-6));
   overflow: hidden;
@@ -837,7 +793,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   inset-inline: 0;
   z-index: var(--z-header);
   block-size: var(--top-h);
-  padding-block-start: calc(var(--safe-top) + var(--space-3));
+  padding-block-start: calc(var(--safe-top) + var(--space-5));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -891,10 +847,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     calc(50% - var(--measure-deck) / 2)
   );
 }
-/* specs/web/spec.md — Home's words end where the wall's fixture band begins. */
+/* specs/web/spec.md — Home's words stay on the quiet wall, clear of the
+   pattern band at its foot. */
 .slide-summary {
   inset-block-end: 30%;
-  padding-block-end: var(--space-5);
+  padding-block-end: var(--space-6);
+}
+@media (max-height: 640px) {
+  .slide-summary {
+    padding-block-end: var(--space-2);
+  }
 }
 .foot {
   position: absolute;
@@ -1004,15 +966,27 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.fs-night {
-  margin-block-start: var(--space-4);
-  padding-block-start: var(--space-4);
+/* On a wide screen the menu opens from the dock's own foot, over it: above the
+   dock there is not enough height left for the settings. */
+@media (min-width: 40.01rem) {
+  .fs-dock :deep(.menu) {
+    position: static;
+  }
+  .fs-dock :deep(.menu-panel) {
+    inset-block-end: 0;
+    max-block-size: calc(100dvh - 5.2rem - var(--safe-bottom) - var(--safe-top));
+    border-radius: var(--radius-xl);
+  }
+}
+.fs-background {
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.6rem;
   border-block-start: 1px solid var(--border);
 }
 .fs-actions {
   margin-block-start: 0.5rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: 0.4rem;
 }
 .fs-action {
@@ -1032,8 +1006,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-weight: 600;
   cursor: pointer;
 }
-.fs-action:hover {
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
+/* A touch leaves hover behind, which would read as switched on. */
+@media (hover: hover) {
+  .fs-action:hover {
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+  }
 }
 .fs-action.on {
   border-color: color-mix(in srgb, var(--primary) 60%, transparent);

@@ -55,7 +55,7 @@ defineExpose({ paint })
   align-items: center;
   justify-content: center;
   /* The dots follow the surface they sit on: the deck's chrome uses the
-     theme's accent, the summary's overlay sets its own on the wall. */
+     theme's accent, the summary's overlay sets its own. */
   --dot-color: var(--primary);
 }
 /* The button is the 44px target; the visible dot is drawn inside it. The

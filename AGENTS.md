@@ -246,5 +246,6 @@ same mounted `.nuxt` and corrupt the build output.
 
 ## Netlify
 
-Deploy on demand only, to project `wsb-next`. Netlify CLI is installed inside
-the devcontainer. Build config is `netlify.toml`; never commit secrets.
+A push to `main` deploys to project `wsb-next` automatically, so a push is a
+public release. Netlify CLI is installed inside the devcontainer. Build config
+is `netlify.toml`; never commit secrets.

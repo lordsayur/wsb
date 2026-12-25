@@ -3,6 +3,15 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.41 — 2026-12-24
+
+- Home has five new backgrounds: Star screen (after Balai Khazanah Islam, the default), Woven cloth (kain tenunan in gold thread), Ceiling fans (after Jame' Asr mosque), Mosaic (gold, marble and the air muleh vine) and Zellige tiles, our first tile wall redrawn with true ten-point stars; Aurora is still there
+- Choose your background and switch dark mode right in Home's gear panel
+- The settings menu on Home is no longer cut off on tablets and computers
+- Each one has its own light and dark look, and it really shines as a light moves over it and follows your finger
+- The light still follows the prayer times, so the night light switch is no longer needed and is gone
+- Home's day strip now fits very short phones without scrolling
+
 ## 4.0.0-beta.40 — 2026-12-24
 
 - Home, Today and Week have a new clean look: the prayer time you are in now leads on Home and on Today's one bold card, with the next prayer and its countdown right under it and a timeline of the day, and Week is an open table with today standing out

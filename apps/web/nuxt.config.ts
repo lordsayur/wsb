@@ -104,7 +104,7 @@ export default defineNuxtConfig({
           options: { cacheName: "i18n-messages", expiration: { maxEntries: 12 } },
         },
         {
-          urlPattern: /\/(wall|quran)\/[^/]+\.(webp|json)$/,
+          urlPattern: /\/(patterns|mosaic|quran)\/[^/]+\.(webp|svg|json)$/,
           handler: "CacheFirst",
           options: {
             cacheName: "lazy-assets",

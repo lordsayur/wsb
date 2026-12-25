@@ -420,6 +420,8 @@
     "currentLabel": "سداڠ برلڠسوڠ",
     "nextLabel": "ستيروسڽ",
     "stripLabel": "وقت سمبهيڠ هاري اين",
+    "dayListLabel": "وقت سمبهيڠ هاري اين مڠيکوت توروتن",
+    "darkMode": "مود ڬلڤ",
     "keepAwake": "ککلکن سکرين هيدوڤ",
     "entryLabel": "سمبهيڠ",
     "allTimes": "سموا وقت",
@@ -514,8 +516,12 @@
     }
   },
   "background": {
-    "label": "Latar belakang",
-    "wall": "Dinding",
-    "aurora": "Aurora"
+    "label": "لاتر بلاکڠ",
+    "tenunan": "کاءين تنونن",
+    "lattice": "ککيسي بينتڠ",
+    "kipas": "کيڤس سيليڠ",
+    "mosaic": "موزيک",
+    "zellij": "جوبين زليج",
+    "aurora": "اورورا"
   }
 }

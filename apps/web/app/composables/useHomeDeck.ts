@@ -40,9 +40,6 @@ export interface HomeDeckContext {
   elapsedShare: ComputedRef<number>
   dayStatus: ComputedRef<string>
   dayBusy: ComputedRef<boolean>
-  /** Whether it is currently night with the lamp off — the moonlit look is
-   *  dark enough that text over the wall needs its own, lighter colours. */
-  nightUnlit: ComputedRef<boolean>
 }
 
 export const HOME_DECK_KEY: InjectionKey<HomeDeckContext> =

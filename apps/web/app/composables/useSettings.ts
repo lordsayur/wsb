@@ -4,21 +4,14 @@ import type { TimeFormat } from '@wsb/core'
 import { DEFAULT_TIME_FORMAT, isTimeFormat } from '@wsb/core'
 import { DEFAULT_HAND_MODE, isHandMode, type HandMode } from '~/utils/handMode'
 import {
-  DEFAULT_BACKGROUND,
   isBackgroundStyle,
+  readBackground,
   type BackgroundStyle,
 } from '~/utils/background'
 
 export const TIME_FORMAT_COOKIE = 'wsb.timeFormat'
 export const HAND_MODE_COOKIE = 'wsb.handMode'
 export const BACKGROUND_COOKIE = 'wsb.background'
-export const NIGHT_LIGHT_COOKIE = 'wsb.nightLight'
-
-export type NightLightSetting = 'on' | 'off'
-
-export function isNightLightSetting(value: unknown): value is NightLightSetting {
-  return value === 'on' || value === 'off'
-}
 
 const cookieOptions = {
   path: '/',
@@ -33,10 +26,6 @@ export function useSettings() {
     BACKGROUND_COOKIE,
     cookieOptions,
   )
-  const nightLightCookie = useCookie<string | null>(
-    NIGHT_LIGHT_COOKIE,
-    cookieOptions,
-  )
   const timeFormat = useState<TimeFormat>('wsb:timeFormat', () =>
     isTimeFormat(cookie.value) ? cookie.value : DEFAULT_TIME_FORMAT,
   )
@@ -44,15 +33,7 @@ export function useSettings() {
     isHandMode(handCookie.value) ? handCookie.value : DEFAULT_HAND_MODE,
   )
   const background = useState<BackgroundStyle>('wsb:background', () =>
-    isBackgroundStyle(backgroundCookie.value)
-      ? backgroundCookie.value
-      : DEFAULT_BACKGROUND,
-  )
-  /** The wall's night light, explicitly chosen. Absent (`null`), it follows
-   *  the app's own theme instead — see summary.vue, which is where that
-   *  default is resolved, not here. */
-  const nightLight = useState<NightLightSetting | null>('wsb:nightLight', () =>
-    isNightLightSetting(nightLightCookie.value) ? nightLightCookie.value : null,
+    readBackground(backgroundCookie.value),
   )
 
   function setTimeFormat(next: TimeFormat) {
@@ -73,12 +54,6 @@ export function useSettings() {
     backgroundCookie.value = next
   }
 
-  function setNightLight(next: NightLightSetting) {
-    if (!isNightLightSetting(next)) return
-    nightLight.value = next
-    nightLightCookie.value = next
-  }
-
   return {
     timeFormat,
     setTimeFormat,
@@ -86,7 +61,5 @@ export function useSettings() {
     setHandMode,
     background,
     setBackground,
-    nightLight,
-    setNightLight,
   }
 }

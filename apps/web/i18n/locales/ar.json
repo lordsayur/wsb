@@ -420,6 +420,8 @@
     "currentLabel": "الآن",
     "nextLabel": "التالي",
     "stripLabel": "أوقات الصلاة اليوم",
+    "dayListLabel": "أوقات الصلاة اليوم بالترتيب",
+    "darkMode": "الوضع الداكن",
     "keepAwake": "إبقاء الشاشة مضاءة",
     "entryLabel": "الصلاة",
     "allTimes": "جميع أوقات الصلاة",
@@ -515,7 +517,11 @@
   },
   "background": {
     "label": "الخلفية",
-    "wall": "جدار",
+    "tenunan": "نسيج",
+    "lattice": "شبكة النجوم",
+    "kipas": "مراوح السقف",
+    "mosaic": "فسيفساء",
+    "zellij": "زليج",
     "aurora": "الشفق"
   }
 }

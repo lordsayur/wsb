@@ -420,6 +420,8 @@
     "currentLabel": "Now",
     "nextLabel": "Next",
     "stripLabel": "Today's prayer times",
+    "dayListLabel": "Today's prayer times, in order",
+    "darkMode": "Dark mode",
     "keepAwake": "Keep screen on",
     "entryLabel": "Prayer",
     "allTimes": "All prayer times",
@@ -515,12 +517,11 @@
   },
   "background": {
     "label": "Background",
-    "wall": "Wall",
+    "tenunan": "Woven cloth",
+    "lattice": "Star screen",
+    "kipas": "Ceiling fans",
+    "mosaic": "Mosaic",
+    "zellij": "Zellige tiles",
     "aurora": "Aurora"
-  },
-  "nightLight": {
-    "label": "Night light",
-    "on": "On",
-    "off": "Off"
   }
 }

@@ -36,8 +36,8 @@ describe('colour', () => {
     assert.deepEqual(rules('.a {\n  /* slop-ok: physical */\n  color: #b9cda8;\n  fill: #7f9470;\n}'), [])
   })
 
-  it('leaves the wall files alone', () => {
-    const path = 'apps/web/app/components/organisms/WallScene.vue'
+  it('leaves the pattern files alone', () => {
+    const path = 'apps/web/app/components/organisms/PatternScene.vue'
     assert.deepEqual(detect(path, vue('.a { color: #b9cda8; }')), [])
   })
 })

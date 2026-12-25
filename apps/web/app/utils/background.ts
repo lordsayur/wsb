@@ -1,17 +1,32 @@
-// specs/web/spec.md — the summary backdrop. Two looks: the 3D wall (default)
-// and the CSS aurora that came before it. This module is pure: the choice
-// type, the sun/moon maths and the repeat maths, so the scene only draws
-// what it is told.
+// specs/web/spec.md — the summary backdrop: four pattern bands, the
+// mosaic wall and the CSS aurora. This module is pure: the choice, the size of
+// each tile, the mosaic's layout and the sun/moon maths, so the scene only draws what it is told.
 
-export type BackgroundStyle = 'wall' | 'aurora'
+/** The pattern designs: a flat drawing, and the same drawing lit in 3D. */
+export type PatternStyle = 'tenunan' | 'lattice' | 'kipas' | 'zellij'
+export type BackgroundStyle = PatternStyle | 'mosaic' | 'aurora'
 
-export const BACKGROUNDS: BackgroundStyle[] = ['wall', 'aurora']
+export const BACKGROUNDS: BackgroundStyle[] = [
+  'lattice',
+  'tenunan',
+  'kipas',
+  'mosaic',
+  'zellij',
+  'aurora',
+]
 
-/** The wall is the default; the aurora stays one tap away in Settings. */
-export const DEFAULT_BACKGROUND: BackgroundStyle = 'wall'
+/** The star screen is the default. */
+export const DEFAULT_BACKGROUND: BackgroundStyle = 'lattice'
+
+/** The choice a cookie holds. `wall` was the photographed tile wall that the
+ *  zellige is redrawn from, so whoever chose it keeps their pattern. */
+export function readBackground(saved: unknown): BackgroundStyle {
+  if (saved === 'wall') return 'zellij'
+  return isBackgroundStyle(saved) ? saved : DEFAULT_BACKGROUND
+}
 
 export function isBackgroundStyle(value: unknown): value is BackgroundStyle {
-  return value === 'wall' || value === 'aurora'
+  return BACKGROUNDS.includes(value as BackgroundStyle)
 }
 
 export interface WallLight {
@@ -19,95 +34,79 @@ export interface WallLight {
   kind: 'sun' | 'moon'
   color: string
   intensity: number
-  /** Directional light position, in wall units. */
+  /** Directional light position, in world units. */
   position: [number, number, number]
 }
 
-/** Shallow field of view: the wall reads flat, like standing in front of it. */
-export const WALL_FOV = 35
 export const WALL_CAMERA_Z = 7.5
-/** The wall overfills the frame a touch, for any rounding at its edge; the
- *  camera never moves, so this no longer has to absorb any drift. */
-export const WALL_OVERSCAN = 1.08
-/** The text band takes the top 70% of the frame; the tiles keep the rest. */
+/** One CSS pixel in world units, whatever the screen. */
+export const WALL_UNIT = 0.0056
+
+/** The camera's vertical field of view that frames a surface this tall. */
+export const wallFov = (height: number) =>
+  (Math.atan((height * WALL_UNIT) / 2 / WALL_CAMERA_Z) * 360) / Math.PI
+
+/** The words take the top 70% of the frame, the pattern band the rest. */
 export const TEXT_SHARE = 0.7
 
-/** The wooden dado rail that bridges the seam, in wall units. */
-export const RAIL_HEIGHT = 0.085
-/** The rail is a squashed half-cylinder: how far that half bulges forward. */
-export const RAIL_DEPTH = 0.028
-/** How deep the rail sinks into the wall, so its edges never z-fight. */
-export const RAIL_BITE = 0.006
-/** World length covered by one tile of the rail's grain texture. */
-export const RAIL_GRAIN_LENGTH = 1.2
-/**
- * Target world length of one tile of the cement/tile bands' own patterns.
- * Small on purpose: rounding the wall's width to a whole number of tiles this
- * size barely stretches the pattern, where rounding to the one or two tiles
- * a plain height-matched repeat would give visibly squashes or stretches it.
- */
-export const BAND_GRAIN_LENGTH = 2
+/** Each drawing's size in CSS pixels, as scripts/patterns/draw.js makes it. */
+const TILE_HEIGHT = 270
+const TILE_WIDTH: Record<PatternStyle, number> = { lattice: 130, tenunan: 260, kipas: 418, zellij: 336 }
 
 /**
- * How many times the rail's grain texture repeats along the wall, so a long
- * moulding keeps a natural grain scale instead of smearing one strip. Whole
- * tiles only: the tile is seamless along its length, so integer repeats join
- * invisibly.
+ * The size a design's tile is shown at in a band this tall. It fills the
+ * height, but never shrinks under 80%: a low band crops the foot instead. The
+ * flat band says the same in CSS: `auto max(100%, 216px)`.
  */
-export function railRepeats(
-  railWidth: number,
-  grainLength: number = RAIL_GRAIN_LENGTH,
-): number {
-  return Math.max(1, Math.round(railWidth / Math.max(grainLength, 0.0001)))
+export function patternTile(style: PatternStyle, bandHeight: number) {
+  const height = Math.max(bandHeight, TILE_HEIGHT * 0.8)
+  return { width: (TILE_WIDTH[style] * height) / TILE_HEIGHT, height }
+}
+
+/** Where each part of the mosaic wall sits, in CSS pixels from the top left. */
+export interface MosaicLayout {
+  /** The marble panel: straight sides up to `spring`, then an arch to `apex`. */
+  panel: { left: number; right: number; spring: number; apex: number; bottom: number }
+  /** The air muleh band's height, under the panel and beside it. */
+  frieze: number
+  /** Whether there is room for the band to climb both sides of the panel. */
+  sides: boolean
+  /** Half the thickness of the gold moulding. */
+  moulding: number
+  /** One repeat of the star, centre to centre. */
+  star: number
+}
+
+/**
+ * Lay the wall out for a screen. The panel is the reading column plus its own
+ * margin, so on a phone it all but fills the width and only the arch's corners
+ * and the foot of the wall show tiles; a wide screen shows them either side.
+ */
+export function mosaicLayout(width: number, height: number): MosaicLayout {
+  const wide = width >= 700
+  const low = height <= 480
+  const frieze = low ? 30 : wide ? 68 : 50
+  const span = Math.min(width - 12, 800)
+  const left = (width - span) / 2
+  return {
+    panel: {
+      left,
+      right: width - left,
+      spring: low ? 60 : 104,
+      apex: low ? -12 : 8,
+      bottom: height * TEXT_SHARE,
+    },
+    frieze,
+    sides: left >= frieze + 40,
+    moulding: wide ? 6 : 4,
+    star: wide ? 208 : 164,
+  }
 }
 
 const SUN_COLOR = '#ffe5b4'
 const MOON_COLOR = '#a3c1ff'
 const SUN_INTENSITY = 2.4
 const MOON_INTENSITY = 0.9
-
-/**
- * The glint's fixed position, in wall units: close enough to the camera's own
- * axis that its specular hotspot lands in view, and angled so that hotspot
- * sits at the tile band's own vertical middle rather than up near the cement
- * seam. (The maths: a directional light's hotspot on a flat, camera-facing
- * plane peaks where the half-vector between the view ray and the light's
- * direction lines up with the surface normal; working that back from the
- * tile's midline gives this position.) No longer swayed by anything — the
- * reader's tilt used to move it, but that needed a permission prompt on iOS,
- * so the light just sits here now.
- */
-export const GLINT_BASE: [number, number, number] = [0, -0.6, 3]
-
-/**
- * The hanging lamp, used instead of the moon once the clock turns to night:
- * one warm pool of light from overhead rather than a light that reaches the
- * whole wall evenly. Its falloff — `CEILING_LAMP_DISTANCE` cuts it off,
- * `CEILING_LAMP_DECAY` is the physically-correct inverse-square falloff — is
- * what actually leaves the corners of the frame in the dark.
- */
-export const CEILING_LAMP_COLOR = '#ffcd8c'
-export const CEILING_LAMP_BASE: [number, number, number] = [0, 1.4, 2]
-export const CEILING_LAMP_DISTANCE = 6
-export const CEILING_LAMP_DECAY = 2
-
-/**
- * The night light, off: no lamp at all, just the moon's own ambient cast —
- * cool and dim rather than the lamp's warm pool, with the moon's own arc and
- * glint standing in for its reflection on the glaze, the same way the sun's
- * do by day.
- */
-export const NIGHT_AMBIENT_COLOR = '#30406e'
-export const NIGHT_HEMISPHERE_SKY = '#1b2743'
-export const NIGHT_HEMISPHERE_GROUND = '#05070f'
-export const NIGHT_FILL_COLOR = '#aebfe8'
-
-/** How fast the wall drifts to the left, in wall units a second. Slow: it
- *  reads as a living backdrop, not a marquee. */
-export const WALL_SCROLL_SPEED = 0.03
-/** However few copies of the wall it takes to always cover the visible width
- *  plus one spare on each side, there are never fewer than this many. */
-export const MIN_WALL_UNITS = 3
 
 export interface PrayerBoundaries {
   /** Each a minute-of-day (0-1439), in the prayer times' own local clock. */
@@ -118,7 +117,7 @@ export interface PrayerBoundaries {
 }
 
 /**
- * Boundary minutes to light the wall by before today's real prayer times have
+ * Boundary minutes to light the band by before today's real prayer times have
  * loaded (or in a story): roughly Brunei's typical rise/set, so there is
  * never a flash of the wrong look while the real times are still loading.
  */
@@ -138,30 +137,6 @@ const elapsedSince = (start: number, at: number) => (at - start + 1440) % 1440
  *  dividing by it is always safe even if the two prayer times coincide. */
 const durationBetween = (start: number, end: number) =>
   Math.max((end - start + 1440) % 1440, 1)
-
-/** Whether `at` falls in `[start, end)`, wrapping past midnight. */
-const withinWindow = (start: number, end: number, at: number) =>
-  elapsedSince(start, at) < durationBetween(start, end)
-
-/** Clock time the lamp's default schedule switches off, minutes since
- *  midnight (10 PM). */
-export const DEFAULT_LAMP_OFF_MINUTE = 22 * 60
-
-/**
- * Whether the lamp defaults on at a moment, absent an explicit reader
- * choice: on from maghrib (through isyak) until 10 PM, off from 10 PM until
- * subuh, on again from subuh onward. Only meaningful at night — by day
- * `wallLight`'s own kind already decides the look, not this.
- */
-export function defaultNightLightOn(
-  minuteOfDay: number,
-  bounds: PrayerBoundaries,
-): boolean {
-  const local = ((minuteOfDay % 1440) + 1440) % 1440
-  if (withinWindow(bounds.maghrib, DEFAULT_LAMP_OFF_MINUTE, local)) return true
-  if (withinWindow(DEFAULT_LAMP_OFF_MINUTE, bounds.subuh, local)) return false
-  return true
-}
 
 /**
  * The light for a moment in the day, by the day's own prayer times rather

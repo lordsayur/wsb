@@ -59,22 +59,20 @@ export const Default: Story = {
   },
 }
 
-// Over the wall the text takes the wall's own colours, dark by day.
-export const OnWall: Story = {
-  args: { background: 'wall' },
+// Over a pattern the words take that drawing's own ink.
+export const OnPattern: Story = {
+  args: { background: 'tenunan' },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('.dashboard')).toHaveClass('is-wall')
-    await expect(canvasElement.querySelector('.lead-name')).toHaveStyle({ color: 'rgb(47, 33, 22)' })
-  },
-}
-
-// And light once the night light is off.
-export const OnWallUnlit: Story = {
-  args: { background: 'wall', nightUnlit: true },
-  parameters: { backgrounds: { default: 'dark' } },
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('.dashboard')).toHaveClass('night-unlit')
-    await expect(canvasElement.querySelector('.lead-name')).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+    const root = document.documentElement
+    const before = root.dataset.theme
+    const name = canvasElement.querySelector('.lead-name')
+    await expect(canvasElement.querySelector('.dashboard')).toHaveClass('is-tenunan')
+    root.dataset.theme = 'light'
+    await expect(name).toHaveStyle({ color: 'rgb(18, 48, 31)' })
+    root.dataset.theme = 'dark'
+    await expect(name).toHaveStyle({ color: 'rgb(255, 248, 224)' })
+    if (before) root.dataset.theme = before
+    else delete root.dataset.theme
   },
 }
 
@@ -180,7 +178,7 @@ export const DayStripDawn: Story = {
 // After Isyak the strip ends with tomorrow's Imsak and Subuh, Imsak next.
 export const DayStripNight: Story = {
   args: {
-    background: 'wall',
+    background: 'tenunan',
     lead: { prayer: 'isyak', label: 'Sedang berlangsung', name: 'Isyak', time: '19:16', note: '' },
     upNext: { prayer: 'imsak', label: 'Seterusnya', name: 'Imsak', time: '04:40', note: '7 jam 20 minit lagi' },
     strip: stops([

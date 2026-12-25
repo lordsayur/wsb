@@ -13,6 +13,8 @@ export default defineWorkspace([
   },
   {
     plugins: await storybookTest({ configDir: '.storybook' }),
+    // Found late, behind a lazy import; naming it stops a mid-run reload.
+    optimizeDeps: { include: ['three/examples/jsm/utils/BufferGeometryUtils.js'] },
     test: {
       name: 'storybook',
       setupFiles: ['.storybook/vitest.setup.ts'],
@@ -21,6 +23,9 @@ export default defineWorkspace([
         provider: 'playwright',
         headless: true,
         name: 'chromium',
+        // One page at a time: the 3D scenes are drawn in software here, and would
+        // starve the menus and focus checks running beside them.
+        fileParallelism: false,
       },
     },
   },

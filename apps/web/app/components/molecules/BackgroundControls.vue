@@ -9,16 +9,27 @@
         :aria-pressed="option.value === background"
         @click="emit('update:background', option.value)"
       >
-        {{ option.label }}
+        <!-- The aurora has no drawing: its swatch is the reader's own accent. -->
+        <span class="swatch">
+          <img
+            v-if="option.value !== 'aurora'"
+            :src="`/patterns/thumb-${option.value}-${theme}.webp`"
+            width="96"
+            height="60"
+            alt=""
+          />
+        </span>
+        <span class="name">{{ option.label }}</span>
       </button>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-// specs/web/spec.md — molecule: the summary backdrop choice, prop-driven. The
-// wall is the default; the flat aurora stays one tap away.
+// specs/web/spec.md — molecule: the summary backdrop choice, prop-driven: a
+// small picture of each design, as it looks in the current theme.
 import type { BackgroundStyle } from '~/utils/background'
+import { DEFAULT_MODE, type ThemeMode } from '~/utils/theme'
 import { onGroupKeydown } from '~/utils/rovingFocus'
 
 export interface BackgroundOption {
@@ -26,11 +37,15 @@ export interface BackgroundOption {
   label: string
 }
 
-defineProps<{
-  label: string
-  background: BackgroundStyle
-  options: BackgroundOption[]
-}>()
+withDefaults(
+  defineProps<{
+    label: string
+    background: BackgroundStyle
+    options: BackgroundOption[]
+    theme?: ThemeMode
+  }>(),
+  { theme: DEFAULT_MODE },
+)
 
 const emit = defineEmits<{ 'update:background': [value: BackgroundStyle] }>()
 </script>
@@ -44,25 +59,60 @@ const emit = defineEmits<{ 'update:background': [value: BackgroundStyle] }>()
 .heading {
   margin: 0;
   font-size: 0.8rem;
-  opacity: 0.7;
+  color: var(--muted);
 }
 .options {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
 }
 .options button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.25rem;
   font: inherit;
-  font-size: 0.85rem;
-  padding: 0.35rem 0.7rem;
-  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--fg);
+  text-align: center;
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: transparent;
   cursor: pointer;
+}
+.swatch {
+  display: block;
+  block-size: 2.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--primary) 45%, var(--surface-2));
+}
+.swatch img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.name {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding-block-end: 0.1rem;
 }
 .options button[aria-pressed='true'] {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-fg);
   font-weight: 700;
+}
+/* A short, wide screen: one row, so the panel stays under the top edge. */
+@media (max-height: 480px) {
+  .options {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .swatch {
+    block-size: 1.75rem;
+  }
 }
 </style>

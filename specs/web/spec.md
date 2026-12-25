@@ -213,7 +213,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   entry on one plain line ("Next <entry> <time>" and its countdown); then the day
   strip. Before the day's first entry the next one is the hero, labelled "Next",
   and there is no second line.
-- **Day strip.** Under the hero, on the cement band, one stop per entry the
+- **Day strip.** Under the hero, on the marble, one stop per entry the
   daily list shows, from core's `dayStrip`: the same phase-aware entries in time
   order (before Subuh today's Imsak and Subuh come first; from Asar tomorrow's
   Imsak and Subuh end the strip). Each stop shows its name and time. The
@@ -225,147 +225,93 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   least 0.85rem and the strip is at most 40rem wide; while loading,
   times render as the muted placeholder. Between two stops the line keeps
   filling by the share of the running interval already gone (core's
-  `elapsedShare`). It renders on the wall, on the aurora
+  `elapsedShare`). It renders on every pattern, on the aurora
   and with the scene absent. The Today slide keeps the full list for readers
   who prefer the simpler look, and its district selector stays in the footer,
   within thumb reach. The slide is a surface for future additions
   (for example the nearest mosque); the simplified view leaves that room
   without adding them yet.
 - **Summary backdrop.** It belongs to the deck, stands still behind the slides,
-  and fades with a drag: full on the summary, gone on the others. Its drift pauses
-  while it is hidden or a slide is moving, and it is not built until the summary
-  is on screen or near. It is a wall split across two bands. The top 70%
-  is a matte peach cement texture that carries the text; the bottom 30% is a
-  glazed Islamic tile pattern. It is a Three.js scene (TresJS) with PBR
-  materials: the cement uses `MeshStandardMaterial` and the tiles
-  `MeshPhysicalMaterial` (metalness `0`, clearcoat), each carrying a base map,
-  a normal map and one packed **AO + roughness** map (R = ambient occlusion,
-  G = roughness) of the same source image. Every map of a material shares one
-  UV transform, so a groove in the normal map sits on the same pixel as the
-  feature it belongs to; base maps are sRGB, normal and AO/roughness maps
-  linear. Tile roughness follows the material, not the colour: every glazed
-  face is glossy and only the recessed grout is matte, and the AO channel
-  darkens the grout the same way. There is no specular colour map — a glaze
-  reflects the same amount whatever its colour. Every normal map is mean-balanced
-  (its average X and Y are 0.5, within 0.01), so mirrored repeats join without
-  alternating light and dark stripes.
-  A wooden dado rail bridges the seam: a soft moulding, the front half of a
-  squashed cylinder, standing proud of both planes along the whole width. Its
-  grain runs along the moulding's length and its tile mirrors about its middle,
-  so one edge mirrors into the next and the colour and roughness joins are
-  invisible however many whole repeats the wall needs; the normal map's green
-  channel is negated on the mirrored half so the bump keeps facing the same way
-  rather than inverting. It carries base, normal and AO/roughness maps too, so the
-  light catches its crown and it drops a thin shadow on the tiles just below it.
-  Every band's normal map is registered to its own base image: the tiles' comes
-  from the same 2752×1536 render as the colour, so each embossed line sits on
-  the   line it belongs to. A directional
-  light follows the day's own prayer times, not a fixed clock split: warm sun
-  (`#ffe5b4`) arcs from syuruk to asar, held at its set position through dusk;
-  cooler moon (`#a3c1ff`) takes over from maghrib (see **The wall by night**),
-  with an ambient/hemisphere floor so neither band ever goes black. A second
-  light, the glint, stands in for that same sun or moon's own reflection off
-  the glaze: the lamp's arc swings far too wide of the camera's fixed axis for
-  its highlight to ever be in frame, so the glint rests close to that axis
-  instead and carries the lamp's colour. Both lights are fixed once computed
-  for the moment — nothing sways them; swaying them by the device's tilt
-  needed a permission prompt on iOS, so the reader got no reflection at all
-  until they granted it. The scene renders on demand: it draws when the light
-  changes, the size changes or the wall is still drifting, and costs no frames
-  when idle.
-- **Wall drift.** The camera never moves and nothing needs the device's
-  motion permission any more: instead the whole wall drifts slowly and
-  constantly to the left (`WALL_SCROLL_SPEED`, wall units a second), so the
-  backdrop still reads as alive. A small pool of identical wall copies
-  (`MIN_WALL_UNITS` or more, however many it takes to cover the visible width
-  plus a spare on each side) sit edge to edge and drift together; `WallDrift`
-  recycles each one from the back of the queue to the front the moment it has
-  scrolled fully out of frame, so the same handful of meshes serve forever —
-  none is ever created or destroyed after mount. Both bands tile across each
-  copy's width rather than showing one cropped image: a tile is exactly as
-  wide, in wall units, as it needs to be to show the texture's full height at
-  that scale, so whole tiles join without stretching, the same technique the
-  rail's grain already used. Because every copy tiles identically, the join
-  between two pooled copies is just another tile boundary, never a seam. The
-  tiles' own pattern is an authored-repeating mosaic, so a plain repeat tiles
-  it losslessly; the cement is a photo with no such repeat, so it wraps
-  mirrored instead (`MirroredRepeatWrapping`) — a texture always joins
-  cleanly against its own reflection, whatever the photo looks like, where a
-  plain repeat would show its unrelated other edge as a visible seam.
-  `prefers-reduced-motion` (or no WebGL) still stops the whole scene from
-  mounting at all, as before; `WallDrift` also honours the flag itself, laying
-  the pool out once without ever starting the drift, for anywhere the scene
-  is forced to mount regardless (a story, say).
-- **Wall day/night split.** Driven by the day's own syuruk, asar, maghrib and
-  subuh — never a fixed clock hour. Day is syuruk up to maghrib; night is
-  everything else, so the two cover the full day with no gap. Within day, the
-  sun's arc itself runs syuruk to asar, then holds at its set position for the
-  rest of the afternoon into dusk; within night, the moon/lamp's arc runs
-  maghrib to subuh, then holds at its set position through the rest of the
-  pre-dawn dark. Before today's real times have loaded (or in a story),
-  `DEFAULT_WALL_BOUNDS` stands in. The comparison runs on Brunei's own clock
-  (`bruneiNow`), not the reader's device time zone, since the prayer times
-  themselves are Brunei-local.
-- **The wall by night.** The day's own prayer times decide *when* — not any
-  app setting; once the clock passes maghrib, through to syuruk the next
-  morning, the directional moon and its glint are set aside for one of two
-  looks, the **night light**, which the reader does control (see **Night
-  light**). Lit (the default for the early evening — see **Night light**'s
-  schedule), it is a single hanging lamp: unlike the arc's directional light,
-  the lamp has a real falloff — a distance cutoff and inverse-square decay —
-  so it casts an actual pool of warm light rather than reaching the whole
-  wall evenly; the ambient and hemisphere floor are turned down to match, so
-  the frame's corners are deliberately left dim, and its own falloff is what
-  catches the glaze's shine, so there is no separate glint light. Unlit (the
-  default from late evening to dawn), the moon's own directional arc and
-  glint come back exactly as they are by day — just the moon's own dim, cool
-  colour from `wallLight()` — with a bluish, dim ambient and hemisphere
-  standing in for the lamp's floor, so the wall reads as moonlit rather than
-  merely dark. Unlit also darkens the cement enough that the lit look's dark
-  text would disappear into it, so the text (and the chip/accent colours)
-  switch to a light, cool palette over it instead (see
-  `.dashboard.night-unlit` in HomeSummary.vue). `data-light` still reads
-  `moon` at these hours either way: it names the time of day the clock
-  picked, not which light rig renders it; `data-night-light` (`on`/`off`)
-  names that choice.
-- **Night light.** A reader setting, independent of the sun/moon timing: on
-  or off, stored in a cookie (`wsb.nightLight`), absent by default so it
-  follows its own schedule instead of the app's theme — on from maghrib
-  (through isyak) until 10 PM, off from 10 PM until subuh, on again from
-  subuh (`defaultNightLightOn` in background.ts) — until the reader picks an
-  explicit side. It sits in the summary dock itself — the panel the
-  summary's gear button opens, under the district row and above **Keep screen
-  on** — not inside the footer's Settings panel. Has no effect by day. Computed once, in `layouts/home.vue`
-  (one live Brunei-time clock, shared through `HomeDeckContext` as
-  `nightLightOn`/`nightUnlit`) rather than separately per page.
-- **Backdrop loading.** The two bands are painted first as a CSS fallback (flat
-  gradient colours of the same textures, same 70/30 split, with a flat brown
-  strip and a soft drop shadow standing in for the rail), server-rendered, so
-  the text and the day paint immediately. The WebGL scene is client-only and
-  arrives over that fallback; the scene and Three.js are their own lazy chunk,
-  never part of the first-paint bundle, so nothing blocks on them. Without
-  WebGL, under `prefers-reduced-motion`, or on a thin connection (Data Saver
-  on, or an effective type of 3g or slower), the flat bands are the whole
-  backdrop and no scene mounts. The scene mounts when the browser is idle after
-  the first paint (`requestIdleCallback`, 2s at most), never in its way. The
-  text always sits over the cement band in both looks. The summary's muted text
-  (weekday, labels) is at least 84% of the lit text colour, so it keeps its
-  contrast on the cement.
-- **Backdrop choice.** The wall is the default. The settings panel in the
-  summary dock (see **Summary menu**) offers **Background**: **Wall** or
-  **Aurora**. Aurora is the earlier decorative backdrop (soft colour orbs and a
-  faint lattice over the theme's own colours). The choice is stored in a cookie
+  and fades with a drag: full on the summary, gone on the others. Its light holds
+  still while it is hidden or a slide is moving, and it is not built until the
+  summary is on screen or near. The reader picks one of four patterns, the
+  mosaic wall or the aurora. Each pattern is a quiet wall behind the words, down to 70% of the
+  height (`TEXT_SHARE`), and a drawn **pattern band** below it.
+- **The patterns.** Original drawings, studied from photographs, not copies:
+  - **Woven cloth** (`tenunan`): Brunei kain tenunan, drawn stitch by stitch. Gold
+    thread, tall lozenges, flowers and an air muleh border, on black by dark and
+    ivory by light. A few loose flowers stand beside the words, never under them.
+  - **Star screen** (`lattice`): the twelve-spoke star screens of Balai Khazanah
+    Islam. White stone by light; by dark, green bronze (never near black) with a
+    warm lamp glowing through its holes. The screen shows again, faintly, as
+    relief in the wall above.
+  - **Ceiling fans** (`kipas`): the scalloped ceilings of Jame' Asr Hassanil
+    Bolkiah Mosque, white with gold edges, under the faint ribs of its dome. The
+    night blue of the dark version is this app's own.
+  - **Zellige tiles** (`zellij`): the app's first tile wall, redrawn. True
+    ten-point stars in terracotta, turquoise, cobalt, green and amber between
+    white straps, under a wooden rail, with plaster above. The plaster and the
+    rail's wood are the app's own photographs; by dark the plaster is deep clay,
+    the glazes darken and the straps turn brass.
+- **The mosaic** (`mosaic`) is a whole wall: a marble **mihrab panel** carries the
+  text, an **air muleh** frieze runs under it, and a field of eight-point star
+  mosaic fills the rest, all edged in gold. Light is ivory marble with turquoise
+  and green; dark is deep teal marble with blue, green and ivory (never near
+  black). One pure function, `mosaicLayout` (`background.ts`), places every part
+  for the scene and its flat CSS version: the panel ends at 70% of the height; at
+  1016px and wider the frieze also climbs both sides. Its maps come from
+  `apps/web/scripts/mosaic/bake.py`. It has its own scene over the whole screen;
+  its light dims as it crosses the panel. It is the heaviest look, about 1.1 MB.
+- **Band drawing.** One script (`apps/web/scripts/patterns/`) draws each design
+  once and makes every map from that drawing: light and dark colour, normal, and
+  packed roughness/metalness (G/B), so they line up exactly. Tiles repeat
+  sideways without a seam, a tile stands on the screen's centre line, and it is
+  scaled to the band's height but never below 80%; a low band crops its foot
+  (`patternTile` in `background.ts`, and the same rule in CSS).
+- **Band loading.** The flat drawing paints first, as a CSS background,
+  server-rendered with the saved choice. A WebGL scene of the same drawing, in the
+  same place, is client-only and fades in over the band alone, never behind the
+  words. The scene and Three.js are their own lazy chunk, never part of the
+  first-paint bundle. Only the chosen design in the current theme loads:
+  under 450 KB of textures for a pattern. Without WebGL 2, under `prefers-reduced-motion`, or on a
+  thin connection (Data Saver on, or an effective type of 3g or slower), the flat
+  drawing is the whole backdrop and no scene mounts. The scene mounts when the
+  browser is idle after the first paint (`requestIdleCallback`, 2s at most).
+- **Band light.** Physically based: gold is metal; stone, plaster and dyed thread
+  are matte, so black stays black and white stays white. Three sources. A small
+  built-in room of soft light panels is what gold reflects; it is made in the
+  browser, not downloaded. The sun or moon follows the day's own syuruk, asar,
+  maghrib and subuh, never a fixed clock hour, on Brunei's clock (`bruneiNow`):
+  the sun (`#ffe5b4`) arcs from syuruk to asar and holds until maghrib, the moon
+  (`#a3c1ff`) arcs from maghrib to subuh and holds until syuruk.
+  `DEFAULT_WALL_BOUNDS` stands in until the times load. And one travelling light
+  glides slowly along the band by itself and comes to a finger or a mouse, going
+  back to its path 1.8 seconds after the last move; the room turns with it.
+  Nothing needs the device's motion permission. It draws at most 30 frames a
+  second, and none while paused or while the browser tab is hidden. On a device
+  that cannot keep up it draws fewer pixels, then rests, lit but still.
+- **Backdrop choice.** The star screen is the default. The summary dock itself
+  (see **Summary menu**), not the settings inside its menu, offers
+  **Background**: **Star screen**, **Woven cloth**, **Ceiling fans**, **Mosaic**,
+  **Zellige tiles** or **Aurora** (soft colour orbs and a faint lattice over the
+  theme's own colours), each with a small picture of itself in the current theme. The choice is stored in a cookie
   (`wsb.background`) and applied during SSR, so the first paint already uses the
-  saved look; it is offered only on the summary slide, where it applies. A
-  decorative backdrop carries no information in either look. **Night light**
-  is a separate control in the dock — see **Night light**.
+  saved look; a saved `wall`, the photographed
+  tile wall, reads as the zellige, and any other unknown value as the default.
+  It is offered only on the summary slide, where it applies. Each pattern brings
+  its own text colours for light and dark, at least 4.5:1. A decorative backdrop
+  carries no information in any look.
 - **Summary menu.** The dashboard never shows the deck footer. Instead a
   floating menu button sits on the hand-mode side and opens a dock over the
   card holding the same footer the other slides use (district selector, share,
   settings). Escape or a tap outside closes the dock and returns focus to the
   button; opening it moves focus inside. Leaving the summary slide by swipe or
-  dot closes it too. The button and the other slides' footer
+  dot closes it too. On a wide screen its menu
+  opens from the dock's foot, over it, and scrolls inside the screen, so no
+  setting is ever cut off. The button and the other slides' footer
   cross-fade in place as the deck moves.
+- **Dark mode.** The dock carries a one-tap **Dark mode** toggle for the app's
+  light or dark theme, the same choice as in Settings.
 - **Keep screen on.** The dock carries a **keep screen on** toggle, offered
   only where the Screen Wake Lock API exists. Turning it on requests a screen
   wake lock so the phone does not sleep while the dashboard is on show;
@@ -634,11 +580,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The browser `theme-color` follows the active primary colour.
 - Theme controls are labelled via translation keys; palette names are
   translation keys.
-- The app's light/dark theme has no bearing on the summary's wall at all: not
-  when it shows sun, moon or lamp (see **Wall day/night split**), nor the
-  night light's own default (see **Night light**, which runs off a fixed
-  schedule instead). The wall's own cement/tile colours stay fixed
-  real-world colours regardless of theme.
+- The app's light/dark theme also picks the summary wall's materials (see
+  **Wall themes**); the time of day only moves and warms its light.
 
 ### Data source
 
@@ -790,7 +733,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   reader asked for and renders that route from the device cache. This holds for
   every route, visited or not, and for a cold start of the installed app.
   `/api/*` is never answered by the shell.
-- Lazily loaded static assets — the wall textures and the Quran juz files — are
+- Lazily loaded static assets — the patterns' and the mosaic's drawings and the Quran juz files — are
   cached on first use (cache first), so a slide or a juz the reader has already
   opened works offline too.
 
@@ -860,8 +803,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - `.visually-hidden`, `.spinner` and `@keyframes spin` are global utilities.
 - Required copy (labels, messages) is a required prop, so a forgotten string is
   a type error rather than English leaking into a Malay UI.
-- Surfaces that mimic a physical object keep fixed colours: the wall scene and
-  its backdrop, the tasbih device and LCD, and near-black image-viewer scrims.
+- Surfaces that mimic a physical object keep fixed colours: the pattern band and
+  its wall, the tasbih device and LCD, and near-black image-viewer scrims.
   The UI slop gate (`specs/testing/spec.md`) exempts them with `slop-ok:`.
 - No glass blur on floating chrome or on the sticky header. The page background
   is a flat `--bg`: there is no decorative glow behind it.
@@ -893,10 +836,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Movement uses `transform` and `opacity`, with the duration tokens
   (`--dur-fast` for state, `--dur-base` for surfaces, `--dur-slow` for slides
   and progress) and `--ease-out`. The page dot's pill is the one exception.
-- Only four things loop: the wall's drift (and the aurora), spinners, skeletons,
+- Only four things loop: the band's travelling light (and the aurora), spinners, skeletons,
   and the next stop's ring in the last 15 minutes before it.
-- With the night light off, the flat bands behind the wall darken too, so the
-  light text reads before the scene arrives or without it.
 - The home deck moves by hand, not by View Transition: the slides follow the
   finger 1:1 and settle on a spring with no bounce in under half a second, while
   the backdrop, top bar and footer stay put and fade.
@@ -1003,38 +944,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       before Subuh today's Imsak and Subuh come first, and from Asar tomorrow's
       Imsak and Subuh end it. Passed, running and next stops are marked, and
       the strip reads as an ordered list of names and times.
-- [ ] The summary backdrop defaults to the wall: a cement band over a tile band
-      at a 70/30 split, with the prayer text over the cement, and a wooden rail
-      covering the seam between them.
-- [ ] The rail is lit by the same directional light as the wall and casts a
-      thin shadow onto the tiles below it.
-- [ ] The backdrop paints as flat CSS bands before any scene loads, and the
-      summary text is readable with the scene absent.
+- [ ] The summary backdrop defaults to the star screen: the text sits on a quiet
+      wall that ends at 70% of the height, over the pattern band.
+- [ ] The chosen pattern paints as a flat drawing, in the current theme, before any
+      scene loads, and stays when the scene never comes.
 - [ ] The scene mounts only on the client, never enters the first-paint bundle,
-      and does not mount without WebGL or under `prefers-reduced-motion`.
-- [ ] The wall's light is warm from syuruk to maghrib and cool the rest of the
-      day, driven by the day's own prayer times rather than a fixed clock
-      hour; both bands stay visible at every hour.
-- [ ] The camera never moves, and nothing needs the device's motion
-      permission: the whole wall instead drifts slowly and constantly to the
-      left, from a small pool of recycled copies rather than one plane, with
-      no gap or pop-in as a copy recycles and no visible seam where two
-      copies join.
-- [ ] By night (from maghrib to syuruk, per the day's own prayer times, not
-      any app setting), with the night light on, the moon is replaced by a
-      single hanging lamp; its falloff leaves the frame unevenly lit rather
-      than reaching every corner.
-- [ ] With the night light off, the wall instead shows the moon's own
-      directional arc and glint (its reflection on the glaze), with a bluish,
-      dim ambient standing in for the lamp's floor, and the summary's text
-      switches to a light, cool colour so it stays legible over the darkened
-      cement.
-- [ ] The night light is on or off, stored in its own cookie, and absent by
-      default so it follows its own schedule (on maghrib-10pm and
-      subuh-syuruk, off 10pm-subuh) rather than the app's theme, until the
-      reader picks an explicit side; the toggle lives in the summary dock itself
-      (not inside its Settings panel), above Keep screen on. It has no effect
-      by day.
+      and does not mount without WebGL 2 or under `prefers-reduced-motion`.
+- [ ] The app's theme picks the drawing's colours and the text colours; the day's
+      own prayer times decide sun or moon, whatever the theme.
+- [ ] The travelling light moves by itself and follows a finger or a mouse, with
+      no motion permission, and draws no frame while the band is paused.
+- [ ] The text keeps at least 4.5:1 on every pattern, in both themes.
+- [ ] The day strip clears the band without scrolling from 320×568 up.
 - [ ] The summary shows the reader's chosen district, translated, near the
       weekday and date.
 - [ ] The basmalah then the page dots sit in the same place on every slide, and
@@ -1042,7 +963,9 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Today's card leads with the current entry and names the next one with its
       countdown; the timeline leaves the current one out; the slide closes with the data-source
       link.
-- [ ] The summary settings offer **Background** (Wall / Aurora), default Wall,
+- [ ] The dock itself shows **Background**, one tap from Home
+      (Star screen / Woven cloth / Ceiling fans / Mosaic / Zellige tiles / Aurora),
+      default Star screen,
       and the choice survives a reload with the first paint already using it.
 - [ ] The background choice appears only in the summary dock, not on the other
       slides' footers.
@@ -1428,3 +1351,7 @@ None published. Consumes core and the Data port.
   summary with one large hero. Arrow keys turn the deck.
 - 2026-12-24 — the current entry leads on the summary and on Today's card, with the
   next one and its countdown under it; both notes may show at once.
+- 2026-12-25 — the summary's wall becomes a choice of patterns (woven
+  cloth, star screen, ceiling fans, zellige) and a mosaic wall, each drawn in a
+  light and a dark version and lit in 3D by a light that follows a touch. The cement wall, its
+  drift, its rail and the night light go.

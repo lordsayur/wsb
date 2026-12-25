@@ -2,25 +2,38 @@
   <div
     ref="rootEl"
     class="home-backdrop"
-    :class="{ 'night-unlit': background === 'wall' && nightUnlit }"
     :style="{ '--band-share': `${TEXT_SHARE * 100}%` }"
     aria-hidden="true"
   >
     <SummaryBackdrop :style="background" />
 
-    <!-- The wall is client-only and sits over the CSS bands above, so the text
-         and the day paint first and the scene arrives without blocking them. -->
+    <!-- The lit scene is client-only and sits over the flat one above, so the
+         words paint first and the scene arrives without blocking them. -->
     <ClientOnly>
       <div
-        v-if="background === 'wall' && canRenderWall && !reducedMotion"
-        class="wall"
+        v-if="background !== 'aurora' && canRender && !reducedMotion"
+        class="lit"
+        :class="{ whole: background === 'mosaic' }"
       >
-        <WallScene
-          :aspect="aspect"
+        <MosaicScene
+          v-if="background === 'mosaic' && box.width"
+          :width="box.width"
+          :height="box.height"
+          :theme="theme"
           :reduced-motion="reducedMotion"
           :hour="hour"
           :bounds="bounds"
-          :night-light-on="nightLightOn"
+          :paused="paused"
+        />
+        <PatternScene
+          v-else-if="background !== 'mosaic' && box.width"
+          :pattern="background"
+          :width="box.width"
+          :height="box.height * (1 - TEXT_SHARE)"
+          :theme="theme"
+          :reduced-motion="reducedMotion"
+          :hour="hour"
+          :bounds="bounds"
           :paused="paused"
         />
       </div>
@@ -34,47 +47,48 @@
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import SummaryBackdrop from './SummaryBackdrop.vue'
 import {
+  DEFAULT_BACKGROUND,
   TEXT_SHARE,
   type BackgroundStyle,
   type PrayerBoundaries,
 } from '~/utils/background'
+import { DEFAULT_MODE, type ThemeMode } from '~/utils/theme'
 
 // specs/web/spec.md — the 3D scene is its own chunk: a reader on the aurora (or
-// without WebGL) never downloads three.js, and the wall arrives after paint.
-const WallScene = defineAsyncComponent(() => import('./WallScene.vue'))
+// without WebGL) never downloads three.js, and the light arrives after paint.
+const MosaicScene = defineAsyncComponent(() => import('./MosaicScene.vue'))
+const PatternScene = defineAsyncComponent(() => import('./PatternScene.vue'))
 
 withDefaults(
   defineProps<{
     /** Which decorative backdrop the reader chose. */
     background?: BackgroundStyle
-    /** Fixed hour for the wall's light; stories pin it. Absent, the clock. */
+    /** Fixed hour for the band's light; stories pin it. Absent, the clock. */
     hour?: number
-    /** Today's syuruk/asar/maghrib/subuh, the wall's sun and moon boundaries. */
+    /** Today's syuruk/asar/maghrib/subuh, the light's sun and moon boundaries. */
     bounds?: PrayerBoundaries
-    /** By night, whether the wall's hanging lamp is lit. */
-    nightLightOn?: boolean
-    /** Night with the lamp off: the flat bands go dark too. */
-    nightUnlit?: boolean
-    /** Holds the wall's drift while it is hidden or a slide is dragged. */
+    /** The app's theme: it picks each pattern's light or dark version. */
+    theme?: ThemeMode
+    /** Holds the band's light while it is hidden or a slide is dragged. */
     paused?: boolean
   }>(),
-  { background: 'wall', nightLightOn: true, nightUnlit: false, paused: false },
+  { background: DEFAULT_BACKGROUND, theme: DEFAULT_MODE, paused: false },
 )
 
-// The wall lays its bands out from the card's own aspect, so it must know the
-// box before the first frame and whenever it changes.
+// The band is laid out in the screen's own pixels, so it must know the box
+// before the first frame and whenever it changes.
 const rootEl = ref<HTMLElement | null>(null)
-const aspect = ref(1)
+const box = ref({ width: 0, height: 0 })
 let observer: ResizeObserver | null = null
 
 function measure() {
   const el = rootEl.value
   if (!el) return
   const { width, height } = el.getBoundingClientRect()
-  if (height > 0 && width > 0) aspect.value = width / height
+  if (height > 0 && width > 0) box.value = { width, height }
 }
 
-// A reader who asks for less motion gets the flat bands and no WebGL at all.
+// A reader who asks for less motion gets the flat band and no WebGL at all.
 const reducedMotion = ref(false)
 let motionQuery: MediaQueryList | null = null
 
@@ -82,20 +96,18 @@ function onMotionChange(event: MediaQueryListEvent) {
   reducedMotion.value = event.matches
 }
 
-/** No WebGL means no scene: the CSS bands are the whole backdrop then. */
+/** No WebGL means no scene: the flat band is the whole backdrop then. */
 function supportsWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas')
-    const context =
-      canvas.getContext('webgl2') ?? canvas.getContext('webgl')
-    return context != null
+    return canvas.getContext('webgl2') != null
   } catch {
     return false
   }
 }
 
-/** specs/web/spec.md — Data Saver or a slow link keeps the flat bands: the
- *  scene is about 2 MB of three.js and textures nobody asked for there. */
+/** specs/web/spec.md — Data Saver or a slow link keeps the flat band: the
+ *  scene is more than 1 MB of three.js and textures nobody asked for there. */
 function connectionIsThin(): boolean {
   const connection = (
     navigator as Navigator & {
@@ -109,7 +121,7 @@ function connectionIsThin(): boolean {
   )
 }
 
-const canRenderWall = ref(false)
+const canRender = ref(false)
 let idleHandle = 0
 
 /** Mount the scene once the first paint is done, never in its way. */
@@ -125,7 +137,7 @@ onMounted(() => {
   measure()
   if (!connectionIsThin()) {
     whenIdle(() => {
-      canRenderWall.value = supportsWebGL()
+      canRender.value = supportsWebGL()
     })
   }
   if (typeof ResizeObserver !== 'undefined') {
@@ -156,13 +168,11 @@ onBeforeUnmount(() => {
   isolation: isolate;
   pointer-events: none;
 }
-/* The flat bands go dark with the night light, so light text reads before the
-   scene arrives and wherever it never does (Data Saver, reduced motion). */
-.home-backdrop.night-unlit > .backdrop {
-  filter: brightness(0.42) saturate(0.5);
-}
-.wall {
+.lit {
   position: absolute;
+  inset: var(--band-share) 0 0;
+}
+.lit.whole {
   inset: 0;
 }
 </style>

@@ -14,7 +14,6 @@
     :pending-time="t('state.pending')"
     :background="background"
     :district-label="t(`district.${district}`)"
-    :night-unlit="nightUnlit"
   />
 </template>
 
@@ -36,7 +35,6 @@ const {
   upNext,
   nextSoon,
   district,
-  nightUnlit,
   strip,
   elapsedShare,
 } = useHomeDeckContext()

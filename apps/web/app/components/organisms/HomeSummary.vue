@@ -1,10 +1,7 @@
 <template>
   <section
     class="dashboard on-backdrop"
-    :class="{
-      'is-wall': background === 'wall',
-      'night-unlit': background === 'wall' && nightUnlit,
-    }"
+    :class="`is-${background}`"
   >
     <DayHeading
       class="rise"
@@ -70,7 +67,7 @@ import { computed } from 'vue'
 import DayHeading from '../molecules/DayHeading.vue'
 import TimeText from '../atoms/TimeText.vue'
 import type { HomeEntry } from '~/composables/useHomeDeck'
-import type { BackgroundStyle } from '~/utils/background'
+import { DEFAULT_BACKGROUND, type BackgroundStyle } from '~/utils/background'
 
 const props = withDefaults(
   defineProps<{
@@ -96,9 +93,6 @@ const props = withDefaults(
     background?: BackgroundStyle
     /** The reader's chosen district, translated for display. */
     districtLabel?: string
-    /** Whether it is currently night with the lamp off — the moonlit look is
-     *  dark enough that the text needs its own, lighter colours. */
-    nightUnlit?: boolean
   }>(),
   {
     status: '',
@@ -109,8 +103,7 @@ const props = withDefaults(
     elapsedShare: 0,
     nextSoon: false,
     pendingTime: '--:--',
-    background: 'wall',
-    nightUnlit: false,
+    background: DEFAULT_BACKGROUND,
   },
 )
 
@@ -313,9 +306,8 @@ const stripFill = computed(() => {
   font-weight: 500;
   color: var(--summary-fg);
 }
-.stop.is-past .stop-name,
 .stop.is-past .stop-time {
-  opacity: 0.8;
+  color: var(--summary-muted);
 }
 .stop.is-current .stop-name,
 .stop.is-next .stop-name {
@@ -327,6 +319,28 @@ const stripFill = computed(() => {
   color: var(--summary-strong);
 }
 
+/* A short phone: the strip must clear the band without scrolling. */
+@media (max-height: 640px) and (orientation: portrait) {
+  .dashboard,
+  .foot {
+    gap: var(--space-2);
+  }
+  .lead-name {
+    font-size: 3rem;
+  }
+  .lead-meta {
+    padding-block-start: 0;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .dashboard,
+  .foot {
+    gap: var(--space-1);
+  }
+  .lead-name {
+    font-size: 2.4rem;
+  }
+}
 /* A phone on its side: the heading and the hero share a row over the strip. */
 @media (max-height: 520px) {
   .dashboard {

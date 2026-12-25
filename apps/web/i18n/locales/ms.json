@@ -420,6 +420,8 @@
     "currentLabel": "Sedang berlangsung",
     "nextLabel": "Seterusnya",
     "stripLabel": "Waktu sembahyang hari ini",
+    "dayListLabel": "Waktu sembahyang hari ini mengikut turutan",
+    "darkMode": "Mod gelap",
     "keepAwake": "Kekalkan skrin hidup",
     "entryLabel": "Sembahyang",
     "allTimes": "Semua waktu",
@@ -515,12 +517,11 @@
   },
   "background": {
     "label": "Latar belakang",
-    "wall": "Dinding",
+    "tenunan": "Kain tenunan",
+    "lattice": "Kekisi bintang",
+    "kipas": "Kipas siling",
+    "mosaic": "Mozek",
+    "zellij": "Jubin zellij",
     "aurora": "Aurora"
-  },
-  "nightLight": {
-    "label": "Lampu malam",
-    "on": "Hidup",
-    "off": "Mati"
   }
 }
