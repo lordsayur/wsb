@@ -121,10 +121,9 @@ explicitly requested.
 
 ## Prayer data source
 
-Prayer times originate from the Brunei Ministry of Religious Affairs (KHEU)
-page: <https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx> (the public
-canonical host; `mora-prod.cwh.gov.bn` is internal). The app credits it in the
-footer.
+Prayer times originate from the Brunei Ministry of Religious Affairs (KHEU):
+the table on <https://www.mora.gov.bn/>, or the yearly Taqwim (PDF) for a year
+the table does not cover yet. The app credits it in the footer.
 
 Every shell is **offline first**: it renders the device cache and refreshes from
 **Supabase only**. MORA is an **import-time** source — a manual monthly job

@@ -431,6 +431,10 @@ function openPrayerTimes() {
   void navigateTo(prayerTimesLink(district.value))
 }
 
+function openImportantDates() {
+  void navigateTo('/important-dates')
+}
+
 function openNotifications() {
   void navigateTo('/notifications')
 }
@@ -521,6 +525,7 @@ const footerProps = computed(() => ({
   handModeOptions: handModeOptions.value,
   downloadsLabel: t('action.downloads'),
   prayerTimesLabel: t('action.prayerTimes'),
+  importantDatesLabel: t('action.importantDates'),
   notificationsLabel: t('action.notifications'),
   aboutLabel: t('action.about'),
   feedbackLabel: t('action.feedback'),
@@ -558,6 +563,7 @@ const footerHandlers = {
   'update:handMode': setHandMode,
   downloads: openDownloads,
   prayerTimes: openPrayerTimes,
+  importantDates: openImportantDates,
   notifications: openNotifications,
   about: openAbout,
   feedback: openFeedback,

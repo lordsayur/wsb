@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   MORA_PAGE_URL,
-  bruneiYearMonth,
-  moraDateToLocalDate,
-  moraMonthRange,
+  fetchMoraItems,
+  moraTableUrls,
   moraTimeTo24Hour,
   normalizeMoraItems,
   toSql,
@@ -11,34 +10,58 @@ import {
 } from './mora.js'
 
 // specs/data/spec.md — MORA source adapter acceptance criteria.
-describe('moraMonthRange', () => {
-  it('covers exactly one Brunei calendar month', () => {
-    expect(moraMonthRange(2026, 10)).toEqual({
-      fromIso: '2026-09-30T16:00:00.000Z',
-      toIso: '2026-10-31T16:00:00.000Z',
-    })
+const TABLE =
+  'https:\\/\\/www.mora.gov.bn\\/wp-admin\\/admin-ajax.php?action=ninja_tables_dt_public\\u0026table_id='
+const page = (...ids: string[]) =>
+  ids.map((id) => `{"show_info":true,"ajax_url":"${TABLE}${id}"}`).join('<script>')
+
+describe('moraTableUrls', () => {
+  it('reads the table addresses written in the page', () => {
+    expect(moraTableUrls(page('1249', '2134', '1249'))).toEqual([
+      'https://www.mora.gov.bn/wp-admin/admin-ajax.php?action=ninja_tables_dt_public&table_id=1249',
+      'https://www.mora.gov.bn/wp-admin/admin-ajax.php?action=ninja_tables_dt_public&table_id=2134',
+    ])
   })
 
-  it('rolls over December to the next January', () => {
-    expect(moraMonthRange(2026, 12)).toEqual({
-      fromIso: '2026-11-30T16:00:00.000Z',
-      toIso: '2026-12-31T16:00:00.000Z',
-    })
-  })
-})
-
-describe('bruneiYearMonth', () => {
-  it('uses Brunei time, not UTC', () => {
-    expect(bruneiYearMonth(new Date('2026-12-31T16:30:00Z'))).toEqual({
-      year: 2027,
-      month: 1,
-    })
+  it('never follows the page to another site', () => {
+    expect(
+      moraTableUrls('"ajax_url":"https://example.com/?action=ninja_tables_dt_public"'),
+    ).toEqual([])
   })
 })
 
-describe('moraDateToLocalDate', () => {
-  it('converts the stored UTC midnight to the Brunei calendar date', () => {
-    expect(moraDateToLocalDate('2026-10-01T16:00:00Z')).toBe('2026-10-02')
+describe('fetchMoraItems', () => {
+  const row = (date: string) => ({ date, tarikh: '1 Rejab 1448 H', suboh: '4.51' })
+
+  function fakeFetch(html: string, tables: Record<string, unknown[]>) {
+    const asked: URL[] = []
+    const impl = (async (input: string) => {
+      const url = new URL(input)
+      if (url.pathname === '/') return new Response(html)
+      asked.push(url)
+      return Response.json({ data: tables[url.searchParams.get('table_id')!] ?? [] })
+    }) as unknown as typeof fetch
+    return { impl, asked }
+  }
+
+  it('skips other tables and keeps only the requested month', async () => {
+    const { impl, asked } = fakeFetch(page('1', '1249'), {
+      '1': [{ title: 'Pengumuman' }],
+      '1249': [row('2026-10-01'), row('2026-11-01'), row('1/10/2026')],
+    })
+    const items = await fetchMoraItems('2026-10', impl)
+    expect(items.map((item) => item.date)).toEqual(['2026-10-01'])
+    expect(asked[1]!.searchParams.get('search[value]')).toBe('2026-10')
+  })
+
+  it('returns nothing for a month MORA has not published', async () => {
+    const { impl } = fakeFetch(page('1249'), {})
+    expect(await fetchMoraItems('2027-01', impl)).toEqual([])
+  })
+
+  it('fails when the page no longer has a table', async () => {
+    const { impl } = fakeFetch('<html></html>', {})
+    await expect(fetchMoraItems('2026-10', impl)).rejects.toThrow(/no prayer times table/)
   })
 })
 
@@ -65,17 +88,16 @@ describe('moraTimeTo24Hour', () => {
 
 describe('normalizeMoraItems', () => {
   const item: MoraItem = {
-    Title: 'Waktu Solat',
-    Date: '2026-10-01T16:00:00Z',
-    Tarikh: '20 Rabiulakhir 1448 H',
-    Imsak: '4.41',
-    Suboh: '4.51',
-    Syuruk: '6.08',
-    Doha: '6.30',
-    Zohor: '12.11',
-    Asar: '3.23',
-    Maghrib: '6.12',
-    Isyak: '7.21',
+    date: '2026-10-02',
+    tarikh: '20 Rabiulakhir 1448 H',
+    imsak: '4.41',
+    suboh: '4.51',
+    syuruk: '6.08',
+    doha: '6.30',
+    zohor: '12.11',
+    asar: '3.23',
+    maghrib: '6.12',
+    isyak: '7.21',
   }
 
   it('produces one record per prayer time', () => {
@@ -103,7 +125,7 @@ describe('normalizeMoraItems', () => {
   it('keeps one record per prayer when MORA repeats a date', () => {
     const records = normalizeMoraItems([
       item,
-      { ...item, Tarikh: '21 Rabiulakhir 1448 H', Imsak: '4.42' },
+      { ...item, tarikh: '21 Rabiulakhir 1448 H', imsak: '4.42' },
     ])
     expect(records).toHaveLength(8)
     expect(records[0]).toEqual({
@@ -121,10 +143,10 @@ describe('toSql', () => {
     const sql = toSql(
       normalizeMoraItems([
         {
-          Date: '2026-10-01T16:00:00Z',
-          Tarikh: '20 Rabiulakhir 1448 H',
-          Imsak: '4.41',
-          Suboh: '4.51',
+          date: '2026-10-02',
+          tarikh: '20 Rabiulakhir 1448 H',
+          imsak: '4.41',
+          suboh: '4.51',
         },
       ]),
     )

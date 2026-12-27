@@ -7,26 +7,60 @@
 //   node scripts/import-mora.ts --dry-run                fetch + normalize only
 //   node scripts/import-mora.ts --sql > seed.sql         print SQL instead
 //
-// Source: https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx
+// Source: the prayer times table on https://www.mora.gov.bn/
+import { bruneiNow, monthOf } from '../packages/core/src/index.ts'
 import {
-  bruneiYearMonth,
+  HIJRI_MONTH_COLUMNS,
+  toHijriMonthRows,
+  toHijriMonths,
+  withPublishedStarts,
+} from '../packages/data/src/hijri.ts'
+import {
   fetchMoraItems,
-  moraMonthRange,
   normalizeMoraItems,
   toSql,
+  type PrayerTimeRecord,
 } from '../packages/data/src/mora.ts'
 
 /** `--month YYYY-MM`, else the current Brunei month. */
-function targetMonth(): { year: number; month: number } {
+function targetMonth(): string {
   const index = process.argv.indexOf('--month')
-  const value = index === -1 ? undefined : process.argv[index + 1]
-  if (!value) return bruneiYearMonth()
-  const match = /^(\d{4})-(\d{2})$/.exec(value)
-  if (!match) throw new Error(`Invalid --month value: ${value}`)
-  const year = Number(match[1])
-  const month = Number(match[2])
-  if (month < 1 || month > 12) throw new Error(`Invalid --month value: ${value}`)
-  return { year, month }
+  if (index === -1) return monthOf(bruneiNow().date)
+  const value = process.argv[index + 1] ?? ''
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) {
+    throw new Error(`Invalid --month value: ${value}`)
+  }
+  return value
+}
+
+/**
+ * specs/data/spec.md — the import wrote MORA's Hijri dates; a recorded moon
+ * sighting still wins, and new months are added.
+ */
+async function updateHijriMonths(
+  url: string,
+  key: string,
+  records: PrayerTimeRecord[],
+): Promise<void> {
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json',
+  }
+  const read = await fetch(
+    `${url}/rest/v1/hijri_months?select=${HIJRI_MONTH_COLUMNS}`,
+    { headers },
+  )
+  if (!read.ok) throw new Error(`Reading Hijri months failed: ${read.status}`)
+  const months = withPublishedStarts(toHijriMonths(await read.json()), records)
+  const saved = await fetch(`${url}/rest/v1/rpc/save_hijri_months`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ months: toHijriMonthRows(months) }),
+  })
+  if (!saved.ok) {
+    throw new Error(`Saving Hijri months failed: ${saved.status} ${await saved.text()}`)
+  }
 }
 
 async function upsert(
@@ -62,12 +96,12 @@ async function upsert(
 async function main() {
   const dryRun = process.argv.includes('--dry-run')
   const sql = process.argv.includes('--sql')
-  const { year, month } = targetMonth()
-  const range = moraMonthRange(year, month)
+  const month = targetMonth()
   const log = sql ? console.error : console.log
 
-  log(`MORA ${year}-${String(month).padStart(2, '0')} (one month)`)
-  const items = await fetchMoraItems(range)
+  log(`MORA ${month} (one month)`)
+  const items = await fetchMoraItems(month)
+  if (items.length === 0) throw new Error(`MORA has not published ${month}`)
   const records = normalizeMoraItems(items)
   log(`${items.length} days -> ${records.length} prayer-time records`)
 
@@ -90,6 +124,7 @@ async function main() {
   for (let index = 0; index < records.length; index += 500) {
     await upsert(url, key, records.slice(index, index + 500))
   }
+  await updateHijriMonths(url, key, records)
   console.log(`saved ${records.length} records to ${url}`)
 }
 

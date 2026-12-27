@@ -1,39 +1,27 @@
-// specs/data/spec.md — MORA/SharePoint source adapter. One row per prayer time.
-/** Public canonical page the app links to (the prod host is internal-only). */
-export const MORA_PAGE_URL =
-  'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'
-export const MORA_API_URL = 'https://www.mora.gov.bn'
-
-const LIST_PATH = "/_api/web/lists/getbytitle('Waktu%20Sembahyang')/items"
-const BRUNEI_OFFSET_MS = 8 * 60 * 60 * 1000
+// specs/data/spec.md — MORA source adapter. One row per prayer time.
+/** Public page the app links to, and the page whose table is imported. */
+export const MORA_PAGE_URL = 'https://www.mora.gov.bn/'
 
 /** Source labels, ordered as shown on the MORA page. */
 export const MORA_PRAYERS = [
-  { prayer: 'imsak', label: 'Imsak', meridiem: 'am' },
-  { prayer: 'subuh', label: 'Suboh', meridiem: 'am' },
-  { prayer: 'syuruk', label: 'Syuruk', meridiem: 'am' },
-  { prayer: 'doha', label: 'Doha', meridiem: 'am' },
-  { prayer: 'zuhur', label: 'Zohor', meridiem: 'noon' },
-  { prayer: 'asar', label: 'Asar', meridiem: 'pm' },
-  { prayer: 'maghrib', label: 'Maghrib', meridiem: 'pm' },
-  { prayer: 'isyak', label: 'Isyak', meridiem: 'pm' },
+  { prayer: 'imsak', column: 'imsak', meridiem: 'am' },
+  { prayer: 'subuh', column: 'suboh', meridiem: 'am' },
+  { prayer: 'syuruk', column: 'syuruk', meridiem: 'am' },
+  { prayer: 'doha', column: 'doha', meridiem: 'am' },
+  { prayer: 'zuhur', column: 'zohor', meridiem: 'noon' },
+  { prayer: 'asar', column: 'asar', meridiem: 'pm' },
+  { prayer: 'maghrib', column: 'maghrib', meridiem: 'pm' },
+  { prayer: 'isyak', column: 'isyak', meridiem: 'pm' },
 ] as const
 
 export type MoraPrayer = (typeof MORA_PRAYERS)[number]['prayer']
 
-export interface MoraItem {
-  Title?: string
-  Date: string
-  Tarikh?: string
-  Imsak?: string
-  Suboh?: string
-  Syuruk?: string
-  Doha?: string
-  Zohor?: string
-  Asar?: string
-  Maghrib?: string
-  Isyak?: string
-}
+type MoraColumn = (typeof MORA_PRAYERS)[number]['column']
+
+/** One row of the table on the MORA page; other columns are ignored. */
+export type MoraItem = { date: string; tarikh?: string } & Partial<
+  Record<MoraColumn, string>
+>
 
 export interface PrayerTimeRecord {
   prayerDate: string
@@ -41,46 +29,6 @@ export interface PrayerTimeRecord {
   time: string
   hijriDate: string
   sourceUrl: string
-}
-
-export interface MoraRange {
-  /** Inclusive SharePoint filter bound (UTC). */
-  fromIso: string
-  /** Exclusive SharePoint filter bound (UTC). */
-  toIso: string
-}
-
-/**
- * One Brunei calendar month, expressed as the UTC bounds SharePoint stores
- * Brunei dates in (local midnight = previous day 16:00 UTC). MORA is imported
- * monthly, manually; shells never read it at runtime.
- */
-export function moraMonthRange(year: number, month: number): MoraRange {
-  return {
-    fromIso: new Date(Date.UTC(year, month - 1, 1) - BRUNEI_OFFSET_MS).toISOString(),
-    toIso: new Date(Date.UTC(year, month, 1) - BRUNEI_OFFSET_MS).toISOString(),
-  }
-}
-
-/** Brunei calendar year/month for an instant (UTC+8, no DST). */
-export function bruneiYearMonth(now: Date = new Date()): {
-  year: number
-  month: number
-} {
-  const local = new Date(now.getTime() + BRUNEI_OFFSET_MS)
-  return { year: local.getUTCFullYear(), month: local.getUTCMonth() + 1 }
-}
-
-export function moraItemsUrl(range: MoraRange): string {
-  const filter = `Date ge datetime'${range.fromIso}' and Date lt datetime'${range.toIso}'`
-  return `${MORA_API_URL}${LIST_PATH}?$select=Title,Date,Tarikh,Imsak,Suboh,Syuruk,Doha,Zohor,Asar,Maghrib,Isyak&$filter=${encodeURIComponent(filter)}&$orderby=Date asc&$top=5000`
-}
-
-/** SharePoint's Date is local midnight stored as UTC, so shift to Brunei. */
-export function moraDateToLocalDate(iso: string): string {
-  const time = Date.parse(iso)
-  if (Number.isNaN(time)) throw new Error(`Invalid MORA date: ${iso}`)
-  return new Date(time + BRUNEI_OFFSET_MS).toISOString().slice(0, 10)
 }
 
 /** "3.23" + Asar => "15:23"; "12.11" + Zohor => "12:11". */
@@ -103,23 +51,22 @@ export function moraTimeTo24Hour(
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`
 }
 
-/** Normalizes raw SharePoint items into one record per prayer time. */
+/** Normalizes the table's rows into one record per prayer time. */
 export function normalizeMoraItems(
   items: readonly MoraItem[],
 ): PrayerTimeRecord[] {
   const records = new Map<string, PrayerTimeRecord>()
   for (const item of items) {
-    const prayerDate = moraDateToLocalDate(item.Date)
-    const hijriDate = item.Tarikh?.trim() ?? ''
-    for (const { prayer, label } of MORA_PRAYERS) {
-      const raw = item[label as keyof MoraItem]
+    const hijriDate = item.tarikh?.trim() ?? ''
+    for (const { prayer, column } of MORA_PRAYERS) {
+      const raw = item[column]
       if (typeof raw !== 'string') continue
       const time = moraTimeTo24Hour(prayer, raw)
       if (!time) continue
-      // A duplicated SharePoint date would otherwise send two conflicting
-      // rows for the same key; the later item wins.
-      records.set(`${prayerDate}:${prayer}`, {
-        prayerDate,
+      // A duplicated date would otherwise send two conflicting rows for the
+      // same key; the later item wins.
+      records.set(`${item.date}:${prayer}`, {
+        prayerDate: item.date,
         prayer,
         time,
         hijriDate,
@@ -130,18 +77,61 @@ export function normalizeMoraItems(
   return [...records.values()]
 }
 
+/** The addresses the MORA page loads its tables from, as written in the page. */
+export function moraTableUrls(html: string): string[] {
+  const urls = new Set<string>()
+  for (const [, raw] of html.matchAll(
+    /"ajax_url":("[^"]*ninja_tables_dt_public[^"]*")/g,
+  )) {
+    const url = JSON.parse(raw!) as string
+    // Only ever follow the page to its own site.
+    if (new URL(url).origin === new URL(MORA_PAGE_URL).origin) urls.add(url)
+  }
+  return [...urls]
+}
+
+const isMoraItem = (row: unknown): row is MoraItem => {
+  const item = row as Partial<MoraItem> | null
+  return typeof item?.date === 'string' && typeof item.suboh === 'string'
+}
+
+/**
+ * One Brunei month (`YYYY-MM`) of the prayer times table; empty when MORA has
+ * not published it. The page has other tables, so the first one that answers
+ * with prayer rows is used.
+ */
 export async function fetchMoraItems(
-  range: MoraRange,
+  month: string,
   fetchImpl: typeof fetch = fetch,
 ): Promise<MoraItem[]> {
-  const response = await fetchImpl(moraItemsUrl(range), {
-    headers: { Accept: 'application/json;odata=nometadata' },
-  })
-  if (!response.ok) {
-    throw new Error(`MORA request failed: ${response.status} ${response.statusText}`)
+  const load = async (url: string, accept: string) => {
+    const response = await fetchImpl(url, { headers: { Accept: accept } })
+    if (!response.ok) {
+      throw new Error(`MORA request failed: ${response.status} ${response.statusText}`)
+    }
+    return response
   }
-  const body = (await response.json()) as { value?: MoraItem[] }
-  return body.value ?? []
+
+  const urls = moraTableUrls(await (await load(MORA_PAGE_URL, 'text/html')).text())
+  if (urls.length === 0) throw new Error('The MORA page has no prayer times table')
+
+  for (const address of urls) {
+    const url = new URL(address)
+    url.searchParams.set('draw', '1')
+    url.searchParams.set('start', '0')
+    url.searchParams.set('length', '100')
+    url.searchParams.set('search[value]', month)
+    const response = await load(url.href, 'application/json')
+    const body = (await response.json()) as { data?: unknown }
+    if (!Array.isArray(body.data)) continue
+    // The search matches any column, so the date decides.
+    const items = body.data
+      .filter(isMoraItem)
+      .filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+      .filter((item) => item.date.startsWith(`${month}-`))
+    if (items.length > 0) return items
+  }
+  return []
 }
 
 /** SQL seed with the same upsert semantics as the REST import. */

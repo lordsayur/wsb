@@ -61,6 +61,10 @@
                 <Icon name="lucide:chart-line" aria-hidden="true" />
                 {{ prayerTimesLabel }}
               </button>
+              <button type="button" role="menuitem" @click="openImportantDates">
+                <Icon name="lucide:calendar-days" aria-hidden="true" />
+                {{ importantDatesLabel }}
+              </button>
               <button type="button" role="menuitem" @click="openNotifications">
                 <Icon name="lucide:bell" aria-hidden="true" />
                 <span class="notify-label">{{ notificationsLabel }}</span>
@@ -242,6 +246,7 @@ defineProps<{
   /** Install is offered only while the app is not already installed. */
   showInstall?: boolean
   prayerTimesLabel: string
+  importantDatesLabel: string
   notificationsLabel: string
   aboutLabel: string
   feedbackLabel: string
@@ -274,6 +279,7 @@ const emit = defineEmits<{
   downloads: []
   install: []
   prayerTimes: []
+  importantDates: []
   notifications: []
   about: []
   feedback: []
@@ -325,6 +331,11 @@ function openDownloads() {
 
 function openPrayerTimes() {
   emit('prayerTimes')
+  close()
+}
+
+function openImportantDates() {
+  emit('importantDates')
   close()
 }
 

@@ -466,8 +466,20 @@ const JAWI_WORDS: Record<string, string> = {
   oktober: 'اوکتوبر',
   november: 'نوۏيمبر',
   disember: 'ديسيمبر',
+  // Short forms (CLDR), written out in full like the weekdays; "Mac", "Mei"
+  // and "Jun" are already whole
+  jan: 'جنواري',
+  feb: 'فيبرواري',
+  apr: 'اڤريل',
+  jul: 'جولاي',
+  ogo: 'اوݢوس',
+  sep: 'سيڤتيمبر',
+  okt: 'اوکتوبر',
+  nov: 'نوۏيمبر',
+  dis: 'ديسيمبر',
   // Hijri months as written by the MORA source
   muharam: 'محرم',
+  muharram: 'محرم',
   safar: 'صفر',
   rabiulawal: 'ربيع الأول',
   rabiulakhir: 'ربيع الآخر',
@@ -476,6 +488,7 @@ const JAWI_WORDS: Record<string, string> = {
   rejab: 'رجب',
   syaaban: 'شعبان',
   ramadan: 'رمضان',
+  ramadhan: 'رمضان',
   syawal: 'شوال',
   zulkaedah: 'ذو القعدة',
   zulhijjah: 'ذو الحجة',
@@ -811,3 +824,4 @@ export function createPrayerTimes(
 }
 
 export * from './quran.ts'
+export * from './calendar.ts'

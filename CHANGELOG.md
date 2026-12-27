@@ -3,6 +3,14 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0-beta.42 — 2026-12-27
+
+- New page: Important dates. Islamic dates, public holidays with their replacement days, school holidays and recommended fasts in Brunei, with a countdown to the next one
+- Prayer times and Hijri dates for all of 2027
+- Ramadan, Hari Raya Aidilfitri and Hari Raya Aidiladha follow the official moon-sighting announcement once it is recorded
+- Four wrong times in the 2026 history are corrected (8 April, 5 and 11 August, 14 December)
+- The data source link opens the ministry's new website, and short dates in Jawi no longer show Latin letters
+
 ## 4.0.0-beta.41 — 2026-12-24
 
 - Home has five new backgrounds: Star screen (after Balai Khazanah Islam, the default), Woven cloth (kain tenunan in gold thread), Ceiling fans (after Jame' Asr mosque), Mosaic (gold, marble and the air muleh vine) and Zellige tiles, our first tile wall redrawn with true ten-point stars; Aurora is still there

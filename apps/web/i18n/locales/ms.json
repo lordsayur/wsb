@@ -40,7 +40,8 @@
     "about": "Perihal",
     "feedback": "Maklum balas",
     "home": "Utama",
-    "install": "Pasang aplikasi"
+    "install": "Pasang aplikasi",
+    "importantDates": "Tarikh penting"
   },
   "source": {
     "label": "Sumber data",
@@ -198,7 +199,8 @@
       "times": "Waktu sembahyang",
       "analytics": "Analitik",
       "settings": "Tetapan",
-      "notifications": "Notifikasi"
+      "notifications": "Notifikasi",
+      "moon": "Penglihatan anak bulan"
     },
     "signIn": "Masuk dengan Google",
     "signInHint": "Masuk dengan akaun Google yang dibenarkan untuk mengurus waktu sembahyang.",
@@ -279,6 +281,23 @@
       "published": "Pengumuman diterbitkan.",
       "deleted": "Pengumuman dipadam.",
       "failed": "Pengumuman tidak dapat disimpan."
+    },
+    "moon": {
+      "title": "Penglihatan anak bulan",
+      "intro": "Rekodkan pengumuman rasmi. Tarikh di semua aplikasi akan mengikutinya.",
+      "evening": "Anak bulan dilihat pada petang {date}",
+      "starts": "Bermula {date}",
+      "published": "Tarikh Taqwim: {date}",
+      "seen": "Anak bulan kelihatan",
+      "unseen": "Tidak kelihatan",
+      "clear": "Padam jawapan",
+      "opens": "Anda boleh menjawab mulai {date}.",
+      "confirm": "Rekodkan \"{answer}\" bagi {month}? Ia akan bermula pada {date}, dan tarikh berubah untuk semua orang.",
+      "confirmClear": "Padam jawapan bagi {month}? Ia kembali kepada tarikh Taqwim.",
+      "saved": "Disimpan. {month} bermula pada {date}.",
+      "empty": "Tiada bulan yang menunggu penglihatan anak bulan.",
+      "failed": "Jawapan tidak dapat disimpan. Cuba lagi.",
+      "loadFailed": "Bulan tidak dapat dimuatkan."
     }
   },
   "hijri": {
@@ -523,5 +542,63 @@
     "mosaic": "Mozek",
     "zellij": "Jubin zellij",
     "aurora": "Aurora"
+  },
+  "dates": {
+    "title": "Tarikh penting",
+    "intro": "Tarikh Islam, cuti umum dan cuti sekolah di Brunei.",
+    "next": "Seterusnya",
+    "today": "Hari ini",
+    "tomorrow": "Esok",
+    "inDays": "{count} hari lagi",
+    "earlier": "Terdahulu pada tahun ini",
+    "daysOff": "Cuti pada {dates}",
+    "empty": "Tiada lagi tarikh jenis ini dalam kalendar.",
+    "unavailable": "Tarikh tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
+    "note": "Berdasarkan Taqwim rasmi. Pengumuman kerajaan diutamakan, dan cuti ganti mungkin berbeza.",
+    "show": {
+      "label": "Papar",
+      "all": "Semua",
+      "holidays": "Cuti umum",
+      "islamic": "Islam",
+      "school": "Sekolah"
+    },
+    "tag": {
+      "holiday": "Cuti umum",
+      "recommended": "Sunat berpuasa",
+      "forbidden": "Haram berpuasa",
+      "school": "Cuti sekolah",
+      "tentative": "Tertakluk kepada penglihatan anak bulan"
+    },
+    "name": {
+      "newYear": "Awal Tahun Masihi",
+      "chineseNewYear": "Tahun Baharu Cina",
+      "nationalDay": "Hari Kebangsaan",
+      "armedForcesDay": "Hari Ulang Tahun ABDB",
+      "sultanBirthday": "Hari Keputeraan KDYMM",
+      "christmas": "Hari Krismas",
+      "hijriNewYear": "Ilal Hijrah {year}",
+      "tasua": "Puasa Sunat Tasu'a",
+      "asyura": "Puasa Sunat 'Asyura",
+      "maulud": "Maulud Nabi Muhammad SAW",
+      "israMikraj": "Isra' dan Mi'raj",
+      "nisfuSyaaban": "Nisfu Syaaban",
+      "ramadan": "Ramadan",
+      "nuzulQuran": "Nuzul al-Qur'an",
+      "aidilfitri": "Hari Raya Aidilfitri",
+      "syawalFast": "Puasa Sunat Enam",
+      "arafah": "Puasa Sunat 'Arafah",
+      "aidiladha": "Hari Raya Aidiladha",
+      "tasyriq": "Hari-hari Tasyriq",
+      "istiwa": "Istiwa' A'zham",
+      "schoolHoliday": "Cuti penggal persekolahan"
+    },
+    "about": {
+      "nationalDay": "Genap {count} tahun merdeka.",
+      "sultanBirthday": "Genap usia {count} tahun.",
+      "nuzulQuran": "Memperingati penurunan al-Quran.",
+      "israMikraj": "Memperingati perjalanan malam Nabi.",
+      "syawalFast": "Bermula hari ini. Mana-mana enam hari dalam bulan Syawal, berturut-turut atau berasingan.",
+      "istiwa": "Pada {time}, matahari berada tepat di atas Kaabah. Menghadap matahari bererti menghadap kiblat."
+    }
   }
 }

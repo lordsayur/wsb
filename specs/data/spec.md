@@ -106,21 +106,27 @@ See [`../glossary.md`](../glossary.md). Owned terms: *Data port*, *Refresh*.
 - `--dry-run` fetches without writing; `--sql` prints a seed.
 - The Edge Function holds the service-role key as a Supabase secret; the key
   never reaches the browser.
+- A month MORA has not published is an error, never a silent zero-row success.
+- After an import the Hijri months are brought up to date (see *Hijri months*), so
+  importing never undoes a recorded moon sighting.
 
 ### MORA source
 
-- Prayer times originate from the MORA/KHEU Brunei page at
-  `https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx` (the public canonical
-  host; `mora-prod.cwh.gov.bn` is internal and unreachable from browsers).
-- The page's data is a SharePoint list read through its REST API; the adapter
-  requests one range at a time and requests `Accept: application/json;odata=nometadata`.
+- Prayer times originate from the MORA/KHEU Brunei home page,
+  `https://www.mora.gov.bn/`. The old SharePoint page and its list API are gone
+  since the site moved to WordPress.
+- The page's table is loaded from a public address written into the page itself.
+  The adapter reads that address from the page on every import, never a stored
+  copy, asks it for one month, and keeps only rows dated in that month.
+- When MORA has a year only as the printed Taqwim (PDF), that year is seeded from
+  the PDF instead (`supabase/seed/prayer_times_2027.sql`).
 - The source stores eight entries per day: Imsak, Suboh, Syuruk, Doha, Zohor,
   Asar, Maghrib, Isyak. Core exposes all eight it renders, Imsak included.
 - Times arrive as `h.mm` with a 12-hour clock and no am/pm marker. The adapter
   normalizes them to 24-hour `HH:mm:ss` using the prayer's position in the day
   (Asar, Maghrib, Isyak are PM; Zohor is 12:xx; morning entries are AM).
-- The SharePoint `Date` field is Brunei local midnight stored as UTC (16:00Z on
-  the previous day). The adapter converts it to the Brunei calendar date.
+- The table's `date` is the Brunei calendar date (`YYYY-MM-DD`); a row with any
+  other form is ignored.
 - **One record = one prayer time**: rows are keyed by (prayer date, prayer), so
   a future data-analysis surface can query individual times. Rows store the
   Brunei & Muara base times only; offsets stay in core.
@@ -157,6 +163,21 @@ See [`../glossary.md`](../glossary.md). Owned terms: *Data port*, *Refresh*.
   `HH:mm:ss` time; anything else is rejected without writing.
 - After a successful import or edit the shells' next refresh picks up the change;
   no runtime shell is notified directly.
+
+### Hijri months
+
+- `hijri_months` holds one row per Hijri month from Rejab 1448: the published
+  start, the start in force and the recorded sighting (`moon_seen`, null until
+  recorded). Anyone may read it; only the service role writes it.
+- An allowlisted admin records a sighting (`sighting`: year, month, seen, not seen
+  or cleared). It is accepted only for a month subject to sighting, and only from
+  the day the crescent is looked for, so a date cannot be moved early by mistake.
+- Core works out the starts. `save_hijri_months` then stores them and rewrites the
+  Hijri date of every affected `prayer_times` row in one transaction, so every
+  shell gets the change on its next refresh with no code of its own.
+- Every import and every admin edit ends with the same step. An import also
+  records the published start of each month whose first day it contains.
+- Prayer dates before the first row keep the Hijri date they were imported with.
 
 ### Analytics storage
 
@@ -225,7 +246,15 @@ See [`../glossary.md`](../glossary.md). Owned terms: *Data port*, *Refresh*.
 - [ ] Reading a month offline with a partial cache returns those days, marked
       stale.
 - [ ] Reading a month with no cache and no network returns *unavailable*.
-- [ ] A SharePoint UTC date maps to the correct Brunei calendar date.
+- [ ] The importer reads the table's address from the MORA page and returns only
+      the requested month.
+- [ ] Importing a month MORA has not published fails and writes nothing.
+- [ ] Recording a sighting rewrites the Hijri date of exactly the days that
+      changed; clearing it restores them.
+- [ ] A sighting for another month, or before its evening, is rejected.
+- [ ] Re-importing a month keeps a recorded sighting.
+- [ ] An anonymous client can read `hijri_months` but not write it, nor call
+      `save_hijri_months`.
 - [ ] The `admin` function rejects a caller with no session or a session whose
       email is not in `admin_allowlist`, without reading or writing data.
 - [ ] An allowlisted admin import of one month upserts one row per prayer time,
@@ -254,7 +283,9 @@ Names only.
   refresh(), getSelection(), setSelection().
 - Adapter implementing the port against Supabase (Postgres via `@supabase/supabase-js`).
 - `admin` Edge Function (`supabase/functions/admin`): authenticated
-  `POST` with `action` of `import`, `update` or `list`.
+  `POST` with `action` of `import`, `update`, `list` or `sighting`.
+- `hijri_months` (public read, service-role write) and
+  `save_hijri_months(months jsonb)` (service role only).
 - Allowlist table `public.admin_allowlist(email)`; writable by the service role
   only.
 - `analytics_events` (insert-only for `anon`), `analytics_daily` (service role)
@@ -304,3 +335,5 @@ Names only.
 - 2026-11-08 — a read result carries the date its entries belong to; a refresh
   resolves whether fresh data was stored; a partial day is rejected so it is
   never cached as complete.
+- 2026-12-27 — read MORA's new WordPress table (the SharePoint API is gone); add
+  `hijri_months` and the `sighting` admin action.

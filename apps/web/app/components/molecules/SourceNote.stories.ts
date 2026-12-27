@@ -9,7 +9,7 @@ const meta: Meta<typeof SourceNote> = {
   args: {
     label: 'Sumber data',
     name: 'Jabatan Hal Ehwal Ugama (KHEU), Brunei',
-    url: 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx',
+    url: 'https://www.mora.gov.bn/',
   },
 }
 export default meta

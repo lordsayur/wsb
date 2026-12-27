@@ -146,9 +146,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The menu has a **Prayer times** entry that opens `/prayer-times`; the weekly
   slide also links straight to it ("all prayer times"). Both pages link back
   to the home and to each other through the header nav.
-- `/about`, `/changelog`, `/notifications` and `/feedback` are plain pages
-  reached from the footer menu, each linking back to the app.
+- `/about`, `/changelog`, `/notifications`, `/important-dates` and `/feedback`
+  are plain pages reached from the footer menu, each linking back to the app.
 - Every page outside the home deck (`/about`, `/changelog`, `/download`,
+  `/important-dates`,
   `/privacy`, `/notifications`, `/feedback`, `/tasbih`,
   `/quran-verse-challenge`, `/prayer-times` and `/prayer-times/graph`) shares
   one header organism. Its top nav row holds a menu button and the basmalah;
@@ -506,6 +507,25 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   errors and never blocks.
 - With nothing new the page shows an empty state, not an error.
 
+### Important dates page
+
+- `/important-dates` lists core's important dates from today to the end of the
+  calendar data, grouped by Gregorian month, soonest first. Dates already past
+  this year sit in a closed "Earlier this year" section at the end.
+- The next important date leads the page with the days left to it ("Today",
+  "Tomorrow", "In 5 days").
+- Each row shows the day or the run of days, the weekday, the name, the Hijri
+  date, and only the tags that apply: public holiday, fasting recommended,
+  fasting not allowed, school holiday, and **subject to moon sighting** while the
+  date is tentative. A holiday whose days off differ from the date itself names
+  them. A few rows carry one line of explanation.
+- Tabs narrow the list to public holidays, Islamic dates or school holidays; the
+  lead does not change. The choice is in the address (`show=`), default out.
+- The Hijri months are read from the device cache first, then refreshed. Offline
+  the last known list stays, with a note; with nothing cached the page says so and
+  offers a retry.
+- A note under the list credits the Taqwim and says official announcements win.
+
 ### About page
 
 - `/about` shows the running app version from the bundled changelog, marked
@@ -532,7 +552,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   between the options. It has no visible group label; its accessible name
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
-  **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms** and
+  **Important dates**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms** and
   **About**; it closes on Escape, on a tap outside it, or after choosing an
   action. Below 40rem (a phone) the menu, in the footer and in the page header
   alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
@@ -589,19 +609,21 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   read first (offline first). MORA is imported into Supabase monthly by hand and
   is never read by the app at runtime.
 - With no Supabase configuration the app shows the unavailable state.
-- A small, muted link to the MORA/KHEU Brunei `WaktuSembahyang` page sits at the
-  top of the page, centred, labelled via translation keys.
+- A small, muted link to the MORA/KHEU Brunei home page sits at the top of the
+  page, centred, labelled via translation keys.
 
 ### Admin pages
 
-- The admin surface is split into four separate, non-indexed pages, none
+- The admin surface is split into five separate, non-indexed pages, none
   linked from the app UI:
   - `/admin` — prayer times, the default page.
+  - `/admin/moon-sighting` — record moon sightings.
   - `/admin/analytics` — the analytics dashboard.
   - `/admin/settings` — appearance, time format and language preferences.
   - `/admin/notifications` — publish and delete announcements.
 - All pages share one shell (`layouts/admin.vue`): a left menu listing every
-  admin page (prayer times, analytics, settings, notifications) plus a link
+  admin page (prayer times, moon sighting, analytics, settings, notifications)
+  plus a link
   back to the app, and the signed-in account's email with **Sign out** at the
   top right. The menu marks the current page and gains an entry per new admin
   page without touching the pages themselves.
@@ -630,6 +652,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   the staged edits without writing. A blank cell drops its staged edit.
 - Every import, list and update goes through the `admin` function; the shell
   never writes to Supabase directly and never holds a service-role key.
+
+### Admin moon sighting
+
+- `/admin/moon-sighting` lists each coming month subject to sighting (Ramadan,
+  Syawal, Zulhijjah), and one that started in the last 30 days so a wrong answer
+  can be put right.
+- Each names the evening the crescent is looked for and offers **Moon seen** and
+  **Not seen**, each stating the first day it leads to. The recorded answer is
+  marked, and **Clear answer** returns to the published date.
+- The buttons are disabled before that evening's date, with the date they open.
+- An answer changes dates for every reader, so it asks for confirmation first. The
+  `admin` function decides; the page shows the calendar it returns.
 
 ### Admin analytics
 
@@ -1120,12 +1154,20 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Editing one cell stages it, shows the pending count, writes nothing until
       **Save**, and then reloads the month with the new value; **Discard**
       clears staged edits.
-- [ ] Every admin page (`/admin`, `/admin/analytics`, `/admin/settings`,
-      `/admin/notifications`) carries a `noindex` robots meta tag and is
+- [ ] Every admin page (`/admin`, `/admin/moon-sighting`, `/admin/analytics`,
+      `/admin/settings`, `/admin/notifications`) carries a `noindex` robots meta tag and is
       reachable from the shared menu.
 - [ ] The admin menu offers `/admin/settings`, which changes the theme, time
       format and language through the same controls and cookies as the app
       footer.
+- [ ] `/important-dates` leads with the next date, lists the rest by month, and
+      keeps past dates in a closed section.
+- [ ] A tentative date says it is subject to moon sighting; a confirmed one does
+      not.
+- [ ] `/important-dates` shows the last known list offline, and a retry when
+      nothing is cached.
+- [ ] A moon sighting cannot be recorded before its evening; recording one asks
+      for confirmation and shows the new dates.
 - [ ] A route change records one `pageview` with the route path and no query
       string.
 - [ ] With `import.meta.dev`, environment `development`, or missing Supabase
@@ -1355,3 +1397,5 @@ None published. Consumes core and the Data port.
   cloth, star screen, ceiling fans, zellige) and a mosaic wall, each drawn in a
   light and a dark version and lit in 3D by a light that follows a touch. The cement wall, its
   drift, its rail and the night light go.
+- 2026-12-27 — add `/important-dates` and `/admin/moon-sighting`; the data-source
+  link points at MORA's new site.

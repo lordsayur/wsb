@@ -10,6 +10,7 @@ export interface AdminResponse {
   records?: unknown[]
   imported?: number
   month?: string
+  months?: unknown[]
   error?: string
 }
 

@@ -1,6 +1,17 @@
 {
-  "version": "4.0.0-beta.41",
+  "version": "4.0.0-beta.42",
   "entries": [
+    {
+      "version": "4.0.0-beta.42",
+      "date": "2026-12-27",
+      "changes": [
+        "New page: Important dates. Islamic dates, public holidays with their replacement days, school holidays and recommended fasts in Brunei, with a countdown to the next one",
+        "Prayer times and Hijri dates for all of 2027",
+        "Ramadan, Hari Raya Aidilfitri and Hari Raya Aidiladha follow the official moon-sighting announcement once it is recorded",
+        "Four wrong times in the 2026 history are corrected (8 April, 5 and 11 August, 14 December)",
+        "The data source link opens the ministry's new website, and short dates in Jawi no longer show Latin letters"
+      ]
+    },
     {
       "version": "4.0.0-beta.41",
       "date": "2026-12-24",

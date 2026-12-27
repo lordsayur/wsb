@@ -80,6 +80,47 @@ See [`../glossary.md`](../glossary.md). Owned terms: *District*, *Prayer*,
   name.
 - A compact day + short month label formats in core for chart axes.
 
+### Hijri months and moon sighting
+
+- A Hijri month has a **published start** (the Taqwim's date), a **start** (the
+  one in force) and a **sighting**: moon seen, not seen, or not recorded.
+- The crescent is looked for on the evening of the 29th of the month before.
+  Seen, the new month starts the next day, so the old one had 29 days. Not seen,
+  the old month completes 30 days and the new one starts a day later.
+- A month with no recorded sighting keeps its published start, unless that would
+  leave the month before it shorter than 29 or longer than 30 days; then it moves
+  by the least that makes the length valid.
+- Starts are always derived again from the published starts and the recorded
+  sightings, so changing or clearing an answer gives the same calendar as never
+  having entered it.
+- Sightings are recorded for Ramadan, Syawal and Zulhijjah, the months the
+  Taqwim marks as subject to the announcement.
+
+### Important dates
+
+- Core lists the important dates of a period from the Hijri months in force, so a
+  moon sighting moves every date that hangs on it:
+  - **by Hijri date** — 1 Muharram, Tasu'a and 'Asyura (9 and 10 Muharram),
+    Maulud (12 Rabiulawal), Isra' Mi'raj (27 Rejab), Nisfu Syaaban (15 Syaaban),
+    Ramadan (the whole month), Nuzul al-Qur'an (17 Ramadan), 'Idul Fitri
+    (1 Syawal), the six days of Syawal (from 2 Syawal), 'Arafah (9 Zulhijjah),
+    'Idul Adha (10 Zulhijjah) and Tasyriq (11–13 Zulhijjah);
+  - **by Gregorian date** — New Year, National Day (23 February, numbered from
+    1984), Armed Forces Day (31 May), His Majesty's birthday (15 July, numbered
+    from 1946) and Christmas;
+  - **by year, from the Taqwim** — Chinese New Year, school holidays and Istiwa' A'zham (the sun
+    directly above the Kaabah, with its Brunei time). A year without an entry
+    simply has none of these.
+- Fasting is recommended on Tasu'a, 'Asyura, 'Arafah and the six days of Syawal,
+  and forbidden on 'Idul Fitri, 'Idul Adha and Tasyriq.
+- A public holiday that falls on a Friday or a Sunday, Brunei's weekend, is
+  replaced by the next day that is neither weekend nor already a holiday. 'Idul
+  Fitri has three days.
+- A date is **tentative** while its month is subject to sighting, has no recorded
+  sighting and has not started.
+- The **next** important date is the first that starts today or later; school
+  holidays never lead.
+
 ### Trend ranges
 
 - The trend chart is anchored on a Brunei date and shows one of three ranges:
@@ -215,6 +256,13 @@ See [`../glossary.md`](../glossary.md). Owned terms: *District*, *Prayer*,
 - [ ] The day strip marks past, current, next and later entries; from Isyak
       the next one is tomorrow's Imsak.
 
+- [ ] A seen moon starts the month on the 30th day; an unseen one a day later.
+- [ ] An unseen Ramadan moon leaves Syawal on its published date when Ramadan
+      still has 29 days, and moves it when it would have 28.
+- [ ] Clearing or reversing a sighting restores the published calendar.
+- [ ] The 2027 important dates, days off included, match the printed Taqwim.
+- [ ] A Ramadan moved by a sighting moves Nuzul al-Qur'an with it.
+
 ## Interfaces
 
 Names only; shapes finalized in code.
@@ -238,6 +286,10 @@ Names only; shapes finalized in code.
   trend chart ranges, labels, and off-scale detection.
 - `formatChartPeriod` — names the period a range covers, so every shell labels
   the selected week/month/year identically.
+- `HijriMonth` / `applySightings` / `sightingDate` / `parseHijriDate` — the
+  Hijri months in force and the evening each crescent is looked for.
+- `ImportantDate` / `importantDates` / `nextImportantDate` — the period's
+  important dates and the one coming up.
 - Resolve selection → district; apply offset; format times.
 - Resolve now → current/next entry and duration; format duration.
 
@@ -278,3 +330,5 @@ Names only; shapes finalized in code.
 - 2026-12-22 — add the day strip (`dayStrip`): the daily list in time order
   with a past/current/next/later state, for the summary.
 - 2026-12-24 — `PrayerProgress` carries `elapsedShare`, for the day strip's line.
+- 2026-12-27 — add Hijri months with moon sighting, and the important dates
+  derived from them.

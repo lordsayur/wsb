@@ -4,7 +4,16 @@
 // service-role key lives here as a function secret, never in a shell.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
-import { MORA_PAGE_URL, fetchMoraItems, moraMonthRange, normalizeMoraItems } from '@wsb/data/mora.ts'
+import { bruneiNow, monthOf, type HijriMonth } from '@wsb/core'
+import {
+  HIJRI_MONTH_COLUMNS,
+  recordSighting,
+  toHijriMonthRows,
+  toHijriMonths,
+  validateSighting,
+  withPublishedStarts,
+} from '@wsb/data/hijri.ts'
+import { MORA_PAGE_URL, fetchMoraItems, normalizeMoraItems } from '@wsb/data/mora.ts'
 import { isMonth, validateRecordEdit, type AdminRecord } from '@wsb/data/admin.ts'
 import { validateAnnouncement } from '@wsb/data/notifications.ts'
 
@@ -48,21 +57,39 @@ async function isAllowed(email: string): Promise<boolean> {
   return Boolean(data)
 }
 
+async function loadHijriMonths(): Promise<HijriMonth[]> {
+  const { data, error } = await adminClient()
+    .from('hijri_months')
+    .select(HIJRI_MONTH_COLUMNS)
+  if (error) throw new Error(error.message)
+  return toHijriMonths(data)
+}
+
+/** Stores the months and brings every prayer row's Hijri date in line. */
+async function saveHijriMonths(months: readonly HijriMonth[]): Promise<number> {
+  const { data, error } = await adminClient().rpc('save_hijri_months', {
+    months: toHijriMonthRows(months),
+  })
+  if (error) throw new Error(error.message)
+  return data as number
+}
+
 async function importMonth(month: string): Promise<number> {
-  const [year, mon] = month.split('-').map(Number) as [number, number]
-  const items = await fetchMoraItems(moraMonthRange(year, mon))
-  const records = normalizeMoraItems(items).map((record) => ({
+  const normalized = normalizeMoraItems(await fetchMoraItems(month))
+  const records = normalized.map((record) => ({
     prayer_date: record.prayerDate,
     prayer: record.prayer,
     time: record.time,
     hijri_date: record.hijriDate,
     source_url: record.sourceUrl,
   }))
-  if (records.length === 0) throw new Error('MORA returned no records')
+  if (records.length === 0) throw new Error(`MORA has not published ${month}`)
   const { error } = await adminClient()
     .from('prayer_times')
     .upsert(records, { onConflict: 'prayer_date,prayer' })
   if (error) throw new Error(error.message)
+  // The import wrote MORA's Hijri dates; a recorded sighting still wins.
+  await saveHijriMonths(withPublishedStarts(await loadHijriMonths(), normalized))
   return records.length
 }
 
@@ -102,6 +129,8 @@ async function updateRecords(records: readonly AdminRecord[]): Promise<void> {
       { onConflict: 'prayer_date,prayer' },
     )
   if (error) throw new Error(error.message)
+  // The page may have been open since before a sighting; use the current months.
+  await saveHijriMonths([])
 }
 
 /** specs/notifications/spec.md — publishes one validated announcement. */
@@ -153,6 +182,8 @@ export default {
         link?: unknown
         expiresAt?: unknown
         id?: unknown
+        year?: unknown
+        seen?: unknown
       }
 
       if (body.action === 'me') {
@@ -160,12 +191,7 @@ export default {
       }
 
       if (body.action === 'import') {
-        const month = isMonth(body.month) ? body.month : undefined
-        const target =
-          month ??
-          new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Brunei' })
-            .format(new Date())
-            .slice(0, 7)
+        const target = isMonth(body.month) ? body.month : monthOf(bruneiNow().date)
         return json({ imported: await importMonth(target), month: target })
       }
 
@@ -189,6 +215,15 @@ export default {
         )
         await updateRecords(records)
         return json({ records })
+      }
+
+      if (body.action === 'sighting') {
+        const months = await loadHijriMonths()
+        const validated = validateSighting(body, months, bruneiNow().date)
+        if (!validated.ok) return json({ error: validated.error }, 400)
+        const next = recordSighting(months, validated.value)
+        const changed = await saveHijriMonths(next)
+        return json({ months: toHijriMonthRows(next), changed })
       }
 
       if (body.action === 'publish') {

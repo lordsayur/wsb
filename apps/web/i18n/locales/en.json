@@ -40,7 +40,8 @@
     "about": "About",
     "feedback": "Feedback",
     "home": "Home",
-    "install": "Install app"
+    "install": "Install app",
+    "importantDates": "Important dates"
   },
   "source": {
     "label": "Data source",
@@ -198,7 +199,8 @@
       "times": "Prayer times",
       "analytics": "Analytics",
       "settings": "Settings",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "moon": "Moon sighting"
     },
     "signIn": "Sign in with Google",
     "signInHint": "Sign in with an authorized Google account to manage prayer times.",
@@ -279,6 +281,23 @@
       "published": "Announcement published.",
       "deleted": "Announcement deleted.",
       "failed": "The announcement could not be saved."
+    },
+    "moon": {
+      "title": "Moon sighting",
+      "intro": "Record the official announcement. Dates in every app follow it.",
+      "evening": "Crescent looked for on the evening of {date}",
+      "starts": "Starts {date}",
+      "published": "Taqwim date: {date}",
+      "seen": "Moon seen",
+      "unseen": "Not seen",
+      "clear": "Clear answer",
+      "opens": "You can answer from {date}.",
+      "confirm": "Record \"{answer}\" for {month}? It will start on {date}, and the dates change for everyone.",
+      "confirmClear": "Clear the answer for {month}? It goes back to the Taqwim date.",
+      "saved": "Saved. {month} starts on {date}.",
+      "empty": "No month is waiting for a moon sighting.",
+      "failed": "The answer could not be saved. Try again.",
+      "loadFailed": "The months could not be loaded."
     }
   },
   "hijri": {
@@ -523,5 +542,63 @@
     "mosaic": "Mosaic",
     "zellij": "Zellige tiles",
     "aurora": "Aurora"
+  },
+  "dates": {
+    "title": "Important dates",
+    "intro": "Islamic dates, public holidays and school holidays in Brunei.",
+    "next": "Next",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": "In {count} days",
+    "earlier": "Earlier this year",
+    "daysOff": "Holiday on {dates}",
+    "empty": "No more dates of this kind in the calendar.",
+    "unavailable": "The dates could not be loaded. Check your connection and try again.",
+    "note": "Based on the official Taqwim. Government announcements take precedence, and replacement holidays may differ.",
+    "show": {
+      "label": "Show",
+      "all": "All",
+      "holidays": "Holidays",
+      "islamic": "Islamic",
+      "school": "School"
+    },
+    "tag": {
+      "holiday": "Public holiday",
+      "recommended": "Fasting recommended",
+      "forbidden": "Fasting not allowed",
+      "school": "School holiday",
+      "tentative": "Subject to moon sighting"
+    },
+    "name": {
+      "newYear": "New Year's Day",
+      "chineseNewYear": "Chinese New Year",
+      "nationalDay": "National Day",
+      "armedForcesDay": "Royal Brunei Armed Forces Day",
+      "sultanBirthday": "His Majesty the Sultan's birthday",
+      "christmas": "Christmas Day",
+      "hijriNewYear": "Islamic New Year {year}",
+      "tasua": "Fast of Tasu'a",
+      "asyura": "Fast of 'Asyura",
+      "maulud": "The Prophet Muhammad's birthday",
+      "israMikraj": "Isra' and Mi'raj",
+      "nisfuSyaaban": "Nisfu Syaaban",
+      "ramadan": "Ramadan",
+      "nuzulQuran": "Nuzul al-Qur'an",
+      "aidilfitri": "Hari Raya Aidilfitri",
+      "syawalFast": "Six days of Syawal",
+      "arafah": "Fast of 'Arafah",
+      "aidiladha": "Hari Raya Aidiladha",
+      "tasyriq": "Days of Tasyriq",
+      "istiwa": "Sun directly above the Kaabah",
+      "schoolHoliday": "School holidays"
+    },
+    "about": {
+      "nationalDay": "{count} years of independence.",
+      "sultanBirthday": "His Majesty turns {count}.",
+      "nuzulQuran": "Marks the revelation of the Quran.",
+      "israMikraj": "Marks the Prophet's night journey.",
+      "syawalFast": "Starts from this day. Any six days in Syawal, together or apart.",
+      "istiwa": "At {time}, facing the sun is facing the qibla (Istiwa' A'zham)."
+    }
   }
 }

@@ -4,7 +4,9 @@
 -- Source cell typos corrected from the adjacent days: 2025-12-29 maghrib
 -- (6.`7 -> 6.17), 2026-01-22 isyak (741 -> 7.41), 2026-03-24 zuhur
 -- (112.28 -> 12.28), 2026-04-23 syuruk (69.11 -> 6.11), 2026-07-16 isyak
--- (7..52 -> 7.52). Duplicate dates are deduped by (date, prayer).
+-- (7..52 -> 7.52), 2026-04-08 asar (6.28 -> 3.28), 2026-08-05 maghrib
+-- (3.36 -> 6.36), 2026-08-11 syuruk (6.14 -> 6.17), 2026-12-14 zuhur
+-- (12.06 -> 12.16). Duplicate dates are deduped by (date, prayer).
 insert into public.prayer_times
   (prayer_date, prayer, time, hijri_date, source_url)
 values
@@ -3645,7 +3647,7 @@ values
   ('2026-04-08', 'syuruk', '06:16:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-04-08', 'doha', '06:39:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-04-08', 'zuhur', '12:23:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
-  ('2026-04-08', 'asar', '18:28:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
+  ('2026-04-08', 'asar', '15:28:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-04-08', 'maghrib', '18:28:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-04-08', 'isyak', '19:38:00', '19 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-04-09', 'imsak', '04:48:00', '20 Syawal 1447', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
@@ -4598,7 +4600,7 @@ values
   ('2026-08-05', 'doha', '06:40:00', '21 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-05', 'zuhur', '12:27:00', '21 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-05', 'asar', '15:47:00', '21 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
-  ('2026-08-05', 'maghrib', '15:36:00', '21 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
+  ('2026-08-05', 'maghrib', '18:36:00', '21 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-05', 'isyak', '19:48:00', '21 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-06', 'imsak', '04:46:00', '22 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-06', 'subuh', '04:56:00', '22 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
@@ -4642,7 +4644,7 @@ values
   ('2026-08-10', 'isyak', '19:47:00', '26 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-11', 'imsak', '04:46:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-11', 'subuh', '04:56:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
-  ('2026-08-11', 'syuruk', '06:14:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
+  ('2026-08-11', 'syuruk', '06:17:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-11', 'doha', '06:40:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-11', 'zuhur', '12:27:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-08-11', 'asar', '15:44:00', '27 Safar 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
@@ -5644,7 +5646,7 @@ values
   ('2026-12-14', 'subuh', '04:56:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-12-14', 'syuruk', '06:19:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-12-14', 'doha', '06:44:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
-  ('2026-12-14', 'zuhur', '12:06:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
+  ('2026-12-14', 'zuhur', '12:16:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-12-14', 'asar', '15:38:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-12-14', 'maghrib', '18:10:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),
   ('2026-12-14', 'isyak', '19:25:00', '4 Rejab 1448 H', 'https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx'),

@@ -15,6 +15,11 @@ const links = computed(() => [
     label: t('admin.nav.times'),
   },
   {
+    to: '/admin/moon-sighting',
+    icon: 'lucide:moon',
+    label: t('admin.nav.moon'),
+  },
+  {
     to: '/admin/analytics',
     icon: 'lucide:chart-line',
     label: t('admin.nav.analytics'),

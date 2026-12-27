@@ -68,8 +68,30 @@ The Gregorian calendar date for a prayer day, shown alongside the Hijri date.
 ## Hijri date
 
 The Islamic calendar date for a prayer day, supplied by the MORA source
-(`Tarikh`, e.g. `20 Rabiulakhir 1448 H`). The source value is authoritative;
+(`Tarikh`, e.g. `20 Rabiulakhir 1448 H`) and corrected by a recorded **Moon
+sighting**. The stored value is authoritative;
 core falls back to the Umm al-Qura calendar when it is missing.
+
+## Moon sighting
+
+Whether the new crescent (anak bulan) was seen on the evening of the 29th of a
+Hijri month. Seen, the next month starts the following day; not seen, the month
+completes 30 days. An **Admin** records the official announcement for Ramadan,
+Syawal and Zulhijjah; until then those dates are **tentative**.
+
+## Published start
+
+The first day of a Hijri month as printed in the Taqwim, before any moon sighting.
+
+## Important date
+
+A day or run of days worth knowing ahead: an Islamic observance, a public
+holiday, a recommended or forbidden fast, a school holiday or Istiwa' A'zham.
+
+## Taqwim
+
+MORA's yearly printed calendar (PDF): prayer times, Hijri dates and important
+dates. The source for a year MORA's online table does not cover yet.
 
 ## Duration to next
 
@@ -84,10 +106,8 @@ it. No vendor types may cross it.
 
 ## MORA source
 
-The Brunei Ministry of Religious Affairs (KHEU) *Waktu Sembahyang* page, at
-`https://www.mora.gov.bn/SitePages/WaktuSembahyang.aspx` (the public canonical
-host; `mora-prod.cwh.gov.bn` is internal and not reachable from the app). It
-lists eight
+The Brunei Ministry of Religious Affairs (KHEU) prayer times table, on its home
+page `https://www.mora.gov.bn/`. It lists eight
 daily entries — Imsak, Suboh, Syuruk, Doha, Zohor, Asar, Maghrib, Isyak — for
 Brunei & Muara; Belait and Tutong are derived by the documented offsets. This is
 the authoritative source for prayer times. It is imported into Supabase by a
@@ -102,7 +122,8 @@ One stored prayer time for a date and district: (prayer date, district, prayer)
 ## Admin
 
 A signed-in Google account whose email is listed in `admin_allowlist`. An admin
-may import one Brunei month and correct individual prayer time records through
+may import one Brunei month, correct individual prayer time records and record a
+moon sighting through
 the `admin` Edge Function; the allowlist is the only authority, checked
 server-side on every call. Admins are not a domain role of core — nothing in
 core or the shells branches on "admin".
