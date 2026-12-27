@@ -21,7 +21,6 @@ const valid: FeedbackInput = {
   kind: 'bug',
   title: 'Wrong Asar time in Tutong',
   body: 'Asar shows 15:10 but MORA says 15:13.',
-  contact: 'someone@example.com',
   page: '/today',
   version: '4.0.0-beta.1',
   locale: 'ms',
@@ -67,7 +66,6 @@ describe('validateFeedback', () => {
         ...valid,
         title: `  ${valid.title}  `,
         body: `  ${valid.body}  `,
-        contact: 'x'.repeat(500),
         page: 'y'.repeat(500),
       },
       '',
@@ -76,7 +74,6 @@ describe('validateFeedback', () => {
     if (result.ok) {
       expect(result.value.title).toBe(valid.title)
       expect(result.value.body).toBe(valid.body)
-      expect(result.value.contact).toHaveLength(200)
       expect(result.value.page).toHaveLength(200)
     }
   })
@@ -109,7 +106,6 @@ describe('validateFeedback', () => {
     )
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.value.contact).toBe('')
       expect(result.value.page).toBe('')
       expect(result.value.version).toBe('')
     }
@@ -173,8 +169,17 @@ describe('issueContent', () => {
     expect(issue.body).toContain('- Kind: Bug report')
     expect(issue.body).toContain('- Version: 4.0.0-beta.1')
     expect(issue.body).toContain('- Page: /today')
-    expect(issue.body).toContain('- Contact: someone@example.com')
     expect(issue.labels).toEqual(['bug'])
+  })
+
+  it('never carries contact details into the public issue', () => {
+    // A page cached from before the field was removed may still send one.
+    const result = validateFeedback({ ...valid, contact: 'someone@example.com' }, '')
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      const issue = issueContent(result.value, { repo: 'lordsayur/wsb' })
+      expect(issue.body).not.toContain('someone@example.com')
+    }
   })
 
   it('embeds each attachment as an image under the message', () => {
@@ -195,11 +200,10 @@ describe('issueContent', () => {
 
   it('leaves suggestions unlabelled and omits absent metadata', () => {
     const issue = issueContent(
-      { ...valid, kind: 'idea', contact: '', version: '', page: '', locale: '' },
+      { ...valid, kind: 'idea', version: '', page: '', locale: '' },
       { repo: 'lordsayur/wsb' },
     )
     expect(issue.labels).toEqual([])
-    expect(issue.body).not.toContain('Contact:')
     expect(issue.body).not.toContain('Version:')
   })
 })

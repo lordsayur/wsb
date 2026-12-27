@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.1 — 2026-12-27
+
+- The feedback form no longer asks for contact details, and says that messages are public
+
 ## 4.0.0 — 2026-12-27
 
 - The first stable release of the new app, now at wsb.netlify.app. It replaces the old app there by itself and keeps your district

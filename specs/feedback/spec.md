@@ -13,8 +13,8 @@ GitHub issue so it is tracked where the work happens.
 
 ## Ubiquitous language
 
-- **Feedback** — one submitted message: a kind, a title, a body, an optional
-  contact, and the context it was written in.
+- **Feedback** — one submitted message: a kind, a title, a body
+  and the context it was written in.
 - **Kind** — `bug`, `idea` or `other`. A bug is filed with the `bug` label; the
   others are unlabelled.
 - **Issue** — the GitHub issue a feedback message becomes. Filing happens
@@ -41,8 +41,8 @@ GitHub issue so it is tracked where the work happens.
 ### The form
 
 - `/feedback` offers the three kinds, a required title (120 characters), a
-  required body (at least 10 real characters, at most 4000), and an optional
-  contact field (200).
+  required body (at least 10 real characters, at most 4000). It asks for no
+  contact details, because every message is public.
 - Choosing a kind shows that kind's hint and one plain-text field per section:
   - **Bug** — what happened, what you expected, steps to reproduce, device and
     version.
@@ -56,7 +56,8 @@ GitHub issue so it is tracked where the work happens.
 - Sections alone do not count toward the minimum: with every field empty, the
   body is empty and the message is rejected, so every submission carries real
   content.
-- The page states plainly that no GitHub account is needed.
+- The page states plainly that no GitHub account is needed, and that the
+  message is posted publicly on GitHub.
 - Submitting validates locally first, then posts to the app's own route. The
   browser never calls the GitHub API and never sees the token.
 - On success the form clears and a thank-you message is shown in the reader's
@@ -80,7 +81,7 @@ GitHub issue so it is tracked where the work happens.
 - At most five messages per caller per ten minutes; beyond that the route
   answers `429` with a localized "too many messages".
 - The issue body carries the message, the attachments as Markdown images, then
-  a rule, then the context lines: kind, version, locale, page, contact.
+  a rule, then the context lines: kind, version, locale, page.
 - An attachment URL must point at this project's own public `feedback` bucket;
   any other URL is dropped, so a message can never hotlink an arbitrary image
   into an issue.
@@ -124,7 +125,10 @@ GitHub issue so it is tracked where the work happens.
 - [ ] A filled honeypot is answered with success and files nothing.
 - [ ] The sixth message in ten minutes is rejected with `429`.
 - [ ] A GitHub error is reported as `502` and logged.
-- [ ] `/feedback` states that no GitHub account is needed.
+- [ ] `/feedback` states that no GitHub account is needed and that messages are
+      public.
+- [ ] The form has no contact field, and a contact sent anyway never reaches the
+      issue.
 - [ ] The form's GitHub link encodes the same title and body as the issue.
 - [ ] `/feedback` is reachable from the footer menu and from `/about`.
 - [ ] A picked screenshot uploads and appears as a removable thumbnail before
@@ -167,3 +171,4 @@ GitHub issue so it is tracked where the work happens.
 - 2026-11-04 — replace the Markdown body with one plain-text field per section
   and a per-kind hint; the issue body is composed from the filled fields, so the
   sender never writes Markdown.
+- 2026-12-28 — remove the contact field and say that messages are public.

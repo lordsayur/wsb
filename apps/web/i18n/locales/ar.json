@@ -496,9 +496,7 @@
     "fields": {
       "title": "العنوان",
       "body": "الرسالة",
-      "contact": "البريد أو طريقة التواصل (اختياري)",
       "titlePlaceholder": "مثال: لا يتغير وقت العصر بعد تبديل المنطقة",
-      "contactPlaceholder": "حتى نتمكن من المتابعة",
       "honeypot": "لا تملأ هذا الحقل"
     },
     "error": {
@@ -507,7 +505,7 @@
       "Could not file the issue": "تعذّر إرسال الملاحظات. حاول مرة أخرى."
     },
     "privacyLink": "الخصوصية",
-    "privacyNote": "لا يُخزَّن عنوان IP. يُستخدم وسيلة الاتصال للرد فقط.",
+    "privacyNote": "لا يُحفظ عنوان IP. تُنشر رسالتك علنًا على GitHub.",
     "attachment": {
       "attachmentLabel": "صورة (اختياري، حتى ٣)",
       "attachmentAlt": "مرفق",

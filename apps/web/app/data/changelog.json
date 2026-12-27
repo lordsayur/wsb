@@ -1,6 +1,13 @@
 {
-  "version": "4.0.0",
+  "version": "4.0.1",
   "entries": [
+    {
+      "version": "4.0.1",
+      "date": "2026-12-27",
+      "changes": [
+        "The feedback form no longer asks for contact details, and says that messages are public"
+      ]
+    },
     {
       "version": "4.0.0",
       "date": "2026-12-27",

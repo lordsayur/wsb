@@ -25,9 +25,7 @@ const meta: Meta<typeof FeedbackForm> = {
     ],
     titleFieldLabel: 'Tajuk',
     bodyFieldLabel: 'Mesej',
-    contactFieldLabel: 'E-mel (pilihan)',
     titlePlaceholder: 'Ringkaskan isu',
-    contactPlaceholder: 'supaya kami boleh bertanya lanjut',
     honeypotLabel: 'Jangan isi medan ini',
     attachmentLabel: 'Gambar (pilihan)',
     attachmentAlt: 'Lampiran',
@@ -103,7 +101,6 @@ export const Send: Story = {
       kind: 'idea',
       title: 'Waktu Asar salah',
       body: '### Masalah\n\nAsar menunjukkan 15:10 tetapi MORA 15:13.',
-      contact: '',
       honeypot: '',
       attachments: [],
     })

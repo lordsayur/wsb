@@ -496,9 +496,7 @@
     "fields": {
       "title": "Tajuk",
       "body": "Mesej",
-      "contact": "E-mel atau cara menghubungi (pilihan)",
       "titlePlaceholder": "Contoh: Waktu Asar tidak berubah selepas menukar daerah",
-      "contactPlaceholder": "supaya kami boleh bertanya lanjut",
       "honeypot": "Jangan isi medan ini"
     },
     "error": {
@@ -507,7 +505,7 @@
       "Could not file the issue": "Maklum balas tidak dapat dihantar. Cuba lagi."
     },
     "privacyLink": "Privasi",
-    "privacyNote": "Alamat IP tidak disimpan. Hubungan anda hanya digunakan untuk membalas.",
+    "privacyNote": "Alamat IP tidak disimpan. Mesej anda disiarkan secara terbuka di GitHub.",
     "attachment": {
       "attachmentLabel": "Gambar (pilihan, sehingga 3)",
       "attachmentAlt": "Lampiran",

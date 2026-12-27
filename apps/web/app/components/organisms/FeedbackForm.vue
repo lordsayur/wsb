@@ -39,16 +39,6 @@
     </fieldset>
     <p class="body-counter">{{ bodyLength }}/{{ BODY_MAX }}</p>
 
-    <label class="field">
-      <span>{{ contactFieldLabel }}</span>
-      <input
-        v-model="contact"
-        type="text"
-        :maxlength="CONTACT_MAX"
-        :placeholder="contactPlaceholder"
-      />
-    </label>
-
     <!-- spec: an optional screenshot; shrunk before it leaves the device -->
     <div class="attachments">
       <p class="attachments-label">{{ attachmentLabel }}</p>
@@ -121,7 +111,6 @@ import {
   ATTACHMENT_MAX,
   BODY_MAX,
   BODY_MIN,
-  CONTACT_MAX,
   TITLE_MAX,
   composeBody,
   isFeedbackKind,
@@ -144,9 +133,7 @@ const props = defineProps<{
   }[]
   titleFieldLabel: string
   bodyFieldLabel: string
-  contactFieldLabel: string
   titlePlaceholder?: string
-  contactPlaceholder?: string
   honeypotLabel: string
   attachmentLabel: string
   attachmentAlt: string
@@ -176,7 +163,6 @@ const emit = defineEmits<{
       kind: FeedbackKind
       title: string
       body: string
-      contact: string
       /** `HONEYPOT_FIELD`; empty for a person, filled by a bot. */
       honeypot: string
       /** Public URLs of the uploaded screenshots, in pick order. */
@@ -187,7 +173,6 @@ const emit = defineEmits<{
 
 const kind = ref<FeedbackKind>('bug')
 const title = ref('')
-const contact = ref('')
 const honeypot = ref('')
 const images = ref<{ url: string }[]>([])
 const uploading = ref(false)
@@ -242,7 +227,6 @@ const draft = computed(() => ({
   kind: kind.value,
   title: title.value.trim(),
   body: body.value.trim(),
-  contact: contact.value.trim(),
   page: props.page ?? '',
   version: props.version ?? '',
   locale: props.locale ?? '',
@@ -284,7 +268,6 @@ function submit() {
     kind: kind.value,
     title: title.value.trim(),
     body: body.value.trim(),
-    contact: contact.value.trim(),
     honeypot: honeypot.value,
     attachments: images.value.map((image) => image.url),
   })
@@ -293,7 +276,6 @@ function submit() {
 /** Clears the form after a successful send. */
 function reset() {
   title.value = ''
-  contact.value = ''
   honeypot.value = ''
   images.value = []
   attachmentError.value = ''

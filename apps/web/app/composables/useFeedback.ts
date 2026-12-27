@@ -8,7 +8,6 @@ export interface FeedbackDraft {
   kind: FeedbackInput['kind']
   title: string
   body: string
-  contact: string
   honeypot: string
   attachments: string[]
 }
@@ -73,7 +72,6 @@ export function useFeedback() {
           kind: draft.kind,
           title: draft.title,
           body: draft.body,
-          contact: draft.contact,
           page: page.value,
           version: CHANGELOG.version,
           locale: locale.value,

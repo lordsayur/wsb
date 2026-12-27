@@ -210,6 +210,6 @@ the same as a **Version notice**, which is derived from the changelog.
 ## Feedback
 
 One message a reader submits from `/feedback`: a **kind** (bug, idea or
-other), a title, a body, an optional contact, and the context it was written in.
+other), a title, a body and the context it was written in.
 Feedback becomes a GitHub **issue**, filed by the server, so sending one needs
 no GitHub account.

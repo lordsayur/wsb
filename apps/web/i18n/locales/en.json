@@ -496,9 +496,7 @@
     "fields": {
       "title": "Title",
       "body": "Message",
-      "contact": "Email or how to reach you (optional)",
       "titlePlaceholder": "Example: Asar time does not change after switching district",
-      "contactPlaceholder": "so we can ask follow-up questions",
       "honeypot": "Do not fill this field"
     },
     "error": {
@@ -507,7 +505,7 @@
       "Could not file the issue": "The feedback could not be sent. Please try again."
     },
     "privacyLink": "Privacy",
-    "privacyNote": "No IP address is stored. Your contact is used only to reply.",
+    "privacyNote": "No IP address is stored. Your message is posted publicly on GitHub.",
     "attachment": {
       "attachmentLabel": "Screenshot (optional, up to 3)",
       "attachmentAlt": "Attachment",

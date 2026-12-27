@@ -496,9 +496,7 @@
     "fields": {
       "title": "تاجوق",
       "body": "ميسيج",
-      "contact": "ايميل اتاو چارا مڠهوبوڠي (ڤيليهن)",
       "titlePlaceholder": "چونتوه: وقت عصر تيدق بروبه سلڤس منوکر داءيره",
-      "contactPlaceholder": "سوڤاي کامي داڤت برتڠا لنجوت",
       "honeypot": "جاڠن ايسي مدن اين"
     },
     "error": {
@@ -507,7 +505,7 @@
       "Could not file the issue": "مقلم بالس تيدق داڤت دهانتر. چوبا لاݢي."
     },
     "privacyLink": "ڤريۏاسي",
-    "privacyNote": "عالمت IP تيدق دسيمڤن. هوبوڠن اندا هااث دݢوناکن اونتوق ممبالس.",
+    "privacyNote": "علامت IP تيدق دسيمڤن. ميسيج اندا دسيارکن سچارا تربوک د GitHub.",
     "attachment": {
       "attachmentLabel": "ݢمبر (ڤيليهن، سهيڠݢ 3)",
       "attachmentAlt": "لامڤيرن",

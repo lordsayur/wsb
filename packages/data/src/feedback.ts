@@ -19,7 +19,6 @@ export const KIND_LABELS: Record<FeedbackKind, string> = {
 
 export const TITLE_MAX = 120
 export const BODY_MAX = 4000
-export const CONTACT_MAX = 200
 export const PAGE_MAX = 200
 export const HONEYPOT_FIELD = 'website'
 /** Images a message may carry. Each is a public URL the issue embeds. */
@@ -42,8 +41,6 @@ export interface FeedbackInput {
   kind: FeedbackKind
   title: string
   body: string
-  /** How to reach the sender; free text, so email is optional. */
-  contact: string
   /** The route the form was opened from, when the shell knows it. */
   page: string
   /** App version at the time of writing. */
@@ -172,7 +169,6 @@ export function validateFeedback(
       kind: input.kind,
       title,
       body,
-      contact: trim(input.contact, CONTACT_MAX),
       page: trim(input.page, PAGE_MAX),
       version: trim(input.version, 40),
       locale: trim(input.locale, 20),
@@ -191,7 +187,6 @@ export function issueContent(
     feedback.version && `Version: ${feedback.version}`,
     feedback.locale && `Locale: ${feedback.locale}`,
     feedback.page && `Page: ${feedback.page}`,
-    feedback.contact && `Contact: ${feedback.contact}`,
     `Source: ${options.repo} web feedback form`,
   ].filter(Boolean)
 
