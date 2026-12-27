@@ -118,7 +118,9 @@ prints all of them.
 Netlify project **`wsb`** (<https://wsb.netlify.app>). A push to `main` deploys it.
 The CLI is installed in the devcontainer. Build settings live in `netlify.toml`;
 the project's environment holds `NUXT_PUBLIC_SUPABASE_URL` and
-`NUXT_PUBLIC_SUPABASE_ANON_KEY`.
+`NUXT_PUBLIC_SUPABASE_ANON_KEY`. The feedback form also needs, in the production
+context, `NUXT_FEEDBACK_GITHUB_TOKEN` (a fine-grained token for this repo with
+Issues read and write) and `NUXT_SUPABASE_SERVICE_KEY` (screenshot uploads).
 
 ## Prayer data source
 
