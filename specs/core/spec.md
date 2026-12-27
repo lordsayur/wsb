@@ -120,6 +120,10 @@ See [`../glossary.md`](../glossary.md). Owned terms: *District*, *Prayer*,
   sighting and has not started.
 - The **next** important date is the first that starts today or later; school
   holidays never lead.
+- The **countdown to Ramadan** gives the days left from the same day three calendar
+  months before Ramadan until its eve, and is tentative until the sighting is
+  recorded. A recorded sighting moves it. A Ramadan not yet in the Hijri months has
+  no countdown.
 
 ### Trend ranges
 
@@ -262,6 +266,8 @@ See [`../glossary.md`](../glossary.md). Owned terms: *District*, *Prayer*,
 - [ ] Clearing or reversing a sighting restores the published calendar.
 - [ ] The 2027 important dates, days off included, match the printed Taqwim.
 - [ ] A Ramadan moved by a sighting moves Nuzul al-Qur'an with it.
+- [ ] The countdown to Ramadan opens three months before, ends on the eve and follows
+      a recorded sighting.
 
 ## Interfaces
 
@@ -332,3 +338,4 @@ Names only; shapes finalized in code.
 - 2026-12-24 — `PrayerProgress` carries `elapsedShare`, for the day strip's line.
 - 2026-12-27 — add Hijri months with moon sighting, and the important dates
   derived from them.
+- 2026-12-27 — add the countdown to Ramadan.

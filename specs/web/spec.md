@@ -214,6 +214,33 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   entry on one plain line ("Next <entry> <time>" and its countdown); then the day
   strip. Before the day's first entry the next one is the hero, labelled "Next",
   and there is no second line.
+- **Countdown to Ramadan.** From three months before Ramadan the summary's heading
+  says how many days are left, in the accent colour on the district's line. On the
+  eve it says Ramadan starts tomorrow, or may start tomorrow while the moon sighting
+  is not recorded. The rest of the year, on a phone on its side, and with no known
+  Hijri months, there is nothing.
+- **Two pages.** The summary turns up and down too: page one is the dashboard,
+  page two is **Special days**, this month's important dates. A swipe up, the
+  wheel, the down arrow or Page Down opens page two; the opposite goes back. The
+  pages loop: going on from the end of page two brings page one in from below, as
+  often as the reader likes. The wheel and the keys loop backwards too; a downward
+  pull on page one does not, because it reloads the app. The page follows
+  the finger and always comes to rest on one of the two (native scroll snapping).
+  Two page dots stand at the side, on the reading-end margin: the dots of the top
+  bar, stacked, whose pill changes place halfway; tapping one opens its page. The
+  band's light and the ticking seconds hold still while a page turns. A
+  button at the foot, over the pattern band, names the other page and turns to
+  it. The top bar, the backdrop, the menu button and this button stay still. Both
+  pages keep `/` as their address, and leaving the slide returns it to page one,
+  so Home always opens on the prayer times.
+- **This month's dates** are headed by the Gregorian month, and hold every
+  important date that touches it, in date order: also a run that began earlier
+  or ends later. Dates already over, days off included, stay, muted. The rows are those of
+  `/important-dates`, in the background's own text colours, and a link under them
+  opens that page. A long month scrolls inside page two. The month follows
+  Brunei's clock. Loading shows skeletons, a month without dates says so, offline
+  the last known dates stay with a note, and with nothing cached the page says so
+  and offers a retry.
 - **Day strip.** Under the hero, on the marble, one stop per entry the
   daily list shows, from core's `dayStrip`: the same phase-aware entries in time
   order (before Subuh today's Imsak and Subuh come first; from Asar tomorrow's
@@ -507,8 +534,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   errors and never blocks.
 - With nothing new the page shows an empty state, not an error.
 
-### Important dates page
+### Special days page
 
+- Readers see **Special days** wherever this list is named (Malay: Hari istimewa).
+  The domain term stays *important date*, and so does the address.
 - `/important-dates` lists core's important dates from today to the end of the
   calendar data, grouped by Gregorian month, soonest first. Dates already past
   this year sit in a closed "Earlier this year" section at the end.
@@ -552,7 +581,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   between the options. It has no visible group label; its accessible name
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
-  **Important dates**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms** and
+  **Special days**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms** and
   **About**; it closes on Escape, on a tap outside it, or after choosing an
   action. Below 40rem (a phone) the menu, in the footer and in the page header
   alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
@@ -770,6 +799,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Lazily loaded static assets — the patterns' and the mosaic's drawings and the Quran juz files — are
   cached on first use (cache first), so a slide or a juz the reader has already
   opened works offline too.
+- **Coming from the old app.** Until 4.0.0 another app lived at this address and
+  kept itself on the device with its own worker, `/service-worker.js`. That address
+  now serves a worker that deletes the old copy, removes itself and reloads the
+  page, so a returning reader, installed or not, lands on this app without doing
+  anything. The district they had chosen there is kept. The file stays for good.
 
 ### First paint
 
@@ -818,7 +852,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   ("pull down to reload" → "reloading…") and reloads the app past the
   threshold.
 - The gesture is ignored on form controls, links and buttons, and the
-  indicator is hidden when idle.
+  indicator is hidden when idle. A touch that is already scrolling the page never
+  becomes a pull, and page two of Home goes back to page one first.
 
 ### Design system
 
@@ -990,6 +1025,25 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       no motion permission, and draws no frame while the band is paused.
 - [ ] The text keeps at least 4.5:1 on every pattern, in both themes.
 - [ ] The day strip clears the band without scrolling from 320×568 up.
+- [ ] Swiping up on the summary, the wheel, the down arrow, Page Down and the foot
+      button each open this month's special days; the opposite returns.
+- [ ] The countdown to Ramadan shows only in the three months before it, and the day
+      strip still clears the band at 320×568 with it.
+- [ ] The side dots mark the page on show, open a page on a tap
+      and never cover a word.
+- [ ] A flick turns the page every time, also with the lit band on show and while a
+      countdown ticks in seconds.
+- [ ] Going on past the end of page two lands on page one, again and again, with no
+      visible jump. The up arrow or the wheel on page one opens page two, and a
+      downward pull there still reloads.
+- [ ] A flick through a long month stops at its end before it goes on to page one.
+- [ ] Page two lists every important date touching the current Brunei month, the
+      ones already over muted, and links to `/important-dates`.
+- [ ] A sideways swipe on page two still turns the slide, a downward pull there
+      goes back to page one instead of reloading, and the slide is on page one
+      again when the reader comes back to it.
+- [ ] Page two's words end above the pattern band and keep at least 4.5:1 on every
+      background, in both themes.
 - [ ] The summary shows the reader's chosen district, translated, near the
       weekday and date.
 - [ ] The basmalah then the page dots sit in the same place on every slide, and
@@ -1120,6 +1174,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Opening the app with cached data shows the times immediately, with only a
       small inline updating hint during revalidation.
 - [ ] Offline without cache renders an empty state, not a crash.
+- [ ] A device that still holds the app from before 4.0.0 opens this one by itself,
+      with the same district, and is offline-ready afterwards.
 - [ ] With the service worker active and the network off, opening any route —
       visited or not, including `/` — boots the app shell and renders that route
       instead of a browser error page.
@@ -1399,3 +1455,8 @@ None published. Consumes core and the Data port.
   drift, its rail and the night light go.
 - 2026-12-27 — add `/important-dates` and `/admin/moon-sighting`; the data-source
   link points at MORA's new site.
+- 2026-12-27 — the summary turns up and down, with page dots at the side: page two
+  is this month's important dates. The two pages loop. Readers now see them as
+  **Special days**. The
+  heading counts down to Ramadan from three months before.
+- 2026-12-27 — 4.0.0 moves to `wsb.netlify.app` and retires the app that lived there.

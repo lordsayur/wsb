@@ -41,7 +41,7 @@
     "feedback": "Maklum balas",
     "home": "Utama",
     "install": "Pasang aplikasi",
-    "importantDates": "Tarikh penting"
+    "importantDates": "Hari istimewa"
   },
   "source": {
     "label": "Sumber data",
@@ -433,6 +433,7 @@
   },
   "home": {
     "pages": "Halaman utama",
+    "summaryPages": "Halaman ringkasan",
     "summaryTitle": "Ringkasan",
     "todayTitle": "Harian",
     "weekTitle": "Mingguan",
@@ -544,15 +545,22 @@
     "aurora": "Aurora"
   },
   "dates": {
-    "title": "Tarikh penting",
+    "title": "Hari istimewa",
     "intro": "Tarikh Islam, cuti umum dan cuti sekolah di Brunei.",
     "next": "Seterusnya",
     "today": "Hari ini",
     "tomorrow": "Esok",
     "inDays": "{count} hari lagi",
+    "ramadan": {
+      "inDays": "{count} hari lagi ke Ramadan",
+      "tomorrow": "Ramadan bermula esok",
+      "maybeTomorrow": "Ramadan mungkin bermula esok"
+    },
     "earlier": "Terdahulu pada tahun ini",
     "daysOff": "Cuti pada {dates}",
     "empty": "Tiada lagi tarikh jenis ini dalam kalendar.",
+    "emptyMonth": "Tiada hari istimewa pada bulan ini.",
+    "all": "Semua hari istimewa",
     "unavailable": "Tarikh tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
     "note": "Berdasarkan Taqwim rasmi. Pengumuman kerajaan diutamakan, dan cuti ganti mungkin berbeza.",
     "show": {

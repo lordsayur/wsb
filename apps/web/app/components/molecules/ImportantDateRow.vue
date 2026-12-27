@@ -1,5 +1,5 @@
 <template>
-  <li class="row">
+  <li class="row" :class="{ past: item.past }">
     <time class="when" :datetime="item.date">
       <span class="day">{{ item.day }}</span>
       <span class="weekday">{{ item.weekday }}</span>
@@ -34,6 +34,11 @@ defineProps<{ item: DateItem }>()
   grid-template-columns: 3rem minmax(0, 1fr);
   gap: var(--space-4);
   padding-block: var(--space-4);
+}
+.past .day,
+.past .name,
+.past .line.strong {
+  color: var(--muted);
 }
 .when {
   display: flex;

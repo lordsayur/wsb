@@ -212,3 +212,13 @@ export const NextStopSoon: Story = {
     await expect(canvasElement.querySelectorAll('.stop.soon')).toHaveLength(1)
   },
 }
+
+// From three months before Ramadan its countdown stands beside the district.
+export const RamadanCountdown: Story = {
+  args: { districtLabel: 'Brunei dan Muara', headingNote: '43 hari lagi ke Ramadan' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('Brunei dan Muara')).toBeVisible()
+    await expect(canvas.getByText('43 hari lagi ke Ramadan')).toBeVisible()
+  },
+}

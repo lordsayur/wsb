@@ -157,9 +157,9 @@ Development keeps both surfaces running and publicly reachable:
 
 ## Delivery: Netlify
 
-- The web shell deploys to Netlify project **`wsb-next`**
-  (https://app.netlify.com/projects/wsb-next/overview), repointed from its old
-  repo to **`lordsayur/wsb`**.
+- The web shell deploys to Netlify project **`wsb`**
+  (https://app.netlify.com/projects/wsb/overview), repointed from its old
+  repo to **`lordsayur/wsb`** with 4.0.0.
 - Netlify CLI is installed **inside the devcontainer** (never on the host).
 - Deploy only when explicitly asked. Build settings live in `netlify.toml`
   (base `apps/web`, Nuxt preset, Node 20+); secrets stay out of the repo.

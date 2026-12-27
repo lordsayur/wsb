@@ -45,8 +45,9 @@ export function usePullToRefresh(onRefresh: () => void) {
 
   function onTouchMove(event: TouchEvent) {
     if (!tracking) return
-    // The home deck claimed this touch as a sideways drag.
-    if (event.defaultPrevented) {
+    // The home deck claimed this touch as a sideways drag, or the browser is
+    // already scrolling with it.
+    if (event.defaultPrevented || !event.cancelable) {
       tracking = false
       pull.value = 0
       return

@@ -103,16 +103,25 @@ withDefaults(
   background: #f6efdd;
 }
 .is-tenunan .upper {
-  /* One column of whole flowers at the far side: the words stay clear. */
-  inset-block-end: calc(100% - var(--band-share, 70%) + 9rem);
+  /* One column of whole flowers at the far side, from under the heading, whose
+     lines may run the full width: the words stay clear. */
+  inset-block: calc(var(--safe-top) + 12.75rem)
+    calc(100% - var(--band-share, 70%) + 9rem);
   inset-inline-start: auto;
   inline-size: 65px;
-  background: var(--echo) -16px 100% / 130px 100px;
+  background: var(--echo) -16px 100% / 130px 100px repeat space;
   opacity: 0.5;
+}
+/* No room for a whole flower between the heading and the strip. */
+@media (max-width: 1015.98px) and (max-height: 640px) {
+  .is-tenunan .upper {
+    display: none;
+  }
 }
 @media (min-width: 1016px) {
   .is-tenunan .upper {
-    inset-block-end: calc(100% - var(--band-share, 70%) + 1.5rem);
+    inset-block: 0 calc(100% - var(--band-share, 70%) + 1.5rem);
+    background-repeat: repeat;
     inline-size: auto;
     inset-inline-start: 0;
     background-position-x: 50%;

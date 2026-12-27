@@ -53,7 +53,7 @@ const meta: Meta<typeof AppFooter> = {
     installLabel: 'Pasang aplikasi',
     showInstall: true,
     prayerTimesLabel: 'Waktu sembahyang',
-    importantDatesLabel: 'Tarikh penting',
+    importantDatesLabel: 'Hari istimewa',
     notificationsLabel: 'Notifikasi',
     aboutLabel: 'Perihal',
     feedbackLabel: 'Maklum balas',
@@ -319,7 +319,7 @@ export const OpenImportantDates: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
-    await userEvent.click(canvas.getByRole('menuitem', { name: 'Tarikh penting' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Hari istimewa' }))
     await expect(args.onImportantDates).toHaveBeenCalledTimes(1)
   },
 }
@@ -337,7 +337,7 @@ export const KeyboardArrowOpensMenu: Story = {
     ).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
     await expect(
-      canvas.getByRole('menuitem', { name: 'Tarikh penting' }),
+      canvas.getByRole('menuitem', { name: 'Hari istimewa' }),
     ).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
     await expect(

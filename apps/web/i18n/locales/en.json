@@ -41,7 +41,7 @@
     "feedback": "Feedback",
     "home": "Home",
     "install": "Install app",
-    "importantDates": "Important dates"
+    "importantDates": "Special days"
   },
   "source": {
     "label": "Data source",
@@ -433,6 +433,7 @@
   },
   "home": {
     "pages": "Home pages",
+    "summaryPages": "Summary pages",
     "summaryTitle": "Summary",
     "todayTitle": "Today",
     "weekTitle": "Weekly",
@@ -544,15 +545,22 @@
     "aurora": "Aurora"
   },
   "dates": {
-    "title": "Important dates",
+    "title": "Special days",
     "intro": "Islamic dates, public holidays and school holidays in Brunei.",
     "next": "Next",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "inDays": "In {count} days",
+    "ramadan": {
+      "inDays": "{count} days to Ramadan",
+      "tomorrow": "Ramadan starts tomorrow",
+      "maybeTomorrow": "Ramadan may start tomorrow"
+    },
     "earlier": "Earlier this year",
     "daysOff": "Holiday on {dates}",
     "empty": "No more dates of this kind in the calendar.",
+    "emptyMonth": "No special days this month.",
+    "all": "All special days",
     "unavailable": "The dates could not be loaded. Check your connection and try again.",
     "note": "Based on the official Taqwim. Government announcements take precedence, and replacement holidays may differ.",
     "show": {

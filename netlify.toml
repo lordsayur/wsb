@@ -1,4 +1,4 @@
-# Netlify: deploy on demand only. Site: wsb-next.
+# Netlify project `wsb` (https://wsb.netlify.app). A push to `main` deploys it.
 [build]
   base = "apps/web"
   command = "pnpm build"

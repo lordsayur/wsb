@@ -80,3 +80,27 @@ export const TouchTargetAndFocus: Story = {
     await expect(ring.outlineColor).not.toBe('rgba(0, 0, 0, 0)')
   },
 }
+
+// The summary's two pages turn up and down, so their dots stack.
+export const Vertical: Story = {
+  args: {
+    pages: [
+      { id: 'summary', label: 'Ringkasan' },
+      { id: 'dates', label: 'Hari istimewa' },
+    ],
+    modelValue: 'summary',
+    label: 'Halaman ringkasan',
+    vertical: true,
+  },
+  play: async ({ canvasElement, args }) => {
+    const [first, second] = within(canvasElement).getAllByRole('button')
+    const from = first!.getBoundingClientRect()
+    const to = second!.getBoundingClientRect()
+    await expect(to.top).toBeGreaterThanOrEqual(from.bottom)
+    await expect(Math.min(to.width, to.height)).toBeGreaterThanOrEqual(44)
+    const pill = getComputedStyle(first!, '::before')
+    await expect(parseFloat(pill.height)).toBeGreaterThan(parseFloat(pill.width))
+    await userEvent.click(second!)
+    await expect(args['onUpdate:modelValue']).toHaveBeenCalledWith('dates')
+  },
+}

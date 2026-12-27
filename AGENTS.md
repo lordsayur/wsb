@@ -246,6 +246,7 @@ same mounted `.nuxt` and corrupt the build output.
 
 ## Netlify
 
-A push to `main` deploys to project `wsb-next` automatically, so a push is a
-public release. Netlify CLI is installed inside the devcontainer. Build config
+A push to `main` deploys to project `wsb` (https://wsb.netlify.app)
+automatically, so a push is a public release. `wsb-next` is the retired beta
+address and no longer builds. Netlify CLI is installed inside the devcontainer. Build config
 is `netlify.toml`; never commit secrets.

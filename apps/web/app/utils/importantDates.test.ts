@@ -7,6 +7,8 @@ import {
   matchesFilter,
   toDateItem,
   toNextDate,
+  toRamadanNote,
+  toThisMonth,
   type DateFormat,
 } from './importantDates'
 
@@ -99,5 +101,34 @@ describe('toNextDate', () => {
     expect(when('2026-12-27')).toBe('In 5 days')
     expect(when('2026-12-31')).toBe('Tomorrow')
     expect(when('2027-01-01')).toBe('Today')
+  })
+})
+
+describe('toThisMonth', () => {
+  it('keeps a run that began last month, and marks what is over', () => {
+    const march = toThisMonth(dates, '2027-03-11', format)
+    expect(march.title).toBe('March 2027')
+    const ramadan = march.items.find((entry) => entry.name === 'Ramadan')
+    expect(ramadan).toMatchObject({ date: '2027-02-08', past: true })
+    const raya = march.items.find((entry) => entry.key.startsWith('aidilfitri'))
+    expect(raya).toMatchObject({ date: '2027-03-10', past: false })
+    expect(march.items.every((entry) => entry.date < '2027-04-01')).toBe(true)
+  })
+
+  it('leaves out other months', () => {
+    const names = toThisMonth(dates, '2027-02-01', format).items.map((entry) => entry.name)
+    expect(names).toContain('National Day')
+    expect(names).not.toContain("New Year's Day")
+  })
+})
+
+describe('toRamadanNote', () => {
+  it('counts the days, and is careful on the eve', () => {
+    const note = (days: number, tentative: boolean) =>
+      toRamadanNote({ days, tentative }, format)
+    expect(toRamadanNote(null, format)).toBe('')
+    expect(note(43, true)).toBe('43 days to Ramadan')
+    expect(note(1, true)).toBe('Ramadan may start tomorrow')
+    expect(note(1, false)).toBe('Ramadan starts tomorrow')
   })
 })

@@ -1,11 +1,12 @@
-// specs/web/spec.md — important dates page glue: cached Hijri months first, then
-// a refresh. Plain `fetch`, so the page never pulls in `supabase-js`.
+// specs/web/spec.md — important dates glue for the page and Home: cached Hijri
+// months first, then a refresh. Plain `fetch`, so neither pulls in `supabase-js`.
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   bruneiNow,
   importantDates,
   nextImportantDate,
+  ramadanCountdown,
   type HijriMonth,
   type TimeFormat,
 } from '@wsb/core'
@@ -14,6 +15,8 @@ import {
   groupByMonth,
   matchesFilter,
   toNextDate,
+  toRamadanNote,
+  toThisMonth,
   type DateFilter,
 } from '~/utils/importantDates'
 
@@ -74,6 +77,10 @@ export function useImportantDates(
   const upcoming = computed(() =>
     groupByMonth(shown.value.filter((date) => date.end >= today.value), format.value),
   )
+  const thisMonth = computed(() => toThisMonth(all.value, today.value, format.value))
+  const ramadanNote = computed(() =>
+    toRamadanNote(ramadanCountdown(months.value, today.value), format.value),
+  )
   const earlier = computed(() =>
     groupByMonth(shown.value.filter((date) => date.end < today.value), format.value),
   )
@@ -99,5 +106,5 @@ export function useImportantDates(
   // After mount, so the server's markup and the first client render agree.
   onMounted(load)
 
-  return { state, stale, next, upcoming, earlier, load }
+  return { state, stale, next, upcoming, earlier, thisMonth, ramadanNote, load }
 }

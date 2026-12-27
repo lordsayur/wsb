@@ -17,7 +17,7 @@ defineProps<{ masihi: string; hijri: string; isoDate?: string }>()
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0 0.5rem;
 }
 .masihi {
   font-weight: 600;

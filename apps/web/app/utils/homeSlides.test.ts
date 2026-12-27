@@ -6,12 +6,14 @@ import {
   homeSlideIndex,
   homeSlidePath,
   isHomeSlide,
+  onSummaryDates,
   resolveHomeSlide,
   settleSide,
   slidePlace,
   slideShare,
   springAt,
   stepHomeSlide,
+  summaryKeyScroll,
 } from './homeSlides'
 
 // specs/web/spec.md — home slides are separate routes in a looping order.
@@ -93,5 +95,38 @@ describe('homeSlides', () => {
       expect(springAt(-100, -390, 0, t)).toBeGreaterThanOrEqual(-390)
       expect(springAt(-100, -390, -9, t)).toBeGreaterThanOrEqual(-390)
     }
+  })
+})
+
+describe("the summary's looping pages", () => {
+  // Page two is 1,000 tall here: it starts at 700 and its foot shows at 1,000.
+  const at = (top: number, end = 1_700) => ({ top, height: 700, end })
+
+  it('knows which page has the screen, the double of page one included', () => {
+    expect([0, 340, 360, 1_000, 1_340, 1_360, 1_700].map((top) => onSummaryDates(at(top))))
+      .toEqual([false, false, true, true, true, false, false])
+  })
+
+  it('turns between the two pages', () => {
+    expect(summaryKeyScroll('ArrowDown', at(0))).toBe(700)
+    expect(summaryKeyScroll('PageDown', at(0))).toBe(700)
+    expect(summaryKeyScroll('ArrowUp', at(700))).toBe(0)
+    expect(summaryKeyScroll('PageUp', at(700))).toBe(0)
+  })
+
+  it('scrolls a long page two within its own ends', () => {
+    expect(summaryKeyScroll('ArrowDown', at(700))).toBe(780)
+    expect(summaryKeyScroll('PageDown', at(700))).toBe(1_000)
+    expect(summaryKeyScroll('PageUp', at(900))).toBe(700)
+  })
+
+  it('loops at both ends', () => {
+    expect(summaryKeyScroll('ArrowDown', at(1_000))).toBe(1_700)
+    expect(summaryKeyScroll('ArrowDown', at(700, 1_400))).toBe(1_400)
+    expect(summaryKeyScroll('ArrowUp', at(0))).toBe(700)
+  })
+
+  it('leaves other keys alone', () => {
+    expect(summaryKeyScroll('ArrowLeft', at(0))).toBeNull()
   })
 })

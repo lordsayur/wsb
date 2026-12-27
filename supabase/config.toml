@@ -162,12 +162,12 @@ site_url = "http://localhost:5173"
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
 # The hosted project needs the same list in Dashboard → Authentication → URL
-# Configuration (plus the `https://**--wsb-next.netlify.app/admin` preview glob).
+# Configuration (plus the `https://**--wsb.netlify.app/admin` preview glob).
 additional_redirect_urls = [
   "http://localhost:5173/admin",
   "http://127.0.0.1:5173/admin",
   "https://wsb.try.routeup.dev/admin",
-  "https://wsb-next.netlify.app/admin",
+  "https://wsb.netlify.app/admin",
 ]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600

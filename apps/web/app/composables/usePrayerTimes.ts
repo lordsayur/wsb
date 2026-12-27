@@ -20,6 +20,7 @@ import {
 } from '@wsb/core'
 import {
   CachedPrayerRepository,
+  SELECTION_KEY,
   type PrayerRepository,
   type RemotePrayerSource,
 } from '@wsb/data'
@@ -46,10 +47,20 @@ function getSource(): RemotePrayerSource {
   return new SupabasePrayerSource({ url, anonKey })
 }
 
+/** specs/web/spec.md — the app before 4.0.0 kept the reader's district here. */
+const OLD_SELECTION_KEY = 'selectedDistrict'
+
+function adoptOldSelection(storage: Storage) {
+  const old = storage.getItem(OLD_SELECTION_KEY)
+  // Its Tutong and Belait are ours; anything else reads back as the default.
+  if (old && !storage.getItem(SELECTION_KEY)) storage.setItem(SELECTION_KEY, old)
+}
+
 export function getPrayerRepository(): PrayerRepository {
   if (!repository) {
     const storage =
       typeof window === 'undefined' ? undefined : window.localStorage
+    if (storage) adoptOldSelection(storage)
     repository = new CachedPrayerRepository({
       source: getSource(),
       cache: storage ? new LocalPrayerCacheStore(storage) : undefined,

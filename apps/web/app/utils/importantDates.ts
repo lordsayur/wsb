@@ -14,6 +14,7 @@ import {
   monthOf,
   rangeDates,
   type ImportantDate,
+  type RamadanCountdown,
   type TimeFormat,
 } from '@wsb/core'
 
@@ -51,6 +52,8 @@ export interface DateItem {
   /** Names the days off when they are not simply the date itself. */
   daysOff: string
   tags: DateTag[]
+  /** Already over, where the list shows that. */
+  past?: boolean
 }
 
 export interface DateMonth {
@@ -143,6 +146,38 @@ export function groupByMonth(
     months.at(-1)!.items.push(toDateItem(date, format))
   }
   return months
+}
+
+/** Every date that touches today's month, the ones already over marked. */
+export function toThisMonth(
+  dates: readonly ImportantDate[],
+  today: string,
+  format: DateFormat,
+): DateMonth {
+  const month = monthOf(today)
+  return {
+    month,
+    title: formatMonth(month, format.locale),
+    items: dates
+      .filter((date) => monthOf(date.start) <= month && monthOf(date.end) >= month)
+      .map((date) => ({
+        ...toDateItem(date, format),
+        // Not over until its last day off is.
+        past: [date.end, ...date.daysOff].every((day) => day < today),
+      })),
+  }
+}
+
+/** "43 days to Ramadan"; empty without a countdown. */
+export function toRamadanNote(
+  countdown: RamadanCountdown | null,
+  { t, locale }: DateFormat,
+): string {
+  if (!countdown) return ''
+  if (countdown.days > 1) {
+    return t('dates.ramadan.inDays', { count: formatNumber(countdown.days, locale) })
+  }
+  return t(`dates.ramadan.${countdown.tentative ? 'maybeTomorrow' : 'tomorrow'}`)
 }
 
 export function toNextDate(

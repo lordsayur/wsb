@@ -1,6 +1,6 @@
 // specs/core/spec.md — Hijri months, moon sighting and important dates.
 // Pure rules: the months come from the Data port, names and tags are the shell's.
-import { rangeDates, shiftDate } from './index.ts'
+import { monthOf, rangeDates, shiftDate, shiftMonth } from './index.ts'
 
 /** Hijri month names as MORA writes them; index 0 is Muharram. */
 export const HIJRI_MONTHS = [
@@ -338,4 +338,29 @@ export function nextImportantDate(
   return (
     dates.find((date) => date.group !== 'school' && date.start >= today) ?? null
   )
+}
+
+/** The countdown to Ramadan opens this many months before it. */
+const RAMADAN_COUNTDOWN_MONTHS = 3
+
+export interface RamadanCountdown {
+  /** Days left, 1 on the eve. */
+  days: number
+  /** Whether the moon is still to be sighted. */
+  tentative: boolean
+}
+
+/** The countdown to the next Ramadan, or null while it is further off. */
+export function ramadanCountdown(
+  hijriMonths: readonly HijriMonth[],
+  today: string,
+): RamadanCountdown | null {
+  const next = applySightings(hijriMonths).find(
+    ({ month, start }) => month === RAMADAN && start > today,
+  )
+  if (!next) return null
+  // ISO text compares by date, so a day the month lacks (30 February) is harmless.
+  const opens = `${shiftMonth(monthOf(next.start), -RAMADAN_COUNTDOWN_MONTHS)}${next.start.slice(7)}`
+  if (today < opens) return null
+  return { days: daysBetween(today, next.start), tentative: next.moonSeen === null }
 }

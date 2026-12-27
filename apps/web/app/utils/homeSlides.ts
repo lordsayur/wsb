@@ -102,3 +102,39 @@ export function springAt(from: number, to: number, speed: number, t: number): nu
   const pace = Math.max(-limit, Math.min(limit, speed))
   return to + (gap + (pace + SPRING * gap) * t) * Math.exp(-SPRING * t)
 }
+
+/** How far an arrow key scrolls page two, in px. */
+const ARROW_SCROLL = 80
+
+/** The summary's scroller: `height` is one screen, `end` its last offset. */
+export interface SummaryScroll {
+  top: number
+  height: number
+  end: number
+}
+
+/**
+ * The summary's pages lie in a row: page one, page two (one screen or longer),
+ * then page one's double, which makes the loop. True while page two has most of
+ * the screen.
+ */
+export function onSummaryDates({ top, height, end }: SummaryScroll): boolean {
+  return top > height / 2 && top < end - height / 2
+}
+
+/**
+ * Where a key takes the summary's pages: a scroll offset, or null for any other
+ * key. A step up from page one gives page two's offset, reached from the double.
+ */
+export function summaryKeyScroll(key: string, scroll: SummaryScroll): number | null {
+  const down = key === 'ArrowDown' || key === 'PageDown'
+  if (!down && key !== 'ArrowUp' && key !== 'PageUp') return null
+  const { top, height, end } = scroll
+  if (!onSummaryDates(scroll)) return height
+  const last = end - height
+  if (down && top >= last - 1) return end
+  if (!down && top <= height + 1) return 0
+  // Half a page, so the lines behind the pattern band are never skipped.
+  const step = key.startsWith('Page') ? height / 2 : ARROW_SCROLL
+  return Math.min(last, Math.max(height, down ? top + step : top - step))
+}

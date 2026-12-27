@@ -8,6 +8,7 @@
       :weekday="weekday"
       :dates="dates"
       :place="districtLabel"
+      :note="headingNote"
       :status="status"
       :busy="busy"
     />
@@ -93,6 +94,8 @@ const props = withDefaults(
     background?: BackgroundStyle
     /** The reader's chosen district, translated for display. */
     districtLabel?: string
+    /** A short line beside the district, such as the days left to Ramadan. */
+    headingNote?: string
   }>(),
   {
     status: '',
@@ -126,6 +129,7 @@ const stripFill = computed(() => {
 <style scoped>
 .dashboard {
   --heading-muted: var(--summary-muted);
+  --heading-accent: var(--summary-accent);
   flex: 1;
   min-block-size: 0;
   inline-size: 100%;
@@ -339,6 +343,10 @@ const stripFill = computed(() => {
   }
   .lead-name {
     font-size: 2.4rem;
+  }
+  /* The date and the countdown may each take a second line here. */
+  .dashboard :deep(.day-heading) {
+    gap: 0;
   }
 }
 /* A phone on its side: the heading and the hero share a row over the strip. */

@@ -2,7 +2,10 @@
   <header class="day-heading">
     <h1 class="weekday">{{ weekday }}</h1>
     <DateDisplay :masihi="dates.masihi" :hijri="dates.hijri" />
-    <p v-if="place" class="place">{{ place }}</p>
+    <p v-if="place || note" class="place">
+      <span v-if="place">{{ place }}</span>
+      <span v-if="note" class="note">{{ note }}</span>
+    </p>
     <DayStatus :text="status" :busy="busy" />
   </header>
 </template>
@@ -19,10 +22,12 @@ withDefaults(
     dates: { masihi: string; hijri: string }
     /** The chosen district, where the slide shows it. */
     place?: string
+    /** A short line beside the district. */
+    note?: string
     status?: string
     busy?: boolean
   }>(),
-  { place: '', status: '', busy: false },
+  { place: '', note: '', status: '', busy: false },
 )
 </script>
 
@@ -43,8 +48,15 @@ withDefaults(
 }
 .place {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
   font-size: var(--text-sm);
   color: var(--heading-muted, var(--muted));
+}
+.note {
+  font-weight: 600;
+  color: var(--heading-accent, var(--accent-text));
 }
 .day-heading :deep(.date-display) {
   justify-content: flex-start;

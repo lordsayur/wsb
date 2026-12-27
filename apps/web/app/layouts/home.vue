@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+  type ComputedRef,
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   DEFAULT_DISTRICT,
@@ -36,9 +45,11 @@ import {
   HOME_SLIDES,
   homeSlideFromPath,
   homeSlidePath,
+  onSummaryDates,
   slidePlace,
   slideShare,
   stepHomeSlide,
+  summaryKeyScroll,
   type HomeSlide,
 } from '~/utils/homeSlides'
 import { parseDistrict, prayerTimesLink, queryValue } from '~/utils/query'
@@ -203,6 +214,8 @@ function paintDeck(shift: number) {
   topEl.value?.style.setProperty('--home-share', String(home))
   fadeTo(backdropEl.value, home)
   fadeTo(fabEl.value, home)
+  fadeTo(turnEl.value, home)
+  fadeTo(pageNavEl.value, home)
   fadeTo(footEl.value, 1 - home)
   dotsEl.value?.paint(shares)
 }
@@ -260,6 +273,111 @@ onMounted(() => {
     setTimeout(buildAll, 1_500)
   }
 })
+
+// --- The summary's two pages: the dashboard, then this month's dates ---
+
+const turnEl = ref<HTMLButtonElement | null>(null)
+const pageNavEl = ref<HTMLElement | null>(null)
+const onDates = ref(false)
+
+const summaryEl = () =>
+  mainEl.value?.querySelector<HTMLElement>('.slide-summary') ?? null
+
+/** The page is turning, or page two is being scrolled. */
+const pageMoving = ref(false)
+let pageRest: ReturnType<typeof setTimeout> | undefined
+
+/**
+ * Nothing here may restyle the screen frame by frame: Chromium then drops the
+ * flick under way and snaps back. So the dots switch once, halfway, and the lit
+ * band and the ticking seconds hold still until the page rests.
+ */
+function onSlideScroll(event: Event) {
+  const el = event.currentTarget as HTMLElement
+  if (el !== summaryEl()) return
+  onDates.value = onSummaryDates(summaryScroll(el))
+  pageMoving.value = true
+  restSoon()
+}
+
+function restSoon() {
+  clearTimeout(pageRest)
+  pageRest = setTimeout(() => {
+    // Never move the page under a finger.
+    if (touching) return
+    closeLoop()
+    pageMoving.value = false
+  }, 200)
+}
+
+let touching = false
+/** Still from the first touch: a quick flick is over before its first scroll. */
+function onSlideTouch(event: TouchEvent) {
+  if (event.currentTarget !== summaryEl()) return
+  touching = event.touches.length > 0
+  if (touching) pageMoving.value = true
+  else restSoon()
+}
+
+const summaryScroll = (el: HTMLElement) => ({
+  top: el.scrollTop,
+  height: el.clientHeight,
+  end: el.scrollHeight - el.clientHeight,
+})
+
+/** On page one's double: change to page one itself, which looks the same. */
+function closeLoop() {
+  const el = summaryEl()
+  if (!el) return
+  const { top, end } = summaryScroll(el)
+  if (top > 0 && top >= end - 1) el.scrollTo({ top: 0, behavior: 'instant' })
+}
+onBeforeUnmount(() => clearTimeout(pageRest))
+
+const summaryPages = computed(() => [
+  { id: 'summary', label: t('home.summaryTitle') },
+  { id: 'dates', label: t('dates.title') },
+])
+
+/** Scrolls to an offset; `back` from page one starts at its double, below. */
+function scrollSummary(top: number, back = false) {
+  const el = summaryEl()
+  if (!el) return
+  if (back && top > el.scrollTop) {
+    el.scrollTo({ top: summaryScroll(el).end, behavior: 'instant' })
+  }
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollTo({ top, behavior: still ? 'instant' : 'smooth' })
+}
+
+function goToPage(id: string) {
+  scrollSummary(id === 'dates' ? (summaryEl()?.clientHeight ?? 0) : 0)
+}
+
+/** A turn by wheel spends the rest of its spin, up to this pause. */
+const WHEEL_PAUSE_MS = 150
+let turnedByWheel = -Infinity
+
+/** Snapping alone would pull a mouse's short notches back to where they began. */
+function onSlideWheel(event: WheelEvent) {
+  const el = event.currentTarget as HTMLElement
+  if (el !== summaryEl() || event.ctrlKey) return
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
+  const down = event.deltaY > 0
+  if (event.timeStamp - turnedByWheel > WHEEL_PAUSE_MS) {
+    closeLoop()
+    const { top, height, end } = summaryScroll(el)
+    // Inside a long page two the browser scrolls.
+    const inside = down
+      ? top >= height - 1 && top < end - height - 1
+      : top > height + 1 && top <= end - height + 1
+    if (inside) return
+    const key = down ? 'PageDown' : 'PageUp'
+    scrollSummary(summaryKeyScroll(key, { top, height, end })!, !down)
+  }
+  turnedByWheel = event.timeStamp
+  event.preventDefault()
+}
 
 const { copied: shareCopied, share } = useSharePrayerTimes(
   () => baseEntries.value,
@@ -480,18 +598,26 @@ function closeDock() {
 
 watch(slide, () => {
   fsMenu.value = false
+  // Out of sight by now; Home opens on the prayer times next time.
+  if (slide.value !== 'summary') summaryEl()?.scrollTo({ top: 0, behavior: 'auto' })
 })
+
+/** The same value, standing still while a page turns. */
+const held = <T,>(source: ComputedRef<T>) =>
+  computed<T>((last) =>
+    pageMoving.value && last !== undefined ? last : source.value,
+  )
 
 provideHomeDeck({
   district,
   date,
   dates,
   weekday,
-  lead,
-  upNext,
-  nextSoon,
-  strip,
-  elapsedShare,
+  lead: held(lead),
+  upNext: held(upNext),
+  nextSoon: held(nextSoon),
+  strip: held(strip),
+  elapsedShare: held(elapsedShare),
   dayStatus,
   dayBusy,
 })
@@ -587,11 +713,21 @@ function onKeydown(event: KeyboardEvent) {
     closeDock()
     return
   }
-  // specs/web/spec.md — the arrow keys turn the deck towards their own side.
-  const side = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-  if (!side || fsMenu.value) return
+  if (fsMenu.value) return
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   if (event.target instanceof Element && event.target.closest(ARROW_OWNERS)) return
+  // specs/web/spec.md — up and down turn Home's pages; the left and right arrow
+  // keys turn the deck towards their own side.
+  const el = slide.value === 'summary' ? summaryEl() : null
+  if (el) closeLoop()
+  const top = el && summaryKeyScroll(event.key, summaryScroll(el))
+  if (top !== null) {
+    event.preventDefault()
+    scrollSummary(top, event.key.endsWith('Up'))
+    return
+  }
+  const side = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+  if (!side) return
   event.preventDefault()
   void pager.turn(() => side)
 }
@@ -626,7 +762,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
     <div
       class="layout"
-      :class="`at-${slide}`"
+      :class="[`at-${slide}`, { 'on-dates': onDates }]"
       :style="{ transform: pull ? `translateY(${pull}px)` : undefined }"
     >
       <a class="skip-link" href="#main">{{ t('a11y.skipToContent') }}</a>
@@ -639,7 +775,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           :background="background"
           :bounds="wallBounds"
           :theme="theme.mode"
-          :paused="deckMoving || slide !== 'summary'"
+          :paused="deckMoving || pageMoving || slide !== 'summary'"
         />
       </div>
 
@@ -672,6 +808,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               :aria-label="page.label"
               :inert="page.id !== slide"
               data-scroll
+              @scroll.passive="onSlideScroll"
+              @wheel="onSlideWheel"
+              @touchstart.passive="onSlideTouch"
+              @touchend.passive="onSlideTouch"
+              @touchcancel.passive="onSlideTouch"
             >
               <template v-if="built.has(page.id)">
                 <SummarySlide v-if="page.id === 'summary'" />
@@ -687,6 +828,33 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <div ref="footEl" class="foot" :inert="slide === 'summary'">
         <AppFooter v-bind="footerProps" v-on="footerHandlers" />
       </div>
+
+      <div
+        ref="pageNavEl"
+        class="page-nav on-backdrop"
+        :class="`is-${background}`"
+        :inert="slide !== 'summary'"
+      >
+        <PageIndicator
+          vertical
+          :label="t('home.summaryPages')"
+          :pages="summaryPages"
+          :model-value="onDates ? 'dates' : 'summary'"
+          @update:model-value="goToPage"
+        />
+      </div>
+
+      <button
+        ref="turnEl"
+        :inert="slide !== 'summary'"
+        type="button"
+        class="page-turn"
+        :class="{ up: onDates }"
+        @click="goToPage(onDates ? 'summary' : 'dates')"
+      >
+        <Icon name="lucide:chevron-down" class="turn-icon" aria-hidden="true" />
+        {{ onDates ? t('home.summaryTitle') : t('dates.title') }}
+      </button>
 
       <button
         ref="fabEl"
@@ -793,6 +961,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: absolute;
   inset: 0;
 }
+/* Page two's rows run the full width of a phone, over where the cloth's loose
+   flowers stand. */
+.backdrop-layer :deep(.is-tenunan .upper) {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+@media (max-width: 1015.98px) {
+  .on-dates .backdrop-layer :deep(.is-tenunan .upper) {
+    opacity: 0;
+  }
+}
 .top {
   position: absolute;
   inset-block-start: 0;
@@ -856,12 +1034,25 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 /* specs/web/spec.md — Home's words stay on the quiet wall, clear of the
    pattern band at its foot. */
 .slide-summary {
-  inset-block-end: 30%;
-  padding-block-end: var(--space-6);
+  /* The band's share of the screen: 1 - TEXT_SHARE in background.ts. */
+  --band: 30vh;
+  --band: 30dvh;
+  --page-gap: var(--space-6);
+  --page-fade: var(--space-3);
+  /* Down to the foot, so a swipe that starts over the band turns the page too.
+     The words fade out where the quiet wall ends, and under the top bar. */
+  inset-block: calc(var(--top-h) - var(--page-fade)) 0;
+  scroll-snap-type: y mandatory;
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--page-fade),
+    #000 calc(100% - var(--band) - var(--page-gap)),
+    transparent calc(100% - var(--band))
+  );
 }
 @media (max-height: 640px) {
   .slide-summary {
-    padding-block-end: var(--space-2);
+    --page-gap: var(--space-2);
   }
 }
 .foot {
@@ -874,6 +1065,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 /* Before hydration, as the drag will leave them (see paintDeck). */
 .at-summary .foot,
 .layout:not(.at-summary) > .fs-fab,
+.layout:not(.at-summary) > .page-turn,
+.layout:not(.at-summary) > .page-nav,
 .layout:not(.at-summary) > .backdrop-layer {
   visibility: hidden;
 }
@@ -948,6 +1141,70 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .fs-fab:focus-visible,
 .fs-fab.open {
   background: color-mix(in srgb, var(--primary) 20%, var(--surface));
+}
+
+/* The page dots: in the side margin, halfway down the quiet wall. */
+.page-nav {
+  position: absolute;
+  inset-block-start: calc((var(--top-h) + 70%) / 2);
+  inset-inline-end: max(
+    var(--safe-right),
+    calc(50% - var(--measure-deck) / 2 - var(--edge))
+  );
+  z-index: var(--z-header);
+  translate: 0 -50%;
+}
+.page-nav .page-indicator {
+  --dot-color: var(--summary-strong);
+}
+/* As narrow as a target may be: a swipe that starts on a dot turns nothing. */
+.page-nav :deep(.dot) {
+  inline-size: 1.5rem;
+  justify-items: end;
+  padding-inline-end: calc(var(--edge) / 2 - 0.2rem);
+}
+/* Inside the gold frame, not on it. */
+.page-nav.is-mosaic :deep(.dot) {
+  padding-inline-end: 0.95rem;
+}
+
+/* Names the other page and turns to it. Solid like the menu button: it sits
+   over the pattern. */
+.page-turn {
+  position: absolute;
+  inset-block-end: calc(0.9rem + var(--safe-bottom));
+  left: 50%;
+  translate: -50% 0;
+  z-index: var(--z-header);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--elev-1);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+/* A touch leaves hover behind, which would read as switched on. */
+@media (hover: hover) {
+  .page-turn:hover {
+    background: color-mix(in srgb, var(--primary) 20%, var(--surface));
+  }
+}
+.turn-icon {
+  font-size: 1.1rem;
+  transition: rotate var(--dur-base) var(--ease-out);
+}
+.page-turn.up .turn-icon {
+  rotate: 180deg;
 }
 
 /* Outside the dock a tap closes it; the menu button stays above the scrim. */

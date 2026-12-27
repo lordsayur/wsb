@@ -1,5 +1,5 @@
 <template>
-  <nav class="page-indicator" :aria-label="label">
+  <nav class="page-indicator" :class="{ vertical }" :aria-label="label">
     <button
       v-for="page in pages"
       :key="page.id"
@@ -19,7 +19,8 @@
 </template>
 
 <script setup lang="ts">
-// specs/web/spec.md — molecule: one dot per home slide; tapping selects and
+// specs/web/spec.md — molecule: one dot per home slide, or per page
+// of the summary when vertical; tapping selects and
 // the current slide is marked for assistive tech.
 import { ref } from 'vue'
 
@@ -32,6 +33,8 @@ defineProps<{
   pages: PageOption[]
   modelValue: string
   label: string
+  /** Stacked, for pages that turn up and down. */
+  vertical?: boolean
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
@@ -80,6 +83,16 @@ defineExpose({ paint })
   border-radius: var(--radius-pill);
   background: var(--dot-color);
   opacity: calc(0.35 + 0.65 * var(--on));
+}
+.vertical {
+  flex-direction: column;
+}
+.vertical .dot {
+  margin-block: 0;
+}
+.vertical .dot::before {
+  inline-size: 0.4rem;
+  block-size: calc(0.4rem + 1rem * var(--on));
 }
 .dot:focus-visible {
   outline-color: var(--dot-color);

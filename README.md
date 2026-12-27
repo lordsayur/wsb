@@ -115,9 +115,10 @@ prints all of them.
 
 ## Deployment
 
-Netlify project **`wsb-next`** (deploy on demand only). The CLI is installed in
-the devcontainer. Build settings live in `netlify.toml`; nothing deploys until
-explicitly requested.
+Netlify project **`wsb`** (<https://wsb.netlify.app>). A push to `main` deploys it.
+The CLI is installed in the devcontainer. Build settings live in `netlify.toml`;
+the project's environment holds `NUXT_PUBLIC_SUPABASE_URL` and
+`NUXT_PUBLIC_SUPABASE_ANON_KEY`.
 
 ## Prayer data source
 
@@ -171,10 +172,10 @@ The authorized redirect URI is Auth's callback, never the page URL:
 Supabase dashboard → project `camysdcgdygxtpsdurer` → Authentication → URL
 Configuration:
 
-- Site URL: `https://wsb-next.netlify.app`
-- Redirect URLs: `https://wsb-next.netlify.app/admin`,
+- Site URL: `https://wsb.netlify.app`
+- Redirect URLs: `https://wsb.netlify.app/admin`,
   `https://wsb.try.routeup.dev/admin`, `http://localhost:5173/admin`,
-  `http://127.0.0.1:5173/admin`, `https://**--wsb-next.netlify.app/admin`
+  `http://127.0.0.1:5173/admin`, `https://**--wsb.netlify.app/admin`
 
 Authentication → Providers → Google: enable, paste the client ID + secret from
 the console. Allow an account in table editor → `admin_allowlist`.

@@ -5,6 +5,7 @@ import {
   importantDates,
   nextImportantDate,
   parseHijriDate,
+  ramadanCountdown,
   sightingDate,
   type HijriMonth,
 } from './calendar.js'
@@ -226,5 +227,26 @@ describe('nextImportantDate', () => {
     expect(nextImportantDate(list, '2027-01-02')?.id).toBe('israMikraj')
     expect(nextImportantDate(list, '2027-11-30')?.id).toBe('christmas')
     expect(nextImportantDate(list, '2027-12-27')).toBeNull()
+  })
+})
+
+describe('ramadanCountdown', () => {
+  it('opens three months before and closes when Ramadan starts', () => {
+    expect(ramadanCountdown(months(), '2026-11-07')).toBeNull()
+    expect(ramadanCountdown(months(), '2026-11-08')).toEqual({ days: 92, tentative: true })
+    expect(ramadanCountdown(months(), '2026-12-27')?.days).toBe(43)
+    expect(ramadanCountdown(months(), '2027-02-07')?.days).toBe(1)
+    expect(ramadanCountdown(months(), '2027-02-08')).toBeNull()
+  })
+
+  it('follows the recorded sighting', () => {
+    const answered = (moonSeen: boolean) =>
+      months().map((month) => (month.month === 9 ? { ...month, moonSeen } : month))
+    const start = applySightings(answered(false)).find(({ month }) => month === 9)!.start
+    expect(start).toBe('2027-02-09')
+    expect(ramadanCountdown(answered(false), '2027-02-08')).toEqual({
+      days: 1,
+      tentative: false,
+    })
   })
 })

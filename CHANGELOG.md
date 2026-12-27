@@ -3,6 +3,14 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.0.0 — 2026-12-27
+
+- The first stable release of the new app, now at wsb.netlify.app. It replaces the old app there by itself and keeps your district
+- Home now has a second page: swipe up for this month's special days, and keep swiping to go round
+- Home counts down to Ramadan from three months before
+- Important dates is now called Special days
+- Quick swipes on Home work every time, also while its light is moving
+
 ## 4.0.0-beta.42 — 2026-12-27
 
 - New page: Important dates. Islamic dates, public holidays with their replacement days, school holidays and recommended fasts in Brunei, with a countdown to the next one
