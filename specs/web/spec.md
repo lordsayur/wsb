@@ -1460,3 +1460,6 @@ None published. Consumes core and the Data port.
   **Special days**. The
   heading counts down to Ramadan from three months before.
 - 2026-12-27 — 4.0.0 moves to `wsb.netlify.app` and retires the app that lived there.
+- 2026-12-28 — the retired beta address, `wsb-next.netlify.app`, redirects to
+  `wsb.netlify.app` with the path, query and district, and removes the beta's
+  service worker (`netlify/wsb-next/`).

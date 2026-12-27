@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- specs/web/spec.md: the retired beta address, wsb-next.netlify.app. -->
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brunei Prayer Times has moved</title>
+<p>Brunei Prayer Times has moved to <a href="https://wsb.netlify.app/">wsb.netlify.app</a>.</p>
+<script>
+  var to = new URL(location.pathname + location.search + location.hash, 'https://wsb.netlify.app')
+  // Carry the reader's district, which the app reads from the address.
+  try {
+    var district = localStorage.getItem('wsb.selection')
+    if (district && !to.searchParams.has('district')) to.searchParams.set('district', district)
+  } catch (e) {}
+  location.replace(to.href)
+</script>
+</html>
