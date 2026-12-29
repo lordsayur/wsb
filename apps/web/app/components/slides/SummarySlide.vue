@@ -3,6 +3,24 @@
     <HomeSummary v-bind="summary" />
   </div>
 
+  <div v-if="fasting || upcoming.length" class="page">
+    <FastingToday
+      v-bind="fasting"
+      :today="today"
+      :upcoming="upcoming"
+      :year-text="yearText"
+      :save-failed="saveFailed"
+      :background="background"
+      @answer="answerToday"
+      @undo="undo"
+    >
+      <NuxtLink :to="fastingLink.to" class="all">
+        {{ t(fastingLink.label) }}
+        <Icon name="lucide:chevron-right" class="chevron" aria-hidden="true" />
+      </NuxtLink>
+    </FastingToday>
+  </div>
+
   <div class="page">
     <HomeDates
       :state="datesState"
@@ -28,14 +46,22 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — the summary slide (`/`), fed by the deck: the dashboard,
-// and under it this month's important dates. The layout's slide scrolls them.
-import { computed, watch } from 'vue'
+// then fasting on the days it matters, then this month's important dates. The layout's slide scrolls them.
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import FastingToday from '~/components/organisms/FastingToday.vue'
 import HomeDates from '~/components/organisms/HomeDates.vue'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
+import { useFasting } from '~/composables/useFasting'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useImportantDates } from '~/composables/useImportantDates'
 import { useSettings } from '~/composables/useSettings'
+
+const props = defineProps<{
+  /** The fasting page is on show, or a page is still turning. */
+  fastingOpen: boolean
+}>()
+const emit = defineEmits<{ fasting: [shown: boolean] }>()
 
 const { t } = useI18n()
 const { background, timeFormat } = useSettings()
@@ -54,6 +80,8 @@ const {
 } = useHomeDeckContext()
 
 const {
+  months,
+  today,
   state: datesState,
   stale: datesStale,
   thisMonth,
@@ -80,6 +108,93 @@ const summary = computed(() => ({
   headingNote: ramadanNote.value,
   districtLabel: t(`district.${district.value}`),
 }))
+
+// --- Fasting: in Ramadan, on a day planned to repay one, and just before ---
+
+const {
+  ready,
+  saveFailed,
+  span,
+  inRamadan,
+  days,
+  repayments,
+  upcoming,
+  yearText,
+  logDay,
+  toggle,
+  answer,
+} = useFasting(
+  () => months.value,
+  () => today.value,
+)
+/** The answer just given, so a wrong tap can be undone until the reader moves on. */
+const answered = ref<{ date: string; year: number; fasted: boolean } | null>(null)
+const justAnswered = computed(() =>
+  answered.value?.date === today.value ? answered.value : null,
+)
+function settle() {
+  answered.value = null
+}
+watch(
+  () => props.fastingOpen,
+  (open) => {
+    if (!open) settle()
+  },
+)
+function onVisible() {
+  if (document.visibilityState === 'hidden') settle()
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisible))
+onBeforeUnmount(() => document.removeEventListener('visibilitychange', onVisible))
+
+/** What today still asks, or has just been told; null once that is done with. */
+const fasting = computed(() => {
+  if (!ready.value || datesState.value === 'loading') return null
+  const ramadan = inRamadan.value ? { days: days.value } : null
+  if (justAnswered.value) {
+    const { year, fasted } = justAnswered.value
+    return { year, saved: fasted ? ('yes' as const) : ('no' as const), ramadan }
+  }
+  if (ramadan) {
+    const logged = ramadan.days.find((day) => day.date === today.value)?.state
+    return logged ? null : { year: span.value.latest.year, ramadan }
+  }
+  const item = repayments.value.find((entry) => entry.date === today.value)
+  return item?.status === 'due' ? { year: item.year } : null
+})
+const fastingLink = computed(() => {
+  if (!inRamadan.value) return { label: 'fasting.log.open', to: '/missed-fasts' }
+  const missing = days.value.some((day) => day.date < today.value && !day.state)
+  return {
+    label: missing ? 'fasting.log.earlier' : 'fasting.log.open',
+    to: '/missed-fasts?tab=missed',
+  }
+})
+watch(
+  () => fasting.value !== null || (ready.value && upcoming.value.length > 0),
+  (shown) => emit('fasting', shown),
+  { immediate: true },
+)
+
+function answerToday(fasted: boolean) {
+  if (!fasting.value) return
+  answered.value = { date: today.value, year: fasting.value.year, fasted }
+  if (inRamadan.value) logDay(today.value, fasted ? 'fasted' : 'missed')
+  else answer(today.value, fasted)
+}
+
+/** Back to the question, as it stood. */
+function undo() {
+  if (!justAnswered.value) return
+  const { date: day, year, fasted } = justAnswered.value
+  if (inRamadan.value) logDay(day, null)
+  else {
+    // A confirmed day is cleared first; then either is planned again.
+    if (fasted) toggle(day, year)
+    toggle(day, year)
+  }
+  settle()
+}
 
 // Home stays open for days: a new day may bring a new month or a sighting.
 watch(date, () => void load())

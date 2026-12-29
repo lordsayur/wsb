@@ -3,6 +3,18 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.1.0 — 2026-12-29
+
+- New page: Missed fasts (Qadha puasa). Keep count of the Ramadan fasts you missed in any year, pick the days to repay them, and confirm each one as you fast
+- From Ramadan 1448, tap the dates you missed on a calendar, enter just a number of days, or use both
+- In Ramadan, Home asks once a day whether you fasted. It also asks on a day you planned to repay, and shows the repayments planned for the next 3 days
+- The planning calendar marks when Ramadan is expected to begin, with a graph of Subuh and Maghrib up to then
+- Archive a year once all its fasts are repaid
+- Short guides show what to tap on Home, Missed fasts, Prayer times, Special days, Tasbih and the Quran verse challenge. See one again with its ? button, or from the new Help page in the menu
+- Your fasting records stay on your device only
+- See the feedback already sent, and what became of it, under Submitted on the Feedback page
+- A shorter About page, without the links that are already in the menu
+
 ## 4.0.1 — 2026-12-27
 
 - The feedback form no longer asks for contact details, and says that messages are public

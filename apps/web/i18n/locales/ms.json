@@ -41,7 +41,9 @@
     "feedback": "Maklum balas",
     "home": "Utama",
     "install": "Pasang aplikasi",
-    "importantDates": "Hari istimewa"
+    "importantDates": "Hari istimewa",
+    "missedFasts": "Qadha puasa",
+    "help": "Bantuan"
   },
   "source": {
     "label": "Sumber data",
@@ -418,7 +420,8 @@
     "notAddress": "Tiada alamat IP dan tiada URL penuh.",
     "retention": "Tempoh simpanan",
     "retentionBody": "Peristiwa mentah disimpan 90 hari. Selepas itu hanya jumlah harian kekal.",
-    "session": "Sesi dikira dengan pengecam sementara dalam tab; ia hilang apabila tab ditutup."
+    "session": "Sesi dikira dengan pengecam sementara dalam tab; ia hilang apabila tab ditutup.",
+    "notFasting": "Tiada rekod puasa. Puasa yang tertinggal dan hari yang dirancang kekal pada peranti anda."
   },
   "prayerTimes": {
     "title": "Waktu sembahyang",
@@ -468,12 +471,7 @@
     "betaNote": "Versi ini masih beta. Versi stabil akan menjadi {version}.",
     "links": "Pautan perihal",
     "changelog": "Sejarah perubahan",
-    "notifications": "Notifikasi",
-    "platforms": "Platform lain",
-    "privacy": "Privasi",
-    "builtWith": "Dibina dengan",
-    "builtWithBody": "Nuxt, satu teras TypeScript dan Supabase. Sumber data: Jabatan Hal Ehwal Ugama (KHEU).",
-    "feedback": "Maklum balas"
+    "privacy": "Privasi"
   },
   "changelog": {
     "title": "Sejarah perubahan",
@@ -505,7 +503,7 @@
       "Could not file the issue": "Maklum balas tidak dapat dihantar. Cuba lagi."
     },
     "privacyLink": "Privasi",
-    "privacyNote": "Alamat IP tidak disimpan. Mesej anda disiarkan secara terbuka di GitHub.",
+    "privacyNote": "Alamat IP tidak disimpan. Mesej anda disiarkan secara terbuka di GitHub, dan tajuknya disenaraikan di bahagian Dihantar.",
     "attachment": {
       "attachmentLabel": "Gambar (pilihan, sehingga 3)",
       "attachmentAlt": "Lampiran",
@@ -531,6 +529,20 @@
       "proposal": "Cadangan",
       "alternatives": "Pilihan lain",
       "message": "Mesej"
+    },
+    "tabs": {
+      "send": "Hantar",
+      "list": "Dihantar"
+    },
+    "sentLink": "Lihat di GitHub",
+    "list": {
+      "empty": "Belum ada maklum balas.",
+      "failed": "Senarai tidak dapat dimuatkan.",
+      "open": "Terbuka",
+      "done": "Selesai",
+      "closed": "Ditutup",
+      "onGithub": "Dibuka di GitHub",
+      "all": "Lihat semua di GitHub"
     }
   },
   "background": {
@@ -605,6 +617,157 @@
       "israMikraj": "Memperingati perjalanan malam Nabi.",
       "syawalFast": "Bermula hari ini. Mana-mana enam hari dalam bulan Syawal, berturut-turut atau berasingan.",
       "istiwa": "Pada {time}, matahari berada tepat di atas Kaabah. Menghadap matahari bererti menghadap kiblat."
+    }
+  },
+  "fasting": {
+    "title": "Qadha puasa",
+    "intro": "Kira puasa Ramadan yang tertinggal dan rancang hari untuk menggantikannya.",
+    "year": "Ramadan {year}",
+    "balance": {
+      "label": "Baki anda",
+      "left": "belum diganti",
+      "days": "{days} hari ke Ramadan",
+      "repaid": "Semua sudah diganti"
+    },
+    "years": {
+      "title": "Tertinggal mengikut tahun",
+      "empty": "Ramadan tahun mana yang ada puasa tertinggal?",
+      "count": "Puasa tertinggal, Ramadan {year}",
+      "fewer": "Kurang satu, Ramadan {year}",
+      "more": "Tambah satu, Ramadan {year}",
+      "add": "Tambah tahun",
+      "choose": "Tahun",
+      "remove": "Buang Ramadan {year}",
+      "archive": "Arkibkan",
+      "archiveYear": "Arkibkan Ramadan {year}",
+      "archived": "Diarkibkan ({count})",
+      "restore": "Pulihkan",
+      "restoreYear": "Pulihkan Ramadan {year}",
+      "repaid": "Diganti {count}",
+      "allArchived": "Semua tahun telah diarkibkan.",
+      "left": "{count} lagi",
+      "addChosen": "Tambah"
+    },
+    "plan": {
+      "title": "Rancang hari anda",
+      "forYear": "Ganti untuk",
+      "hint": "Ketik hari untuk merancang",
+      "toPlan": "{count} lagi untuk dirancang",
+      "full": "Semua sudah dirancang",
+      "nothing": "Tambah puasa yang tertinggal di bahagian Tertinggal dahulu.",
+      "prev": "Bulan sebelumnya",
+      "next": "Bulan seterusnya",
+      "today": "Bulan ini",
+      "list": "Hari anda",
+      "remove": "Batalkan {date}",
+      "status": {
+        "planned": "Dirancang",
+        "due": "Menunggu jawapan anda",
+        "done": "Sudah diganti",
+        "blocked": "Tidak boleh berpuasa pada hari ini. Pilih hari lain."
+      },
+      "all": "Tunjuk semua ({count})",
+      "less": "Tunjuk sedikit"
+    },
+    "ask": {
+      "title": "Adakah anda berpuasa?",
+      "today": "Adakah anda berpuasa hari ini?",
+      "yes": "Ya",
+      "no": "Tidak",
+      "freed": "Hari ini sudah dikosongkan.",
+      "saved": "Disimpan",
+      "undo": "Buat asal"
+    },
+    "log": {
+      "title": "Hari-hari Ramadan {year}",
+      "day": "Hari ke-{day} Ramadan",
+      "hint": "Ketik setiap hari yang tertinggal",
+      "fasted": "Berpuasa",
+      "missed": "Tertinggal",
+      "none": "Belum dicatat",
+      "counts": "Berpuasa {fasted} · Tertinggal {missed}",
+      "earlier": "Catat hari yang lalu",
+      "open": "Buka qadha puasa",
+      "undated": "Tertinggal, tarikh tidak diketahui"
+    },
+    "storage": "Disimpan pada peranti ini sahaja",
+    "saveFailed": "Rekod ini tidak dapat disimpan pada peranti anda dan akan hilang apabila aplikasi ditutup. Pastikan pelayar anda membenarkan storan.",
+    "upcoming": "Ganti puasa akan datang",
+    "first": {
+      "expected": "Ramadan {year} dijangka bermula pada {date}.",
+      "begins": "Ramadan {year} bermula pada {date}.",
+      "estimated": "Tarikh ini anggaran.",
+      "short": "Ramadan: {date}",
+      "tag": "Dijangka"
+    },
+    "times": {
+      "title": "Subuh dan Maghrib",
+      "today": "Hari ini",
+      "ramadan": "1 Ramadan",
+      "ends": "Waktu selepas {date} belum tersedia.",
+      "gap": "Waktu di antaranya tidak dipaparkan.",
+      "band": "Ramadan"
+    },
+    "tabs": {
+      "missed": "Tertinggal",
+      "plan": "Rancang"
+    }
+  },
+  "guide": {
+    "show": "Tunjuk panduan",
+    "next": "Seterusnya",
+    "back": "Kembali",
+    "done": "Selesai",
+    "skip": "Langkau",
+    "steps": {
+      "home": {
+        "slides": "Leret ke kiri atau kanan untuk waktu hari ini dan mingguan.",
+        "pages": "Leret ke atas, atau ketik di sini, untuk hari istimewa dan lain-lain.",
+        "menu": "Tetapan dan semua halaman lain ada di sini."
+      },
+      "fasts": {
+        "balance": "Ini bilangan puasa yang belum diganti.",
+        "missed": "Mula di sini. Tambah tahun Ramadan, kemudian tetapkan bilangan puasa yang tertinggal. Mulai Ramadan 1448, anda juga boleh ketik tarikhnya.",
+        "plan": "Kemudian ketik hari anda akan berpuasa untuk menggantikannya.",
+        "times": "Lihat waktu Subuh dan Maghrib hingga Ramadan.",
+        "home": "Pada hari yang dirancang, halaman Utama akan bertanya sama ada anda berpuasa. Jawab Ya dan puasa itu dikira sudah diganti."
+      },
+      "table": {
+        "views": "Lihat waktu sebulan sebagai jadual atau graf.",
+        "month": "Tukar ke bulan lain di sini."
+      },
+      "graph": {
+        "prayers": "Ketik waktu solat untuk menunjukkan atau menyembunyikannya.",
+        "range": "Pilih tempoh, kemudian bergerak ke belakang atau ke hadapan."
+      },
+      "dates": {
+        "filter": "Pilih hari yang hendak disenaraikan, seperti cuti umum atau tarikh Islam.",
+        "moon": "Tarikh ini masih boleh berubah sehari, bergantung pada penglihatan anak bulan."
+      },
+      "tasbih": {
+        "count": "Ketik di mana-mana pada halaman ini untuk mengira.",
+        "reset": "Ini bermula semula dari sifar. Butang tolak mengurangkan satu.",
+        "step": "Anda dimaklumkan setiap kali kiraan mencapai gandaan nombor ini."
+      },
+      "quran": {
+        "scope": "Pilih bahagian al-Quran untuk ayat itu.",
+        "start": "Mula memberi anda satu ayat rawak. Dedahkan surah dan nombornya apabila anda mahu menyemak."
+      }
+    }
+  },
+  "help": {
+    "title": "Bantuan",
+    "intro": "Pilih halaman untuk melihat panduannya semula.",
+    "stuck": "Masih perlukan bantuan?",
+    "feedback": "Hantar mesej kepada kami",
+    "about": {
+      "home": "Kenali aplikasi ini",
+      "fasts": "Kira dan rancang ganti puasa anda",
+      "table": "Baca waktu sembahyang sebulan",
+      "graph": "Bandingkan waktu sembahyang sebulan atau setahun",
+      "dates": "Cari hari cuti dan tarikh Islam",
+      "tasbih": "Kira zikir anda",
+      "quran": "Uji diri dengan ayat rawak"
     }
   }
 }

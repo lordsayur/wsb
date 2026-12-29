@@ -99,7 +99,10 @@
     </div>
 
     <p v-if="error" class="message error" role="alert">{{ error }}</p>
-    <p v-else-if="sent" class="message success" role="status">{{ sentLabel }}</p>
+    <p v-else-if="sent" class="message success" role="status">
+      {{ sentLabel }}
+      <a v-if="sentHref" :href="sentHref" target="_blank" rel="noopener noreferrer">{{ sentLinkLabel }}</a>
+    </p>
   </form>
 </template>
 
@@ -145,6 +148,9 @@ const props = defineProps<{
   attachmentErrors?: Record<string, string>
   submitLabel: string
   sentLabel: string
+  /** The issue the message became, once it is filed. */
+  sentHref?: string
+  sentLinkLabel?: string
   githubLabel?: string
   /** `owner/repo`; when set, a prefilled GitHub issue link is offered too. */
   githubRepo?: string

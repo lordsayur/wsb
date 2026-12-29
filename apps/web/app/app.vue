@@ -9,7 +9,7 @@
        cannot prompt. Dismissal is remembered on the device. -->
   <ClientOnly>
     <InstallPrompt
-      :show="install.showBanner.value"
+      :show="install.showBanner.value && !guideRunning"
       :message="t('install.message')"
       :action-label="t('install.action')"
       :dismiss-label="t('install.notNow')"
@@ -30,11 +30,14 @@
 // specs/web/spec.md — link previews: absolute Open Graph/Twitter metadata.
 import InstallPrompt from '~/components/molecules/InstallPrompt.vue'
 import InstallHelp from '~/components/molecules/InstallHelp.vue'
+import { useGuideRunning } from '~/composables/useGuide'
 import { providePwaInstall } from '~/composables/usePwaInstall'
 
 const { t, locale, localeProperties } = useI18n()
 // One shared install state for the banner here and the menu entries below it.
 const install = providePwaInstall()
+// The nudge waits while a guide points at the page.
+const guideRunning = useGuideRunning()
 const origin = useRequestURL().origin
 const { theme, primary } = useTheme()
 const { handMode } = useSettings()

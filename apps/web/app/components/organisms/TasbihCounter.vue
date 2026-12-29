@@ -38,6 +38,7 @@
     <button
       type="button"
       class="device-button reset"
+      data-guide="tasbih-reset"
       :aria-label="resetLabel"
       :title="resetLabel"
       @click.stop="emit('reset')"

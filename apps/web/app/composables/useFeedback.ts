@@ -1,6 +1,6 @@
 // specs/feedback/spec.md — posts to the app's own route; the server files the
 // GitHub issue. The reader is never sent to GitHub unless they choose to.
-import type { FeedbackInput } from '@wsb/data/feedback'
+import type { FeedbackInput, FeedbackItem } from '@wsb/data/feedback'
 import { shrinkImage } from '~/utils/imageResize'
 import { CHANGELOG } from '~/utils/changelog'
 
@@ -50,6 +50,8 @@ export function useFeedback() {
   const config = useRuntimeConfig().public
   const busy = ref(false)
   const sent = ref(false)
+  /** The issue the last message became; empty when none was filed. */
+  const sentUrl = ref('')
   const error = ref('')
 
   /**
@@ -81,6 +83,7 @@ export function useFeedback() {
       })
       if (result.ok) {
         sent.value = true
+        sentUrl.value = result.url ?? ''
         return true
       }
       error.value = result.error ?? 'failed'
@@ -97,6 +100,7 @@ export function useFeedback() {
   return {
     busy,
     sent,
+    sentUrl,
     error,
     send,
     page,
@@ -104,4 +108,22 @@ export function useFeedback() {
     locale,
     repo: (config.feedbackRepo as string) || '',
   }
+}
+
+/** The messages already filed, read when they are first asked for. */
+export function useFeedbackList() {
+  const items = ref<FeedbackItem[]>([])
+  const state = ref<'loading' | 'ready' | 'failed'>('loading')
+
+  async function load() {
+    state.value = 'loading'
+    try {
+      items.value = (await $fetch<{ items: FeedbackItem[] }>('/api/feedback')).items
+      state.value = 'ready'
+    } catch {
+      state.value = 'failed'
+    }
+  }
+
+  return { items, state, load }
 }

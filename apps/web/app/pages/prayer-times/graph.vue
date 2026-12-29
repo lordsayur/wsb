@@ -4,12 +4,14 @@ import { useI18n } from 'vue-i18n'
 import PrayerTrendChart from '~/components/organisms/PrayerTrendChart.vue'
 import RangeSelector from '~/components/molecules/RangeSelector.vue'
 import PageTabs from '~/components/molecules/PageTabs.vue'
+import GuideButton from '~/components/atoms/GuideButton.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import SourceNote from '~/components/molecules/SourceNote.vue'
 import { DEFAULT_DISTRICT, type ChartRange } from '@wsb/core'
 import { MORA_PAGE_URL } from '@wsb/data/mora'
 import { usePrayerChart } from '~/composables/usePrayerChart'
 import { useDistrict } from '~/composables/usePrayerTimes'
+import { useGuide } from '~/composables/useGuide'
 import { useSettings } from '~/composables/useSettings'
 import { parseDate, parseDistrict, parseRange, queryValue } from '~/utils/query'
 
@@ -120,6 +122,8 @@ function selectTab(id: string) {
   })
 }
 
+const { start: startGuide } = useGuide('graph', { ready: () => state.value === 'ready' })
+
 useSeoMeta({
   title: () => t('prayerTimes.graphTitle'),
   description: () => t('chart.label'),
@@ -132,6 +136,7 @@ useSeoMeta({
       <PageHeader
         :title="t('prayerTimes.title')"
       >
+        <template #actions><GuideButton @click="startGuide" /></template>
         <PageTabs
           :label="t('prayerTimes.tabs.label')"
           :tabs="tabs"
@@ -174,6 +179,7 @@ useSeoMeta({
 
       <footer class="controls">
         <RangeSelector
+          data-guide="graph-range"
           :label="t('chart.range.label')"
           :value="range"
           :options="rangeOptions"

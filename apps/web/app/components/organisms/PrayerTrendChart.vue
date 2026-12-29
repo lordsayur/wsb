@@ -11,7 +11,9 @@
       <p v-if="offlineText" class="state offline">{{ offlineText }}</p>
 
       <div
+        v-if="prayerOptions.length || hasOutliers"
         class="legend"
+        data-guide="graph-prayers"
         role="group"
         :aria-label="filterLabel"
         @keydown="onGroupKeydown"
@@ -59,6 +61,14 @@
         </div>
 
         <div class="plot">
+          <span
+            v-if="band && bandLabel"
+            class="band-label"
+            :style="{ insetInlineStart: `${percentX(band.from)}%` }"
+            aria-hidden="true"
+          >
+            {{ bandLabel }}
+          </span>
           <svg
             class="chart"
             viewBox="0 0 100 100"
@@ -66,6 +76,14 @@
             role="img"
             :aria-label="chartLabel"
           >
+            <rect
+              v-if="band"
+              class="band"
+              :x="percentX(band.from)"
+              :width="percentX(band.to) - percentX(band.from)"
+              y="0"
+              height="100"
+            />
             <line
               v-for="tick in yTicks"
               :key="`y${tick.value}`"
@@ -86,6 +104,23 @@
               y2="100"
               vector-effect="non-scaling-stroke"
             />
+            <g v-if="gap" class="gap">
+              <rect
+                x="0"
+                width="100"
+                :y="percentY(gap.to)"
+                :height="percentY(gap.from) - percentY(gap.to)"
+              />
+              <line
+                v-for="edge in [gap.from, gap.to]"
+                :key="edge"
+                x1="0"
+                x2="100"
+                :y1="percentY(edge)"
+                :y2="percentY(edge)"
+                vector-effect="non-scaling-stroke"
+              />
+            </g>
             <path
               v-for="line in series"
               :key="line.prayer"
@@ -178,7 +213,14 @@ const props = withDefaults(
     axis?: { min: number; max: number; step: number }
     yTicks?: { value: number; label: string }[]
     xTicks?: { index: number; label: string }[]
+    /** The entries to filter by; none hides the chips. */
     prayerOptions?: ChartPrayerOption[]
+    /** Days to shade, by index, both ends included. */
+    band?: { from: number; to: number }
+    /** Names the shaded days, inside their top edge. */
+    bandLabel?: string
+    /** A break in the y axis, drawn across the plot between two values. */
+    gap?: { from: number; to: number }
     visible?: PrayerName[]
     filterLabel?: string
     chartLabel?: string
@@ -202,6 +244,9 @@ const props = withDefaults(
     yTicks: () => [],
     xTicks: () => [],
     prayerOptions: () => [],
+    band: undefined,
+    bandLabel: '',
+    gap: undefined,
     visible: () => [],
     filterLabel: 'Entries',
     chartLabel: 'Prayer times',
@@ -377,6 +422,28 @@ const points = computed(() =>
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+.chart .band {
+  fill: color-mix(in srgb, var(--primary) 28%, transparent);
+}
+.band-label {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  overflow: hidden;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  color: var(--fg);
+}
+.chart .gap rect {
+  fill: var(--surface);
+}
+.chart .gap line {
+  stroke: var(--muted);
+  stroke-dasharray: 3 4;
 }
 .chart .grid {
   stroke: var(--border);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   axisTicks,
+  joinedAxis,
   minuteAxis,
   sampleIndices,
   scaleX,
@@ -48,5 +49,17 @@ describe('seriesPath', () => {
   it('breaks the line at missing days', () => {
     const path = seriesPath([10, null, 20], 3, 100, 100, 0, 20)
     expect(path).toBe('M0.0 50.0M100.0 0.0')
+  })
+})
+
+describe('joinedAxis', () => {
+  it('leaves out the hours between two bands and keeps the real tick times', () => {
+    const { axis, skip, gap, ticks } = joinedAxis([291, 317], [1084, 1114])
+    expect(ticks.map((tick) => tick.minutes)).toEqual([270, 300, 330, 1050, 1080, 1110, 1140])
+    // 05:30 and 17:30 stand 20 minutes apart instead of 12 hours.
+    expect(gap).toEqual({ from: 330, to: 350 })
+    expect(skip).toBe(700)
+    expect(axis).toMatchObject({ min: 270, max: 440 })
+    expect(ticks.at(-1)!.value).toBe(axis.max)
   })
 })

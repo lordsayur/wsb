@@ -8,6 +8,8 @@ import {
   ayahAudioUrl,
 } from '@wsb/data/quran/audio'
 import AyahReader from '~/components/organisms/AyahReader.vue'
+import { useGuide } from '~/composables/useGuide'
+import GuideButton from '~/components/atoms/GuideButton.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import AyahSetup from '~/components/organisms/AyahSetup.vue'
 import PageShell from '~/components/atoms/PageShell.vue'
@@ -116,6 +118,8 @@ const countLabel = computed(() =>
   }),
 )
 
+const { start: startGuide } = useGuide('quran', { ready: () => phase.value === 'setup' })
+
 useSeoMeta({
   title: () => t('ayat.title'),
   description: () => t('ayat.intro'),
@@ -127,7 +131,9 @@ useSeoMeta({
     <PageHeader
       :title="t('ayat.title')"
       :intro="phase === 'setup' ? t('ayat.intro') : ''"
-    />
+    >
+      <template v-if="phase === 'setup'" #actions><GuideButton @click="startGuide" /></template>
+    </PageHeader>
 
     <AyahSetup
       v-if="phase === 'setup'"

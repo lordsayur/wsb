@@ -22,6 +22,8 @@ GitHub issue so it is tracked where the work happens.
 - **Attachment** — one screenshot the sender attaches, at most three per
   message. It lives in the public `feedback` storage bucket and is embedded in
   the issue.
+- **Status** — what became of a message: **open**, **done** (completed) or **closed**
+  (not planned, or a duplicate).
 - **Section** — one labelled part of a message (what happened, expected, steps,
   …). The sender writes plain text in one field per section and never writes
   Markdown; the issue body is composed from the filled sections.
@@ -88,6 +90,21 @@ GitHub issue so it is tracked where the work happens.
 - A GitHub rejection is reported as a failure to the sender (`502`) and logged
   server-side; it is never silently swallowed.
 
+### Submitted messages
+
+- `/feedback` has two tabs, **Send** and **Submitted**. Moving between them keeps a
+  half-written message.
+- **Submitted** lists the newest 30 messages sent with the form, newest first: title,
+  kind, date and status. Each opens its issue on GitHub, where the message and its
+  replies are, and a link opens them all there.
+- Only app feedback is listed, known by the source line on the issue. Other issues and
+  pull requests are not. The body, images and GitHub names are not shown in the app.
+- A title appears without review. A maintainer hides one with the `invalid` label, or by
+  deleting the issue.
+- The server reads GitHub and keeps the answer for five minutes. A failure is said to be
+  one, with **Try again**; it is never shown as an empty list.
+- After sending, the thank-you message links to the new issue.
+
 ### Storage
 
 - The `feedback` bucket is public for reads (an issue must render the image)
@@ -103,7 +120,6 @@ GitHub issue so it is tracked where the work happens.
 
 - The footer menu has a **Feedback** entry, and it carries the page the reader
   came from as `?from=`; that path is stamped onto the issue as `Page`.
-- `/about` links to `/feedback` and `/privacy`.
 
 ## Invariants
 
@@ -130,7 +146,10 @@ GitHub issue so it is tracked where the work happens.
 - [ ] The form has no contact field, and a contact sent anyway never reaches the
       issue.
 - [ ] The form's GitHub link encodes the same title and body as the issue.
-- [ ] `/feedback` is reachable from the footer menu and from `/about`.
+- [ ] `/feedback` is reachable from the menu on every page.
+- [ ] Submitted lists app feedback alone, without hidden messages, and each opens its
+      issue.
+- [ ] When GitHub cannot be read the tab says so and offers a retry.
 - [ ] A picked screenshot uploads and appears as a removable thumbnail before
       the message is submitted.
 - [ ] The filed issue embeds each attachment as a Markdown image, in pick order,
@@ -152,6 +171,8 @@ GitHub issue so it is tracked where the work happens.
 - `TEMPLATE_SECTIONS`, `composeBody(sections)`, `meaningfulLength(body)`.
 - `issueContent(feedback, { repo }): { title, body, labels }`.
 - `issueLink(feedback, { repo }): string`.
+- `feedbackList(issues): FeedbackItem[]`, `feedbackIssuesUrl(repo): string`.
+- `GET /api/feedback` → `{ ok, items }`.
 - `POST /api/feedback` → `{ ok, filed?, url?, error? }`.
 - `POST /api/feedback/upload` → `{ ok, url?, error? }`.
 
@@ -172,3 +193,4 @@ GitHub issue so it is tracked where the work happens.
   and a per-kind hint; the issue body is composed from the filled fields, so the
   sender never writes Markdown.
 - 2026-12-28 — remove the contact field and say that messages are public.
+- 2026-12-29 — list the submitted messages with their status.

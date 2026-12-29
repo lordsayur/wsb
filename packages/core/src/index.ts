@@ -698,6 +698,18 @@ export function formatShortDate(date: string, locale: string): string {
   return locale === 'ms-Arab' ? toJawi(text) : text
 }
 
+/** Formats an ISO date as short weekday, day, short month and year, for lists. */
+export function formatCompactDate(date: string, locale: string): string {
+  const text = new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+  return locale === 'ms-Arab' ? toJawi(text) : text
+}
+
 /** Formats the day of the month alone, for compact table rows. */
 export function formatDayNumber(date: string, locale: string): string {
   const text = new Intl.DateTimeFormat(intlLocale(locale), {
@@ -825,3 +837,4 @@ export function createPrayerTimes(
 
 export * from './quran.ts'
 export * from './calendar.ts'
+export * from './fasting.ts'

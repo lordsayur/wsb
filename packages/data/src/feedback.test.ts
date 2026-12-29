@@ -5,6 +5,8 @@ import {
   FEEDBACK_KINDS,
   TEMPLATE_SECTIONS,
   composeBody,
+  feedbackIssuesUrl,
+  feedbackList,
   isAttachmentUrl,
   issueContent,
   issueLink,
@@ -277,5 +279,63 @@ describe('sections', () => {
     const body = composeBody([{ heading: 'What happened', text: 'Asar 15:10.' }])
     expect(meaningfulLength(body)).toBeGreaterThanOrEqual(BODY_MIN)
     expect(validateFeedback({ ...valid, body }, '').ok).toBe(true)
+  })
+})
+
+describe('feedbackList', () => {
+  const issue = (extra: Record<string, unknown> = {}, kind: FeedbackInput['kind'] = 'bug') => ({
+    ...issueContent({ ...valid, kind }, { repo: 'lordsayur/wsb' }),
+    labels: [],
+    state: 'open',
+    state_reason: null,
+    created_at: '2026-12-27T16:57:50Z',
+    html_url: 'https://github.com/lordsayur/wsb/issues/5',
+    ...extra,
+  })
+
+  it('reads back what the form filed', () => {
+    expect(feedbackList([issue()])).toEqual([{
+      title: valid.title,
+      kind: 'bug',
+      status: 'open',
+      createdAt: '2026-12-27T16:57:50Z',
+      url: 'https://github.com/lordsayur/wsb/issues/5',
+    }])
+    expect(FEEDBACK_KINDS.map((kind) => feedbackList([issue({}, kind)])[0]?.kind))
+      .toEqual([...FEEDBACK_KINDS])
+  })
+
+  it('tells done from closed', () => {
+    const status = (state_reason: string | null) =>
+      feedbackList([issue({ state: 'closed', state_reason })])[0]?.status
+    expect(['completed', 'not_planned', 'duplicate', null].map(status))
+      .toEqual(['done', 'closed', 'closed', 'closed'])
+  })
+
+  it('is not misled by the message, nor by Windows line ends', () => {
+    const body = issue().body.replace('Asar shows', '- Kind: Suggestion\nAsar shows')
+    expect(feedbackList([issue({ body })])[0]?.kind).toBe('bug')
+    expect(feedbackList([issue({ body: body.replaceAll('\n', '\r\n') })])[0]?.kind).toBe('bug')
+  })
+
+  it('leaves out other issues, pull requests and hidden messages', () => {
+    expect(feedbackList([
+      issue({ body: 'A maintainer issue' }),
+      issue({ body: null }),
+      issue({ pull_request: {} }),
+      issue({ labels: [{ name: 'invalid' }] }),
+      issue({ html_url: 'javascript:alert(1)' }),
+      issue({ created_at: 'soon' }),
+      null,
+      'x',
+    ])).toEqual([])
+    for (const bad of [null, {}, { message: 'rate limited' }]) expect(feedbackList(bad)).toEqual([])
+  })
+
+  it('stops at thirty, and links to the rest', () => {
+    expect(feedbackList(Array.from({ length: 40 }, () => issue()))).toHaveLength(30)
+    const url = new URL(feedbackIssuesUrl('lordsayur/wsb'))
+    expect(url.pathname).toBe('/lordsayur/wsb/issues')
+    expect(url.searchParams.get('q')).toContain('"web feedback form"')
   })
 })

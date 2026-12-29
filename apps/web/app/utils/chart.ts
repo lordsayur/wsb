@@ -28,6 +28,40 @@ export function axisTicks(min: number, max: number, step: number): number[] {
   return ticks
 }
 
+/** Room left for the break between two bands of a joined axis, in minutes. */
+const BREAK_MINUTES = 20
+
+/**
+ * One axis for two bands of the day with the empty hours between them left out.
+ * Values of the later band are drawn `skip` minutes lower than they are; ticks
+ * keep their real time in `minutes`.
+ */
+export function joinedAxis(
+  early: readonly number[],
+  late: readonly number[],
+): {
+  axis: { min: number; max: number; step: number }
+  skip: number
+  gap: { from: number; to: number }
+  ticks: { value: number; minutes: number }[]
+} {
+  const low = minuteAxis(early)
+  const high = minuteAxis(late)
+  const skip = Math.max(0, high.min - low.max - BREAK_MINUTES)
+  return {
+    axis: { min: low.min, max: high.max - skip, step: low.step },
+    skip,
+    gap: { from: low.max, to: high.min - skip },
+    ticks: [
+      ...axisTicks(low.min, low.max, low.step).map((value) => ({ value, minutes: value })),
+      ...axisTicks(high.min, high.max, high.step).map((minutes) => ({
+        value: minutes - skip,
+        minutes,
+      })),
+    ],
+  }
+}
+
 /** Reduces a list to at most `count` evenly spaced indices, always including the ends. */
 export function sampleIndices(length: number, count: number): number[] {
   if (length <= count) return Array.from({ length }, (_, index) => index)

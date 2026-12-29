@@ -1,0 +1,77 @@
+/* specs/web/spec.md — the guide's box: driver.js in this app's own tokens. */
+.driver-popover.guide-box {
+  box-sizing: border-box;
+  inline-size: min(20rem, calc(100vw - 2 * var(--space-5)));
+  max-inline-size: none;
+  min-inline-size: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: inherit;
+}
+.guide-box .driver-popover-title {
+  font: inherit;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  text-align: start;
+}
+.guide-box .driver-popover-footer {
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+.guide-box .driver-popover-navigation-btns {
+  gap: var(--space-3);
+}
+.guide-box .driver-popover-navigation-btns button + button {
+  margin: 0;
+}
+.guide-box .driver-popover-footer button {
+  box-sizing: border-box;
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.guide-box .driver-popover-footer button[hidden] {
+  display: none !important;
+}
+.guide-box .driver-popover-footer .driver-popover-close-btn {
+  padding-inline: 0;
+  border-color: transparent;
+  color: var(--muted);
+}
+.guide-box .driver-popover-footer .driver-popover-next-btn {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+.guide-box .driver-popover-footer button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.guide-box .driver-popover-arrow {
+  border-color: var(--surface);
+}
+.guide-box .driver-popover-arrow-side-left {
+  border-color: transparent transparent transparent var(--surface);
+}
+.guide-box .driver-popover-arrow-side-right {
+  border-color: transparent var(--surface) transparent transparent;
+}
+.guide-box .driver-popover-arrow-side-top {
+  border-color: var(--surface) transparent transparent;
+}
+.guide-box .driver-popover-arrow-side-bottom {
+  border-color: transparent transparent var(--surface);
+}

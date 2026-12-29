@@ -221,3 +221,59 @@ export function issueLink(
   if (labels.length > 0) query.set('labels', labels.join(','))
   return `https://github.com/${options.repo}/issues/new?${query.toString()}`
 }
+
+/** What became of a message. */
+export type FeedbackStatus = 'open' | 'done' | 'closed'
+
+/** One submitted message as the app lists it; the rest is read on GitHub. */
+export interface FeedbackItem {
+  title: string
+  kind: FeedbackKind
+  status: FeedbackStatus
+  /** ISO instant it was filed. */
+  createdAt: string
+  url: string
+}
+
+export const FEEDBACK_LIST_MAX = 30
+/** A maintainer hides a message from the app with this issue label. */
+export const HIDDEN_LABEL = 'invalid'
+/** The last context line `issueContent` writes; it tells app feedback apart. */
+const SOURCE_LINE = /^- Source: \S+ web feedback form\s*$/m
+
+/**
+ * The app's own feedback among GitHub's issues, in the order given. Anything
+ * else, hidden or unreadable is left out.
+ */
+export function feedbackList(issues: unknown): FeedbackItem[] {
+  if (!Array.isArray(issues)) return []
+  return issues
+    .flatMap((issue: Record<string, unknown> | null): FeedbackItem[] => {
+      if (!issue || typeof issue !== 'object' || issue.pull_request) return []
+      const { title, body, html_url: url, created_at: createdAt, labels } = issue
+      if (typeof title !== 'string' || typeof body !== 'string' || !SOURCE_LINE.test(body)) return []
+      if (typeof url !== 'string' || !url.startsWith('https://github.com/')) return []
+      if (typeof createdAt !== 'string' || Number.isNaN(Date.parse(createdAt))) return []
+      if (
+        Array.isArray(labels) &&
+        labels.some((label) => label === HIDDEN_LABEL || label?.name === HIDDEN_LABEL)
+      ) return []
+      // The last one: the sender's own words come before the context lines.
+      const kindLabel = [...body.matchAll(/^- Kind: (.+?)\s*$/gm)].at(-1)?.[1]
+      return [{
+        title: title.trim().slice(0, TITLE_MAX),
+        kind: FEEDBACK_KINDS.find((kind) => KIND_LABELS[kind] === kindLabel) ?? 'other',
+        status:
+          issue.state !== 'closed' ? 'open' : issue.state_reason === 'completed' ? 'done' : 'closed',
+        createdAt,
+        url,
+      }]
+    })
+    .slice(0, FEEDBACK_LIST_MAX)
+}
+
+/** The same list on GitHub, in full. */
+export function feedbackIssuesUrl(repo: string): string {
+  const q = `is:issue "web feedback form" in:body -label:${HIDDEN_LABEL}`
+  return `https://github.com/${repo}/issues?${new URLSearchParams({ q })}`
+}

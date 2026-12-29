@@ -18,10 +18,11 @@ export default defineNuxtConfig({
     // specs/web/spec.md — Nuxt prefetches every layout, so each deck page also
     // idled-in the admin layout and, through it, `supabase-js` (about 200 KB).
     // Only the admin needs that; it loads when an admin opens it.
+    // The guides' library waits the same way, for a guide to start.
     "build:manifest": (manifest) => {
       for (const [key, file] of Object.entries(manifest)) {
         const text = `${key} ${file.src ?? ""} ${file.file ?? ""} ${file.name ?? ""}`;
-        if (/admin|supabase/i.test(text)) {
+        if (/admin|supabase|guideTour|driver\.js/i.test(text)) {
           file.prefetch = false;
           file.preload = false;
         }
@@ -150,6 +151,8 @@ export default defineNuxtConfig({
     },
   },
   vite: {
+    // Loaded only when a guide starts; found late, it would reload the dev page.
+    optimizeDeps: { include: ["driver.js"] },
     plugins: [
       {
         // Dev only. The tunnel's CDN caches `*.css` by extension for hours, but

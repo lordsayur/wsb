@@ -79,6 +79,16 @@ Hijri month. Seen, the next month starts the following day; not seen, the month
 completes 30 days. An **Admin** records the official announcement for Ramadan,
 Syawal and Zulhijjah; until then those dates are **tentative**.
 
+## Missed fast
+
+A fast of Ramadan the reader did not keep and has to repay (qadha), counted under
+the Hijri year of that Ramadan.
+
+## Repayment
+
+One day of fasting that repays one missed fast of a chosen Hijri year. It is
+**planned** until the reader confirms it, then **repaid**.
+
 ## Published start
 
 The first day of a Hijri month as printed in the Taqwim, before any moon sighting.

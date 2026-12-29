@@ -142,10 +142,12 @@ const items = computed(() => [
   { to: '/', icon: 'lucide:house', label: t('action.home') },
   { to: '/prayer-times', icon: 'lucide:chart-line', label: t('action.prayerTimes') },
   { to: '/important-dates', icon: 'lucide:calendar-days', label: t('action.importantDates') },
+  { to: '/missed-fasts', icon: 'lucide:calendar-check', label: t('action.missedFasts') },
   { to: '/notifications', icon: 'lucide:bell', label: t('action.notifications') },
   { to: '/tasbih', icon: 'lucide:circle-dot-dashed', label: t('action.tasbih') },
   { to: '/quran-verse-challenge', icon: 'lucide:book-open', label: t('action.ayat') },
   { to: '/download', icon: 'lucide:download', label: t('action.downloads') },
+  { to: '/help', icon: 'lucide:circle-question-mark', label: t('action.help') },
   { to: '/about', icon: 'lucide:info', label: t('action.about') },
   { to: '/feedback', icon: 'lucide:message-square', label: t('action.feedback') },
 ])

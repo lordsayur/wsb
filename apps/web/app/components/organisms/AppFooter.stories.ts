@@ -54,7 +54,9 @@ const meta: Meta<typeof AppFooter> = {
     showInstall: true,
     prayerTimesLabel: 'Waktu sembahyang',
     importantDatesLabel: 'Hari istimewa',
+    missedFastsLabel: 'Qadha puasa',
     notificationsLabel: 'Notifikasi',
+    helpLabel: 'Bantuan',
     aboutLabel: 'Perihal',
     feedbackLabel: 'Maklum balas',
     unreadLabel: 'Ada notifikasi belum dibaca',
@@ -83,6 +85,8 @@ const meta: Meta<typeof AppFooter> = {
     onInstall: fn(),
     onPrayerTimes: fn(),
     onImportantDates: fn(),
+    onMissedFasts: fn(),
+    onHelp: fn(),
     onNotifications: fn(),
     onAbout: fn(),
     onFeedback: fn(),
@@ -324,6 +328,24 @@ export const OpenImportantDates: Story = {
   },
 }
 
+export const OpenMissedFasts: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Qadha puasa' }))
+    await expect(args.onMissedFasts).toHaveBeenCalledTimes(1)
+  },
+}
+
+export const OpenHelp: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Bantuan' }))
+    await expect(args.onHelp).toHaveBeenCalledTimes(1)
+  },
+}
+
 export const KeyboardArrowOpensMenu: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -338,6 +360,10 @@ export const KeyboardArrowOpensMenu: Story = {
     await userEvent.keyboard('{ArrowDown}')
     await expect(
       canvas.getByRole('menuitem', { name: 'Hari istimewa' }),
+    ).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect(
+      canvas.getByRole('menuitem', { name: 'Qadha puasa' }),
     ).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
     await expect(

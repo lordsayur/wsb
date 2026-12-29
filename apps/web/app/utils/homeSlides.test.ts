@@ -5,8 +5,8 @@ import {
   homeSlideFromPath,
   homeSlideIndex,
   homeSlidePath,
+  insideSummaryPage,
   isHomeSlide,
-  onSummaryDates,
   resolveHomeSlide,
   settleSide,
   slidePlace,
@@ -14,6 +14,7 @@ import {
   springAt,
   stepHomeSlide,
   summaryKeyScroll,
+  summaryPageAt,
 } from './homeSlides'
 
 // specs/web/spec.md — home slides are separate routes in a looping order.
@@ -100,11 +101,11 @@ describe('homeSlides', () => {
 
 describe("the summary's looping pages", () => {
   // Page two is 1,000 tall here: it starts at 700 and its foot shows at 1,000.
-  const at = (top: number, end = 1_700) => ({ top, height: 700, end })
+  const at = (top: number, end = 1_700) => ({ top, height: 700, starts: [0, 700, end] })
 
   it('knows which page has the screen, the double of page one included', () => {
-    expect([0, 340, 360, 1_000, 1_340, 1_360, 1_700].map((top) => onSummaryDates(at(top))))
-      .toEqual([false, false, true, true, true, false, false])
+    expect([0, 340, 360, 1_000, 1_340, 1_360, 1_700].map((top) => summaryPageAt(at(top))))
+      .toEqual([0, 0, 1, 1, 1, 0, 0])
   })
 
   it('turns between the two pages', () => {
@@ -124,6 +125,24 @@ describe("the summary's looping pages", () => {
     expect(summaryKeyScroll('ArrowDown', at(1_000))).toBe(1_700)
     expect(summaryKeyScroll('ArrowDown', at(700, 1_400))).toBe(1_400)
     expect(summaryKeyScroll('ArrowUp', at(0))).toBe(700)
+  })
+
+  it('takes a third page between them, one step at a time', () => {
+    // Page two is one screen (700), page three 1,000 tall (1,400), double at 2,400.
+    const three = (top: number) => ({ top, height: 700, starts: [0, 700, 1_400, 2_400] })
+    expect([0, 700, 1_400, 1_700, 2_400].map((top) => summaryPageAt(three(top))))
+      .toEqual([0, 1, 2, 2, 0])
+    expect([0, 700, 1_700].map((top) => summaryKeyScroll('PageDown', three(top))))
+      .toEqual([700, 1_400, 2_400])
+    expect([0, 700, 1_400].map((top) => summaryKeyScroll('PageUp', three(top))))
+      .toEqual([1_400, 0, 700])
+  })
+
+  it('leaves the wheel to the browser only inside a long page', () => {
+    expect([0, 700, 850, 1_000].map((top) => insideSummaryPage(at(top), true)))
+      .toEqual([false, true, true, false])
+    expect([0, 700, 850, 1_000].map((top) => insideSummaryPage(at(top), false)))
+      .toEqual([false, false, true, true])
   })
 
   it('leaves other keys alone', () => {

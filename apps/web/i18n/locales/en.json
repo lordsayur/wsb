@@ -41,7 +41,9 @@
     "feedback": "Feedback",
     "home": "Home",
     "install": "Install app",
-    "importantDates": "Special days"
+    "importantDates": "Special days",
+    "missedFasts": "Missed fasts",
+    "help": "Help"
   },
   "source": {
     "label": "Data source",
@@ -418,7 +420,8 @@
     "notAddress": "No IP address and no full URL.",
     "retention": "Retention",
     "retentionBody": "Raw events are kept for 90 days. After that only the daily totals remain.",
-    "session": "Sessions are counted with a temporary identifier in the tab; it disappears when the tab closes."
+    "session": "Sessions are counted with a temporary identifier in the tab; it disappears when the tab closes.",
+    "notFasting": "No fasting records. Missed fasts and planned days stay on your device."
   },
   "prayerTimes": {
     "title": "Prayer times",
@@ -468,12 +471,7 @@
     "betaNote": "This build is a beta. The stable release will be {version}.",
     "links": "About links",
     "changelog": "Change history",
-    "notifications": "Notifications",
-    "platforms": "Other platforms",
-    "privacy": "Privacy",
-    "builtWith": "Built with",
-    "builtWithBody": "Nuxt, one TypeScript core and Supabase. Data source: Department of Religious Affairs (KHEU).",
-    "feedback": "Feedback"
+    "privacy": "Privacy"
   },
   "changelog": {
     "title": "Change history",
@@ -505,7 +503,7 @@
       "Could not file the issue": "The feedback could not be sent. Please try again."
     },
     "privacyLink": "Privacy",
-    "privacyNote": "No IP address is stored. Your message is posted publicly on GitHub.",
+    "privacyNote": "No IP address is stored. Your message is posted publicly on GitHub, and its title is listed under Submitted.",
     "attachment": {
       "attachmentLabel": "Screenshot (optional, up to 3)",
       "attachmentAlt": "Attachment",
@@ -531,6 +529,20 @@
       "proposal": "Proposal",
       "alternatives": "Alternatives",
       "message": "Message"
+    },
+    "tabs": {
+      "send": "Send",
+      "list": "Submitted"
+    },
+    "sentLink": "See it on GitHub",
+    "list": {
+      "empty": "No feedback yet.",
+      "failed": "The list could not be loaded.",
+      "open": "Open",
+      "done": "Done",
+      "closed": "Closed",
+      "onGithub": "Opens on GitHub",
+      "all": "See all on GitHub"
     }
   },
   "background": {
@@ -605,6 +617,157 @@
       "israMikraj": "Marks the Prophet's night journey.",
       "syawalFast": "Starts from this day. Any six days in Syawal, together or apart.",
       "istiwa": "At {time}, facing the sun is facing the qibla (Istiwa' A'zham)."
+    }
+  },
+  "fasting": {
+    "title": "Missed fasts",
+    "intro": "Count the Ramadan fasts you missed and plan the days to repay them.",
+    "year": "Ramadan {year}",
+    "balance": {
+      "label": "Your balance",
+      "left": "left to repay",
+      "days": "1 day to Ramadan | {days} days to Ramadan",
+      "repaid": "All repaid"
+    },
+    "years": {
+      "title": "Missed by year",
+      "empty": "Which Ramadan did you miss fasts in?",
+      "count": "Missed fasts, Ramadan {year}",
+      "fewer": "One fewer, Ramadan {year}",
+      "more": "One more, Ramadan {year}",
+      "add": "Add year",
+      "choose": "Year",
+      "remove": "Remove Ramadan {year}",
+      "archive": "Archive",
+      "archiveYear": "Archive Ramadan {year}",
+      "archived": "Archived ({count})",
+      "restore": "Restore",
+      "restoreYear": "Restore Ramadan {year}",
+      "repaid": "Repaid {count}",
+      "allArchived": "All years are archived.",
+      "left": "{count} left",
+      "addChosen": "Add"
+    },
+    "plan": {
+      "title": "Plan your days",
+      "forYear": "Repaying",
+      "hint": "Tap a day to plan it",
+      "toPlan": "{count} to plan",
+      "full": "All planned",
+      "nothing": "Add your missed fasts under Missed first.",
+      "prev": "Previous month",
+      "next": "Next month",
+      "today": "This month",
+      "list": "Your days",
+      "remove": "Clear {date}",
+      "status": {
+        "planned": "Planned",
+        "due": "Waiting for your answer",
+        "done": "Repaid",
+        "blocked": "Fasting is not allowed on this day. Choose another."
+      },
+      "all": "Show all ({count})",
+      "less": "Show less"
+    },
+    "ask": {
+      "title": "Did you fast?",
+      "today": "Did you fast today?",
+      "yes": "Yes",
+      "no": "No",
+      "freed": "This day is free again.",
+      "saved": "Saved",
+      "undo": "Undo"
+    },
+    "log": {
+      "title": "Days of Ramadan {year}",
+      "day": "Day {day} of Ramadan",
+      "hint": "Tap each day you missed",
+      "fasted": "Fasted",
+      "missed": "Missed",
+      "none": "Not logged",
+      "counts": "Fasted {fasted} · Missed {missed}",
+      "earlier": "Log earlier days",
+      "open": "Open missed fasts",
+      "undated": "Missed, date not known"
+    },
+    "storage": "Saved on this device only",
+    "saveFailed": "This could not be saved on your device, so it will be lost when you close the app. Check that your browser allows storage.",
+    "upcoming": "Upcoming repayments",
+    "first": {
+      "expected": "Ramadan {year} is expected to begin on {date}.",
+      "begins": "Ramadan {year} begins on {date}.",
+      "estimated": "This date is an estimate.",
+      "short": "Ramadan: {date}",
+      "tag": "Expected"
+    },
+    "times": {
+      "title": "Subuh and Maghrib",
+      "today": "Today",
+      "ramadan": "1 Ramadan",
+      "ends": "Times after {date} are not available yet.",
+      "gap": "The hours in between are left out.",
+      "band": "Ramadan"
+    },
+    "tabs": {
+      "missed": "Missed",
+      "plan": "Plan"
+    }
+  },
+  "guide": {
+    "show": "Show guide",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "skip": "Skip",
+    "steps": {
+      "home": {
+        "slides": "Swipe left or right for today's times and the week.",
+        "pages": "Swipe up, or tap here, for special days and more.",
+        "menu": "Settings and all the other pages are here."
+      },
+      "fasts": {
+        "balance": "This is how many fasts you still have to repay.",
+        "missed": "Start here. Add a Ramadan, then set how many fasts you missed. From Ramadan 1448 you can also tap the dates.",
+        "plan": "Then tap the days you will fast to repay them.",
+        "times": "See when Subuh and Maghrib fall, up to Ramadan.",
+        "home": "On each planned day, Home asks if you fasted. Answer Yes and it counts as repaid."
+      },
+      "table": {
+        "views": "See the month as a table or as a graph.",
+        "month": "Move to another month here."
+      },
+      "graph": {
+        "prayers": "Tap a prayer to show or hide it.",
+        "range": "Choose the period to show, then move back or forward."
+      },
+      "dates": {
+        "filter": "Choose which days to list, such as holidays or Islamic dates.",
+        "moon": "This date can still move by a day, depending on the moon sighting."
+      },
+      "tasbih": {
+        "count": "Tap anywhere on the page to count.",
+        "reset": "This starts again from zero. The minus key takes one away.",
+        "step": "You are alerted each time the count reaches a multiple of this number."
+      },
+      "quran": {
+        "scope": "Choose which part of the Quran the verse comes from.",
+        "start": "Start gives you a random verse. Reveal its surah and number when you want to check yourself."
+      }
+    }
+  },
+  "help": {
+    "title": "Help",
+    "intro": "Choose a page to see its guide again.",
+    "stuck": "Still stuck?",
+    "feedback": "Send us a message",
+    "about": {
+      "home": "Find your way around the app",
+      "fasts": "Count and plan your repayments",
+      "table": "Read a month of prayer times",
+      "graph": "Compare prayer times over a month or a year",
+      "dates": "Find holidays and Islamic dates",
+      "tasbih": "Count your zikir",
+      "quran": "Test yourself on a random verse"
     }
   }
 }

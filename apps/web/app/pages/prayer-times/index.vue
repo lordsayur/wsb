@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MonthSelector from '~/components/molecules/MonthSelector.vue'
+import GuideButton from '~/components/atoms/GuideButton.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import MonthPrayerTable from '~/components/organisms/MonthPrayerTable.vue'
 import PageTabs from '~/components/molecules/PageTabs.vue'
@@ -15,6 +16,7 @@ import {
 import { MORA_PAGE_URL } from '@wsb/data/mora'
 import { usePrayerMonth } from '~/composables/usePrayerMonth'
 import { useDistrict } from '~/composables/usePrayerTimes'
+import { useGuide } from '~/composables/useGuide'
 import { useSettings } from '~/composables/useSettings'
 import { parseDistrict, parseMonth, queryValue } from '~/utils/query'
 
@@ -104,6 +106,8 @@ const tableLabel = computed(() =>
   t('prayerTimes.tableLabel', { month: formatMonth(month.value, locale.value) }),
 )
 
+const { start: startGuide } = useGuide('table', { ready: () => state.value === 'ready' })
+
 useSeoMeta({
   title: () => t('prayerTimes.title'),
   description: () => t('prayerTimes.tableIntro'),
@@ -116,7 +120,9 @@ useSeoMeta({
       <PageHeader
         :title="t('prayerTimes.title')"
       >
+        <template #actions><GuideButton @click="startGuide" /></template>
         <PageTabs
+          data-guide="prayer-views"
           :label="t('prayerTimes.tabs.label')"
           :tabs="tabs"
           model-value="table"
@@ -146,6 +152,7 @@ useSeoMeta({
 
       <footer class="controls">
         <MonthSelector
+          data-guide="prayer-month"
           :label="t('month.label')"
           :title="monthTitle"
           :current="month === currentMonth"

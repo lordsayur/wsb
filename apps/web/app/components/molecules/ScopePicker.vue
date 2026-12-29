@@ -2,7 +2,7 @@
   <div class="scope-picker">
     <div class="field">
       <span class="label">{{ scopeLabel }}</span>
-      <div class="modes" role="group" :aria-label="scopeLabel">
+      <div class="modes" data-guide="quran-scope" role="group" :aria-label="scopeLabel">
         <button
           v-for="mode in modes"
           :key="mode.kind"
@@ -54,7 +54,7 @@
       <p v-if="sura" class="chosen">{{ surahDisplay(sura, locale) }}</p>
     </div>
 
-    <button type="button" class="start" :disabled="disabled" @click="emit('start')">
+    <button type="button" class="start" data-guide="quran-start" :disabled="disabled" @click="emit('start')">
       {{ startLabel }}
     </button>
     <p v-if="disabled" class="reason" role="status">{{ emptyReason }}</p>

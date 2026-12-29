@@ -13,7 +13,7 @@
       <p v-if="item.about" class="line">{{ item.about }}</p>
       <p v-if="item.daysOff" class="line strong">{{ item.daysOff }}</p>
       <ul v-if="item.tags.length" class="tags">
-        <li v-for="tag in item.tags" :key="tag.id" class="tag" :class="tag.id">
+        <li v-for="tag in item.tags" :key="tag.id" class="tag" :class="tag.id" :data-guide="tag.id === 'tentative' ? 'dates-moon' : undefined">
           {{ tag.label }}
         </li>
       </ul>

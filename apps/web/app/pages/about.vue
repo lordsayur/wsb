@@ -8,15 +8,12 @@ import { MORA_PAGE_URL } from '@wsb/data/mora'
 import { APP_VERSION, isBeta, stableVersion } from '~/utils/changelog'
 
 // specs/release/spec.md — /about: what this is, which version is running, and
-// where the version history and data live.
+// where the version history and data live. The rest is in the menu.
 const { t } = useI18n()
 
 const beta = isBeta()
 const links = [
   { to: '/changelog', label: t('about.changelog') },
-  { to: '/notifications', label: t('about.notifications') },
-  { to: '/download', label: t('about.platforms') },
-  { to: '/feedback', label: t('about.feedback') },
   { to: '/privacy', label: t('about.privacy') },
 ]
 
@@ -51,17 +48,11 @@ useSeoMeta({
       </NuxtLink>
     </nav>
 
-    <section class="section">
-      <h2 class="heading">{{ t('about.builtWith') }}</h2>
-      <p class="body">{{ t('about.builtWithBody') }}</p>
-    </section>
-
     <SourceNote
       :label="t('source.label')"
       :name="t('source.name')"
       :url="MORA_PAGE_URL"
     />
-
   </PageShell>
 </template>
 
@@ -92,19 +83,5 @@ useSeoMeta({
   font-size: 0.9rem;
   color: var(--fg);
   text-decoration: none;
-}
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.heading {
-  margin: 0;
-  font-size: 1rem;
-}
-.body {
-  margin: 0;
-  font-size: 0.9rem;
-  opacity: 0.8;
 }
 </style>

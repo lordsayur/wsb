@@ -44,7 +44,8 @@ pnpm raycast:store    # export a self-contained Raycast Store folder
 - TypeScript strict mode; `tsconfig.base.json` holds shared compiler options.
 - No new dependency if it can be avoided.
 - Every push bumps the app version and adds a changelog entry: run
-  `pnpm version:bump --note "..."` before committing. See
+  `pnpm version:bump --note "..."` before committing, with `--minor` when it adds
+  a feature. See
   `specs/release/spec.md`.
 
 ## Internationalization

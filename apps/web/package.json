@@ -1,6 +1,6 @@
 {
   "name": "web",
-  "version": "4.0.1",
+  "version": "4.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,6 +22,7 @@
     "@tresjs/core": "^5",
     "@wsb/core": "workspace:*",
     "@wsb/data": "workspace:*",
+    "driver.js": "1.14.0",
     "nuxt": "^4.6.2",
     "three": "^0.187.0",
     "vue": "^3.5.13"

@@ -2,6 +2,8 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatNumber } from '@wsb/core'
+import { useGuide } from '~/composables/useGuide'
+import GuideButton from '~/components/atoms/GuideButton.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import TasbihCounter from '~/components/organisms/TasbihCounter.vue'
 import {
@@ -134,6 +136,8 @@ watch([count, step], ([nextCount, nextStep]) => {
 
 onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
+const { start: startGuide } = useGuide('tasbih', { ready: () => true })
+
 useSeoMeta({
   title: () => t('tasbih.title'),
   description: () => t('tasbih.intro'),
@@ -147,9 +151,11 @@ useSeoMeta({
         class="head"
         :title="t('tasbih.title')"
         :intro="t('tasbih.intro')"
-      />
+      >
+        <template #actions><GuideButton @click="startGuide" /></template>
+      </PageHeader>
 
-      <div class="device-slot">
+      <div class="device-slot" data-guide="tasbih-count">
         <TasbihCounter
           :digits="digits"
           :beat="beat"
@@ -169,7 +175,7 @@ useSeoMeta({
       </p>
       <p class="hint">{{ t('tasbih.hint') }}</p>
 
-      <div class="milestone" @click.stop>
+      <div class="milestone" data-guide="tasbih-step" @click.stop>
         <label class="step">
           <span>{{ t('tasbih.stepLabel') }}</span>
           <input

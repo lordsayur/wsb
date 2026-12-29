@@ -103,38 +103,53 @@ export function springAt(from: number, to: number, speed: number, t: number): nu
   return to + (gap + (pace + SPRING * gap) * t) * Math.exp(-SPRING * t)
 }
 
-/** How far an arrow key scrolls page two, in px. */
+/** How far an arrow key scrolls a long page, in px. */
 const ARROW_SCROLL = 80
 
-/** The summary's scroller: `height` is one screen, `end` its last offset. */
+/**
+ * The summary's scroller. Its pages lie in a row: page one, the others (one
+ * screen or longer each), then page one's double, which makes the loop.
+ */
 export interface SummaryScroll {
   top: number
+  /** One screen. */
   height: number
-  end: number
+  /** Where each page begins, the double's own start last. */
+  starts: readonly number[]
 }
 
-/**
- * The summary's pages lie in a row: page one, page two (one screen or longer),
- * then page one's double, which makes the loop. True while page two has most of
- * the screen.
- */
-export function onSummaryDates({ top, height, end }: SummaryScroll): boolean {
-  return top > height / 2 && top < end - height / 2
+/** The page with most of the screen, counted from 0; the double is page one. */
+export function summaryPageAt({ top, height, starts }: SummaryScroll): number {
+  const index = starts.findLastIndex((start) => start < top + height / 2)
+  return index === starts.length - 1 ? 0 : Math.max(0, index)
+}
+
+/** Whether the browser may scroll on that way inside a page taller than the screen. */
+export function insideSummaryPage(scroll: SummaryScroll, down: boolean): boolean {
+  const { top, height, starts } = scroll
+  const page = summaryPageAt(scroll)
+  if (page === 0) return false
+  const first = starts[page]!
+  const last = starts[page + 1]! - height
+  return down ? top >= first - 1 && top < last - 1 : top > first + 1 && top <= last + 1
 }
 
 /**
  * Where a key takes the summary's pages: a scroll offset, or null for any other
- * key. A step up from page one gives page two's offset, reached from the double.
+ * key. A step up from page one gives the last page's offset, reached from the
+ * double.
  */
 export function summaryKeyScroll(key: string, scroll: SummaryScroll): number | null {
   const down = key === 'ArrowDown' || key === 'PageDown'
   if (!down && key !== 'ArrowUp' && key !== 'PageUp') return null
-  const { top, height, end } = scroll
-  if (!onSummaryDates(scroll)) return height
-  const last = end - height
-  if (down && top >= last - 1) return end
-  if (!down && top <= height + 1) return 0
+  const { top, height, starts } = scroll
+  const page = summaryPageAt(scroll)
+  if (page === 0) return (down ? starts[1] : starts.at(-2)) ?? 0
+  const first = starts[page]!
+  const last = starts[page + 1]! - height
+  if (down && top >= last - 1) return starts[page + 1]!
+  if (!down && top <= first + 1) return first - height
   // Half a page, so the lines behind the pattern band are never skipped.
   const step = key.startsWith('Page') ? height / 2 : ARROW_SCROLL
-  return Math.min(last, Math.max(height, down ? top + step : top - step))
+  return Math.min(last, Math.max(first, down ? top + step : top - step))
 }

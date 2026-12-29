@@ -107,6 +107,22 @@ export const Ready: Story = {
   },
 }
 
+export const BandWithoutFilter: Story = {
+  args: { prayerOptions: [], series: series.slice(0, 1), band: { from: 1, to: 2 }, period: '',
+    bandLabel: 'Ramadan', gap: { from: 480, to: 720 } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole('button')).toBeNull()
+    const band = canvasElement.querySelector('rect')!
+    await expect(band).toHaveAttribute('x', '50')
+    await expect(band).toHaveAttribute('width', '50')
+    await expect(within(canvasElement).getByText('Ramadan')).toBeVisible()
+    // The axis runs from 240 to 1,200: the break covers 50% to 75% of the height.
+    const gap = canvasElement.querySelector('.gap rect')!
+    await expect(gap).toHaveAttribute('y', '50')
+    await expect(gap).toHaveAttribute('height', '25')
+  },
+}
+
 export const Filtered: Story = {
   args: {
     series: [series[0]!],

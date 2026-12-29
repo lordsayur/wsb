@@ -1,14 +1,18 @@
 // specs/web/spec.md — icons are Nuxt Icon (Iconify) names. Storybook preloads
 // this list so stories render offline without the Nuxt runtime.
 export const ICONS = [
+  'lucide:archive',
   'lucide:arrow-left',
   'lucide:bell',
   'lucide:chart-line',
   'lucide:check',
+  'lucide:circle-question-mark',
   'lucide:clock',
   'lucide:copy',
   'lucide:book-open',
+  'lucide:calendar-check',
   'lucide:calendar-days',
+  'lucide:chevron-down',
   'lucide:chevron-left',
   'lucide:chevron-right',
   'lucide:circle-dot-dashed',

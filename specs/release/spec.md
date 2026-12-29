@@ -27,10 +27,11 @@ carries a new version and its own changelog entry.
 - The next stable release is **4.0.0**. Until it ships, builds are
   `4.0.0-beta.N`: the beta counter starts at 1 and increments once per push to
   `main`.
-- Once stable, the version is `4.0.0` and later pushes increment the patch by
-  default (`4.0.1`, `4.0.2`, …).
-- A push that changes behavior in a compatible way may bump the minor instead
-  (`4.1.0`); an incompatible change bumps the major (`5.0.0`).
+- Once stable, the version is `4.0.0`. A push of fixes and small changes
+  increments the patch, the default (`4.0.1`, `4.0.2`, …).
+- A push that adds a feature bumps the minor (`--minor`, `4.1.0`); an incompatible
+  change bumps the major (`--major`, `5.0.0`). When unreleased work grows into a
+  feature, its version is raised before it ships.
 - `--stable` drops the beta suffix without changing the core numbers
   (`4.0.0-beta.7` → `4.0.0`).
 
@@ -55,9 +56,8 @@ carries a new version and its own changelog entry.
 ### Where it is shown
 
 - `/about` shows the app version, the beta marker while the version is a
-  prerelease, links to the changelog, the notifications page, the other
-  platforms and the privacy page, credits the data source, and states what the
-  app is.
+  prerelease, links to the changelog and the privacy page, credits the data
+  source, and states what the app is.
 - `/changelog` renders every changelog entry, newest first, with the running
   version marked.
 

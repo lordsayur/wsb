@@ -9,7 +9,7 @@ import PageHeader from '~/components/organisms/PageHeader.vue'
 const { t } = useI18n()
 
 const collected = ['collectedPage', 'collectedEvent', 'collectedDevice', 'collectedReferrer']
-const notCollected = ['notIdentity', 'notCookies', 'notAddress']
+const notCollected = ['notIdentity', 'notCookies', 'notAddress', 'notFasting']
 
 useSeoMeta({
   title: () => t('privacy.title'),

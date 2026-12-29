@@ -28,6 +28,7 @@ import TodaySlide from '~/components/slides/TodaySlide.vue'
 import WeekSlide from '~/components/slides/WeekSlide.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
+import { useGuide } from '~/composables/useGuide'
 import { provideHomeDeck, type HomeEntry, type HomeStripStop } from '~/composables/useHomeDeck'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePrayerNotifications } from '~/composables/usePrayerNotifications'
@@ -45,11 +46,12 @@ import {
   HOME_SLIDES,
   homeSlideFromPath,
   homeSlidePath,
-  onSummaryDates,
+  insideSummaryPage,
   slidePlace,
   slideShare,
   stepHomeSlide,
   summaryKeyScroll,
+  summaryPageAt,
   type HomeSlide,
 } from '~/utils/homeSlides'
 import { parseDistrict, prayerTimesLink, queryValue } from '~/utils/query'
@@ -274,16 +276,19 @@ onMounted(() => {
   }
 })
 
-// --- The summary's two pages: the dashboard, then this month's dates ---
+// --- The summary's pages: the dashboard, fasting on its days, this month's dates ---
 
 const turnEl = ref<HTMLButtonElement | null>(null)
 const pageNavEl = ref<HTMLElement | null>(null)
-const onDates = ref(false)
+/** The page on show, counted from 0, the dashboard. */
+const summaryPage = ref(0)
+/** The slide has a fasting page today. */
+const hasFasting = ref(false)
 
 const summaryEl = () =>
   mainEl.value?.querySelector<HTMLElement>('.slide-summary') ?? null
 
-/** The page is turning, or page two is being scrolled. */
+/** The page is turning, or a long one is being scrolled. */
 const pageMoving = ref(false)
 let pageRest: ReturnType<typeof setTimeout> | undefined
 
@@ -295,7 +300,7 @@ let pageRest: ReturnType<typeof setTimeout> | undefined
 function onSlideScroll(event: Event) {
   const el = event.currentTarget as HTMLElement
   if (el !== summaryEl()) return
-  onDates.value = onSummaryDates(summaryScroll(el))
+  summaryPage.value = summaryPageAt(summaryScroll(el))
   pageMoving.value = true
   restSoon()
 }
@@ -322,36 +327,66 @@ function onSlideTouch(event: TouchEvent) {
 const summaryScroll = (el: HTMLElement) => ({
   top: el.scrollTop,
   height: el.clientHeight,
-  end: el.scrollHeight - el.clientHeight,
+  starts: [...el.querySelectorAll<HTMLElement>(':scope > .page')].map(
+    (page) => page.offsetTop,
+  ),
 })
 
 /** On page one's double: change to page one itself, which looks the same. */
 function closeLoop() {
   const el = summaryEl()
   if (!el) return
-  const { top, end } = summaryScroll(el)
-  if (top > 0 && top >= end - 1) el.scrollTo({ top: 0, behavior: 'instant' })
+  const { top, starts } = summaryScroll(el)
+  if (top > 0 && top >= starts.at(-1)! - 1) el.scrollTo({ top: 0, behavior: 'instant' })
 }
 onBeforeUnmount(() => clearTimeout(pageRest))
 
 const summaryPages = computed(() => [
   { id: 'summary', label: t('home.summaryTitle') },
+  ...(hasFasting.value ? [{ id: 'fasting', label: t('fasting.title') }] : []),
   { id: 'dates', label: t('dates.title') },
 ])
+/** Where the foot's button goes: the next page, and from the last back to one. */
+const nextPage = computed(
+  () => summaryPages.value[summaryPage.value + 1] ?? summaryPages.value[0]!,
+)
+
+/** On the fasting page; a turn under way counts until it comes to rest. */
+const fastingOpen = computed(
+  () =>
+    slide.value === 'summary' &&
+    (pageMoving.value || (hasFasting.value && summaryPage.value === 1)),
+)
+
+// The pages move under the reader: one on the dates stays there, any other
+// starts again at the dashboard.
+watch(hasFasting, (has) => {
+  const dates = has ? 1 : 2
+  const page = summaryPage.value === dates ? (has ? 2 : 1) : 0
+  void nextTick(() => {
+    const el = summaryEl()
+    if (!el) return
+    el.scrollTo({ top: summaryScroll(el).starts[page] ?? 0, behavior: 'instant' })
+    summaryPage.value = page
+  })
+})
 
 /** Scrolls to an offset; `back` from page one starts at its double, below. */
 function scrollSummary(top: number, back = false) {
   const el = summaryEl()
   if (!el) return
   if (back && top > el.scrollTop) {
-    el.scrollTo({ top: summaryScroll(el).end, behavior: 'instant' })
+    el.scrollTo({ top: summaryScroll(el).starts.at(-1)!, behavior: 'instant' })
   }
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   el.scrollTo({ top, behavior: still ? 'instant' : 'smooth' })
 }
 
 function goToPage(id: string) {
-  scrollSummary(id === 'dates' ? (summaryEl()?.clientHeight ?? 0) : 0)
+  const el = summaryEl()
+  if (!el) return
+  const index = summaryPages.value.findIndex((page) => page.id === id)
+  scrollSummary(summaryScroll(el).starts[index] ?? 0)
 }
 
 /** A turn by wheel spends the rest of its spin, up to this pause. */
@@ -366,14 +401,10 @@ function onSlideWheel(event: WheelEvent) {
   const down = event.deltaY > 0
   if (event.timeStamp - turnedByWheel > WHEEL_PAUSE_MS) {
     closeLoop()
-    const { top, height, end } = summaryScroll(el)
-    // Inside a long page two the browser scrolls.
-    const inside = down
-      ? top >= height - 1 && top < end - height - 1
-      : top > height + 1 && top <= end - height + 1
-    if (inside) return
+    const scroll = summaryScroll(el)
+    if (insideSummaryPage(scroll, down)) return
     const key = down ? 'PageDown' : 'PageUp'
-    scrollSummary(summaryKeyScroll(key, { top, height, end })!, !down)
+    scrollSummary(summaryKeyScroll(key, scroll)!, !down)
   }
   turnedByWheel = event.timeStamp
   event.preventDefault()
@@ -553,8 +584,16 @@ function openImportantDates() {
   void navigateTo('/important-dates')
 }
 
+function openMissedFasts() {
+  void navigateTo('/missed-fasts')
+}
+
 function openNotifications() {
   void navigateTo('/notifications')
+}
+
+function openHelp() {
+  void navigateTo('/help')
 }
 
 function openAbout() {
@@ -601,6 +640,18 @@ watch(slide, () => {
   // Out of sight by now; Home opens on the prayer times next time.
   if (slide.value !== 'summary') summaryEl()?.scrollTo({ top: 0, behavior: 'auto' })
 })
+
+const { start: startGuide } = useGuide('home', {
+  ready: () =>
+    slide.value === 'summary' && summaryPage.value === 0 && state.value !== 'loading',
+})
+function showGuide() {
+  closeDock()
+  // It begins at the dashboard, whichever page is on show.
+  summaryEl()?.scrollTo({ top: 0, behavior: 'instant' })
+  summaryPage.value = 0
+  void startGuide()
+}
 
 /** The same value, standing still while a page turns. */
 const held = <T,>(source: ComputedRef<T>) =>
@@ -652,7 +703,9 @@ const footerProps = computed(() => ({
   downloadsLabel: t('action.downloads'),
   prayerTimesLabel: t('action.prayerTimes'),
   importantDatesLabel: t('action.importantDates'),
+  missedFastsLabel: t('action.missedFasts'),
   notificationsLabel: t('action.notifications'),
+  helpLabel: t('action.help'),
   aboutLabel: t('action.about'),
   feedbackLabel: t('action.feedback'),
   unreadLabel: t('notifications.unreadDot'),
@@ -690,7 +743,9 @@ const footerHandlers = {
   downloads: openDownloads,
   prayerTimes: openPrayerTimes,
   importantDates: openImportantDates,
+  missedFasts: openMissedFasts,
   notifications: openNotifications,
+  help: openHelp,
   about: openAbout,
   feedback: openFeedback,
   tasbih: openTasbih,
@@ -762,7 +817,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
     <div
       class="layout"
-      :class="[`at-${slide}`, { 'on-dates': onDates }]"
+      :class="[`at-${slide}`, { 'on-dates': summaryPage > 0 }]"
       :style="{ transform: pull ? `translateY(${pull}px)` : undefined }"
     >
       <a class="skip-link" href="#main">{{ t('a11y.skipToContent') }}</a>
@@ -787,6 +842,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         <BasmalahText class="basmalah" />
         <PageIndicator
           ref="dotsEl"
+          data-guide="home-slides"
           :label="t('home.pages')"
           :pages="slidePages"
           :model-value="slide"
@@ -815,7 +871,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               @touchcancel.passive="onSlideTouch"
             >
               <template v-if="built.has(page.id)">
-                <SummarySlide v-if="page.id === 'summary'" />
+                <SummarySlide
+                  v-if="page.id === 'summary'"
+                  :fasting-open="fastingOpen"
+                  @fasting="hasFasting = $event"
+                />
                 <TodaySlide v-else-if="page.id === 'today'" />
                 <WeekSlide v-else />
               </template>
@@ -839,7 +899,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           vertical
           :label="t('home.summaryPages')"
           :pages="summaryPages"
-          :model-value="onDates ? 'dates' : 'summary'"
+          :model-value="summaryPages[summaryPage]?.id ?? 'summary'"
           @update:model-value="goToPage"
         />
       </div>
@@ -849,11 +909,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         :inert="slide !== 'summary'"
         type="button"
         class="page-turn"
-        :class="{ up: onDates }"
-        @click="goToPage(onDates ? 'summary' : 'dates')"
+        data-guide="home-pages"
+        :class="{ up: nextPage.id === 'summary' }"
+        @click="goToPage(nextPage.id)"
       >
         <Icon name="lucide:chevron-down" class="turn-icon" aria-hidden="true" />
-        {{ onDates ? t('home.summaryTitle') : t('dates.title') }}
+        {{ nextPage.label }}
       </button>
 
       <button
@@ -861,6 +922,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         :inert="slide !== 'summary'"
         type="button"
         class="fs-fab"
+        data-guide="home-menu"
         :class="{ open: fsMenu }"
         :aria-label="t('action.menu')"
         aria-haspopup="dialog"
@@ -924,6 +986,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               />
               <span>{{ t('home.keepAwake') }}</span>
             </button>
+            <button type="button" class="fs-action" @click="showGuide">
+              <Icon name="lucide:circle-question-mark" aria-hidden="true" />
+              <span>{{ t('guide.show') }}</span>
+            </button>
           </div>
         </div>
       </Transition>
@@ -961,7 +1027,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: absolute;
   inset: 0;
 }
-/* Page two's rows run the full width of a phone, over where the cloth's loose
+/* The other pages' rows run the full width of a phone, over where the cloth's loose
    flowers stand. */
 .backdrop-layer :deep(.is-tenunan .upper) {
   transition: opacity var(--dur-base) var(--ease-out);
@@ -1168,7 +1234,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   padding-inline-end: 0.95rem;
 }
 
-/* Names the other page and turns to it. Solid like the menu button: it sits
+/* Names the next page and turns to it. Solid like the menu button: it sits
    over the pattern. */
 .page-turn {
   position: absolute;

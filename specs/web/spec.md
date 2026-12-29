@@ -146,10 +146,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The menu has a **Prayer times** entry that opens `/prayer-times`; the weekly
   slide also links straight to it ("all prayer times"). Both pages link back
   to the home and to each other through the header nav.
-- `/about`, `/changelog`, `/notifications`, `/important-dates` and `/feedback`
+- `/about`, `/changelog`, `/notifications`, `/important-dates`, `/help` and `/feedback`
   are plain pages reached from the footer menu, each linking back to the app.
 - Every page outside the home deck (`/about`, `/changelog`, `/download`,
-  `/important-dates`,
+  `/important-dates`, `/missed-fasts`, `/help`,
   `/privacy`, `/notifications`, `/feedback`, `/tasbih`,
   `/quran-verse-challenge`, `/prayer-times` and `/prayer-times/graph`) shares
   one header organism. Its top nav row holds a menu button and the basmalah;
@@ -219,8 +219,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   eve it says Ramadan starts tomorrow, or may start tomorrow while the moon sighting
   is not recorded. The rest of the year, on a phone on its side, and with no known
   Hijri months, there is nothing.
-- **Two pages.** The summary turns up and down too: page one is the dashboard,
-  page two is **Special days**, this month's important dates. A swipe up, the
+- **Two or three pages.** The summary turns up and down too: page one is the
+  dashboard and the last page is **Special days**, this month's important dates. In
+  Ramadan, and from three days before a day planned to repay a missed fast, the **fasting page** stands
+  between them while it has something to ask or show. The rules below for page two then hold for each page in turn. A swipe up, the
   wheel, the down arrow or Page Down opens page two; the opposite goes back. The
   pages loop: going on from the end of page two brings page one in from below, as
   often as the reader likes. The wheel and the keys loop backwards too; a downward
@@ -229,10 +231,21 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   Two page dots stand at the side, on the reading-end margin: the dots of the top
   bar, stacked, whose pill changes place halfway; tapping one opens its page. The
   band's light and the ticking seconds hold still while a page turns. A
-  button at the foot, over the pattern band, names the other page and turns to
-  it. The top bar, the backdrop, the menu button and this button stay still. Both
+  button at the foot, over the pattern band, names the next page and turns to
+  it; on the last page it names page one. The top bar, the backdrop, the menu button and this button stay still. Both
   pages keep `/` as their address, and leaving the slide returns it to page one,
   so Home always opens on the prayer times.
+- **The fasting page** asks one question, until it is answered. In Ramadan: did you
+  fast today, answered Fasted or Missed, with the month so far under it and a link
+  to log earlier days when some are not logged. On a planned day: did you fast today,
+  naming the year it repays, answered Yes or No. The answer is confirmed in its place
+  with **Undo**, and after No with a note that the day is free again; both go when the reader
+  leaves the page or the app. From then on nothing is asked until the next day that
+  asks, also after a reload or when it was answered on `/missed-fasts`. Repayments
+  planned for the next three days are listed under it, or alone when there is no
+  question; with neither the page is not there. When it comes or goes while Home is
+  open, a reader on the dates stays there and any other returns to page one. The
+  rules are in [`../fasting/spec.md`](../fasting/spec.md).
 - **This month's dates** are headed by the Gregorian month, and hold every
   important date that touches it, in date order: also a run that began earlier
   or ends later. Dates already over, days off included, stay, muted. The rows are those of
@@ -555,13 +568,80 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   offers a retry.
 - A note under the list credits the Taqwim and says official announcements win.
 
+### Missed fasts page
+
+- `/missed-fasts` is short to read: one large number, what is left to repay, over the
+  days to the next Ramadan (not during one); then the planned days waiting for an answer, if any; then
+  one of two tabs. **Plan** holds the calendar, the graph and the days chosen.
+  **Missed**, the first, holds the missed count of each year, a way to add one and the
+  archive. It opens on Plan, or on Missed with nothing recorded and
+  from Home in Ramadan. The rules are in [`../fasting/spec.md`](../fasting/spec.md).
+- Dates are written short on screen; assistive tech gets them, their year and their
+  status in full. Warnings are always written out.
+- The year to repay is chosen from those with a day still to plan, in core's order;
+  the first comes chosen, and the next takes over once its days are all planned. A
+  single year is plain text. Days that cannot be picked
+  are disabled. Every day mark is an icon as well as a colour.
+- The list of days shows the next three planned and any that needs another day; a
+  button shows them all.
+- The calendar marks the first day of the next Ramadan and can be paged to it. A
+  line under it names that day, marked **Expected** while it is tentative (subject to moon
+  sighting) or estimated.
+- Under the calendar one graph shows **Subuh** and **Maghrib** from the 1st of this
+  month to the end of the next Ramadan, which is shaded. Its axis leaves out the
+  hours between the two, with a marked break (and a note for assistive tech), so a change of minutes
+  shows, on the same scale for both. A small table names today's time and that of
+  1 Ramadan for each. It uses the
+  saved district, named above it. Where the times stop early a note says after
+  which day. It never holds up or blocks planning.
+- A year whose dates can be marked shows its total and opens, one year at a time, to a
+  calendar of that Ramadan, each day with its Masihi date, where a tap marks a day missed and another clears it, and
+  to the number of missed days without a date. Any other year has its number in the row.
+- During Ramadan its year is listed, before anything is recorded too, and is open.
+- Adding a year starts it at one missed fast, or at none and open when its dates can
+  be marked.
+- A repaid year offers **Archive**. Archived years leave the list, and their days
+  leave the list of days; they wait in a closed section under it, each with
+  **Restore**. The calendar keeps their days marked.
+- The page says that everything is saved on this device only, and when it could not
+  be saved.
+- With nothing recorded it asks for the first year; later the choice of year is
+  folded behind **Add year**.
+
+### Guides
+
+- Each module with controls that are easy to miss has a short guide of its own: Home,
+  Missed fasts, the monthly table, the graph, Special days, Tasbih and the Quran verse
+  challenge. There is no tour of the whole app. The steps are listed in
+  `apps/web/app/utils/guides.ts`, their sentences in the catalogues.
+- A step dims the page, lights one real control and says in one sentence what it is
+  for. **Back** and **Next** move, **Skip** ends it and the last step has **Done**. The left and
+  right arrows move in reading direction and Escape skips. A tap on the dimmed page does nothing, and the
+  page's own keys and swipes rest until the guide ends.
+- It starts by itself the first time its module is ready to use, once. Skipping, finishing and leaving all
+  count as seen, which is kept on this device only. It does not start by itself over an open menu
+  or dialog, on a link to one place on the page, or where the device keeps nothing.
+- The **?** in the page header starts it again; on Home that is **Show guide** in the menu.
+- A step whose control is not on screen is left out. A guide may open another tab of its page and
+  returns to the reader's own; it never changes what the reader saved.
+- The install banner waits while a guide runs. Leaving the page closes the guide.
+- A link with `?guide=<id>` starts that page's guide once the page is ready, seen or
+  not, and then drops out of the address. Any other value does nothing.
+- The library, `driver.js`, loads only when a guide starts, and works offline.
+
+### Help page
+
+- `/help` lists every guide with its page's name, icon and one line on what it covers.
+  Choosing one opens the page and starts its guide, as often as the reader likes.
+- It ends with a link to `/feedback`.
+
 ### About page
 
 - `/about` shows the running app version from the bundled changelog, marked
   **beta** while the version carries a prerelease suffix, and states the
   version the stable release will become.
-- It links to the changelog, the notifications page, the other platforms and
-  the privacy page, credits the data source, and links back to the app.
+- It links to the changelog and the privacy page and credits the data source, once.
+  What the menu already offers is not repeated.
 - No component hard-codes a version string.
 
 ### Changelog page
@@ -581,7 +661,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   between the options. It has no visible group label; its accessible name
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
-  **Special days**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms** and
+  **Special days**, **Missed fasts**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms**, **Help** and
   **About**; it closes on Escape, on a tap outside it, or after choosing an
   action. Below 40rem (a phone) the menu, in the footer and in the page header
   alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
@@ -1036,6 +1116,18 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Going on past the end of page two lands on page one, again and again, with no
       visible jump. The up arrow or the wheel on page one opens page two, and a
       downward pull there still reloads.
+- [ ] While today's fast is not answered, and in the three days before a planned day, the summary has three pages, on other days two;
+      swipes, the wheel, the keys, the dots and the loop work the same with both.
+- [ ] Each guide starts once by itself, again from its button, and leaves saved data as it was.
+- [ ] Every guide starts from `/help`, also when seen; a reload does not start it again
+      and Back returns to `/help`.
+- [ ] With the keyboard alone a guide can be read, left and finished, and focus returns to
+      where it was.
+- [ ] Once answered, today's question is gone from Home for good; Undo brings it back
+      as it was.
+- [ ] A day logged on Home shows in that year's count on `/missed-fasts`.
+- [ ] The Subuh and Maghrib graph matches `/prayer-times` for the same day and district.
+- [ ] Missed fasts, plans and logs survive a reload and are sent nowhere.
 - [ ] A flick through a long month stops at its end before it goes on to page one.
 - [ ] Page two lists every important date touching the current Brunei month, the
       ones already over muted, and links to `/important-dates`.
@@ -1249,8 +1341,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       documented physical surfaces; `pnpm slop` is clean.
 - [ ] Above 768px the deck is a centred column, not a stretched phone layout,
       while the summary stays full-bleed.
-- [ ] The footer menu offers `/feedback`, which needs no sign-in and is
-      reachable from `/about` too.
+- [ ] The footer menu offers `/feedback`, which needs no sign-in.
 - [ ] Every non-deck page shows the same header: one menu whose items include
       Home, one `h1` title, and the tabs on the prayer-times pages.
 
@@ -1463,3 +1554,5 @@ None published. Consumes core and the Data port.
 - 2026-12-28 — the retired beta address, `wsb-next.netlify.app`, redirects to
   `wsb.netlify.app` with the path, query and district, and removes the beta's
   service worker (`netlify/wsb-next/`).
+- 2026-12-29 — add `/missed-fasts`, and a fasting page on Home in Ramadan and on
+  planned repayment days.

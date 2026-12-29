@@ -65,6 +65,10 @@
                 <Icon name="lucide:calendar-days" aria-hidden="true" />
                 {{ importantDatesLabel }}
               </button>
+              <button type="button" role="menuitem" @click="openMissedFasts">
+                <Icon name="lucide:calendar-check" aria-hidden="true" />
+                {{ missedFastsLabel }}
+              </button>
               <button type="button" role="menuitem" @click="openNotifications">
                 <Icon name="lucide:bell" aria-hidden="true" />
                 <span class="notify-label">{{ notificationsLabel }}</span>
@@ -95,6 +99,10 @@
               >
                 <Icon name="lucide:smartphone" aria-hidden="true" />
                 {{ installLabel }}
+              </button>
+              <button type="button" role="menuitem" @click="openHelp">
+                <Icon name="lucide:circle-question-mark" aria-hidden="true" />
+                {{ helpLabel }}
               </button>
               <button type="button" role="menuitem" @click="openAbout">
                 <Icon name="lucide:info" aria-hidden="true" />
@@ -247,7 +255,9 @@ defineProps<{
   showInstall?: boolean
   prayerTimesLabel: string
   importantDatesLabel: string
+  missedFastsLabel: string
   notificationsLabel: string
+  helpLabel: string
   aboutLabel: string
   feedbackLabel: string
   unreadLabel: string
@@ -280,7 +290,9 @@ const emit = defineEmits<{
   install: []
   prayerTimes: []
   importantDates: []
+  missedFasts: []
   notifications: []
+  help: []
   about: []
   feedback: []
   tasbih: []
@@ -339,6 +351,11 @@ function openImportantDates() {
   close()
 }
 
+function openMissedFasts() {
+  emit('missedFasts')
+  close()
+}
+
 function openInstall() {
   emit('install')
   close()
@@ -351,6 +368,11 @@ function openTasbih() {
 
 function openNotifications() {
   emit('notifications')
+  close()
+}
+
+function openHelp() {
+  emit('help')
   close()
 }
 

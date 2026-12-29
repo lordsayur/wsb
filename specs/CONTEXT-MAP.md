@@ -96,6 +96,15 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
 - **Depends on:** nothing; the corpus is static and bundled with the app.
 - **Spec:** [`quran/spec.md`](./quran/spec.md).
 
+## Fasting — core domain
+
+- **Owns:** missed Ramadan fasts by Hijri year, repayment days and their rules, and
+  the Ramadan log.
+- **Published language:** `FastingLog`, `YearBalance`, `Repayment`, `Ramadan`. See
+  [`fasting/spec.md`](./fasting/spec.md).
+- **Invariant:** the log never leaves the device; the web shell stores it.
+- **Depends on:** Prayer Times (Hijri months in force).
+
 ## Analytics — supporting domain
 
 - **Owns:** the event vocabulary, the write path (`analytics_events`), the daily
