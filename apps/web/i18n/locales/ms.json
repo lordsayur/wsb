@@ -433,7 +433,11 @@
     "retention": "Tempoh simpanan",
     "retentionBody": "Peristiwa mentah disimpan 90 hari. Selepas itu hanya jumlah harian kekal.",
     "session": "Sesi dikira dengan pengecam sementara dalam tab; ia hilang apabila tab ditutup.",
-    "notFasting": "Tiada rekod puasa. Puasa yang tertinggal dan hari yang dirancang kekal pada peranti anda, kecuali anda menyambungkan storan awan anda sendiri. Data itu dihantar terus ke sana, bukan kepada kami."
+    "notFasting": "Tiada puasa yang tertinggal, hari ganti puasa atau zikir. Semuanya kekal pada peranti anda, kecuali anda menyambungkan storan awan anda sendiri. Data itu dihantar terus ke sana, bukan kepada kami.",
+    "sync": "Penyelarasan dengan awan anda sendiri",
+    "syncWhat": "Penyelarasan dimatikan sehingga anda menyambungkan Google Drive. Selepas itu, puasa yang tertinggal, hari ganti puasa dan zikir anda disimpan dalam folder tersembunyi yang hanya boleh dibuka oleh aplikasi ini.",
+    "syncWhere": "Data ini bergerak terus antara peranti anda dengan Google Drive. Pelayan kami hanya mengurus log masuk, dan tidak menyimpan data atau log masuk anda.",
+    "syncStop": "Anda boleh berhenti pada bila-bila masa di Data anda. Putuskan sambungan mengekalkan salinan dalam Google Drive; Padam salinan dalam talian membuangnya."
   },
   "prayerTimes": {
     "title": "Waktu sembahyang",

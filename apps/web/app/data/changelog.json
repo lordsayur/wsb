@@ -1,6 +1,13 @@
 {
-  "version": "4.2.0",
+  "version": "4.3.0",
   "entries": [
+    {
+      "version": "4.3.0",
+      "date": "2026-12-30",
+      "changes": [
+        "Sync your missed fasts and zikir between your devices through your own Google Drive. Connect it in Your data, in the menu"
+      ]
+    },
     {
       "version": "4.2.0",
       "date": "2026-12-30",

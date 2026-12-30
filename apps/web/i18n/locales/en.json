@@ -433,7 +433,11 @@
     "retention": "Retention",
     "retentionBody": "Raw events are kept for 90 days. After that only the daily totals remain.",
     "session": "Sessions are counted with a temporary identifier in the tab; it disappears when the tab closes.",
-    "notFasting": "No fasting records. Missed fasts and planned days stay on your device, unless you connect your own cloud storage. Then they go there directly, not to us."
+    "notFasting": "No missed fasts, repayment days or zikir. They stay on your device, unless you connect your own cloud storage. Then they go there directly, not to us.",
+    "sync": "Sync with your own cloud",
+    "syncWhat": "Sync is off until you connect Google Drive. It then keeps your missed fasts, repayment days and zikir in a hidden folder that only this app can open.",
+    "syncWhere": "This data goes straight between your device and Google Drive. Our server only handles the sign-in, and stores neither your data nor your sign-in.",
+    "syncStop": "You can stop at any time in Your data. Disconnect leaves the copy in Google Drive; Delete online copy removes it."
   },
   "prayerTimes": {
     "title": "Prayer times",

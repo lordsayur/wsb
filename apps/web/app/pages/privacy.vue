@@ -10,6 +10,7 @@ const { t } = useI18n()
 
 const collected = ['collectedPage', 'collectedEvent', 'collectedDevice', 'collectedReferrer']
 const notCollected = ['notIdentity', 'notCookies', 'notAddress', 'notFasting']
+const sync = ['syncWhat', 'syncWhere', 'syncStop']
 
 useSeoMeta({
   title: () => t('privacy.title'),
@@ -35,6 +36,13 @@ useSeoMeta({
       <h2 class="heading">{{ t('privacy.notCollected') }}</h2>
       <ul class="list">
         <li v-for="key in notCollected" :key="key">{{ t(`privacy.${key}`) }}</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2 class="heading">{{ t('privacy.sync') }}</h2>
+      <ul class="list">
+        <li v-for="key in sync" :key="key">{{ t(`privacy.${key}`) }}</li>
       </ul>
     </section>
 

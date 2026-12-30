@@ -825,7 +825,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - A failed send is dropped; nothing is queued or retried. The request uses
   `keepalive` so a page unload does not lose it.
 - `/privacy` is a localized page linked from the footer menu (Settings) that
-  states what is collected, what is not, and the 90-day retention.
+  states what is collected, what is not, and the 90-day retention. It names the cloud a
+  reader can sync through, what is kept there, and how to stop or delete it.
 - The footer's Settings panel ends with the privacy entry, after the reload
   actions, behind a divider.
 

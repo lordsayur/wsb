@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.3.0 — 2026-12-30
+
+- Sync your missed fasts and zikir between your devices through your own Google Drive. Connect it in Your data, in the menu
+
 ## 4.2.0 — 2026-12-30
 
 - Tasbih now counts zikir with limits: pick Tahlil or Zikir Fatimah, or add your own in My zikir with as many limits as you need. At each limit it notifies you and moves on to the next

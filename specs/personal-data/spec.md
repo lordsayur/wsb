@@ -59,7 +59,8 @@ gets saving, backup and sync with it.
 
 - Off until the reader connects **Google Drive** or **OneDrive** on `/your-data`, one at a
   time. A cloud is offered only when its sign-in is set up on the server.
-  General text names no cloud, so it holds whichever are offered.
+  General text names no cloud, so it holds whichever are offered; the privacy page names
+  each one and changes when another is set up.
 - The app asks for its own folder alone: the hidden app folder of Google Drive, or its
   folder under Apps in a personal OneDrive. It does not ask for a name or an email.
 - Data goes straight between the browser and the cloud. The server only trades sign-in
