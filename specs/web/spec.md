@@ -331,7 +331,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   Nothing needs the device's motion permission. It draws at most 30 frames a
   second, and none while paused or while the browser tab is hidden. On a device
   that cannot keep up it draws fewer pixels, then rests, lit but still.
-- **Backdrop choice.** The star screen is the default. The summary dock itself
+- **Backdrop choice.** The star screen is the default. The summary sheet itself
   (see **Summary menu**), not the settings inside its menu, offers
   **Background**: **Star screen**, **Woven cloth**, **Ceiling fans**, **Mosaic**,
   **Zellige tiles** or **Aurora** (soft colour orbs and a faint lattice over the
@@ -343,17 +343,24 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   its own text colours for light and dark, at least 4.5:1. A decorative backdrop
   carries no information in any look.
 - **Summary menu.** The dashboard never shows the deck footer. Instead a
-  floating menu button sits on the hand-mode side and opens a dock over the
-  card holding the same footer the other slides use (district selector, share,
-  settings). Escape or a tap outside closes the dock and returns focus to the
-  button; opening it moves focus inside. Leaving the summary slide by swipe or
-  dot closes it too. On a wide screen its menu
-  opens from the dock's foot, over it, and scrolls inside the screen, so no
-  setting is ever cut off. The button and the other slides' footer
-  cross-fade in place as the deck moves.
-- **Dark mode.** The dock carries a one-tap **Dark mode** toggle for the app's
+  floating menu button sits on the hand-mode side and opens a **bottom sheet**
+  over a dimmed card, at every width: it rises from the bottom edge, touches it,
+  and covers the menu button. It has no close button, only a drag handle at its
+  top. Below that it holds the background choice, the toggles, and lowest, under
+  the thumb, the same footer the other slides use (district selector, share,
+  settings). A swipe down, a tap on the handle, Escape or a tap outside closes
+  the sheet and returns focus to the menu button; opening it moves focus into
+  the sheet. The handle is a button named Close, for a screen reader. A short drag springs back, and a swipe that starts on scrolled
+  content scrolls it first. A swipe on the sheet or its scrim never reloads the
+  page or turns a slide. On a short screen the background choice and toggles
+  scroll while the footer row stays put. Leaving the summary slide by swipe or
+  dot closes it too. On a wide screen the sheet is centred, and its menu opens
+  from the sheet's foot, over it, and scrolls inside the screen, so no setting
+  is ever cut off. The button and the other slides' footer cross-fade in place
+  as the deck moves.
+- **Dark mode.** The sheet carries a one-tap **Dark mode** toggle for the app's
   light or dark theme, the same choice as in Settings.
-- **Keep screen on.** The dock carries a **keep screen on** toggle, offered
+- **Keep screen on.** The sheet carries a **keep screen on** toggle, offered
   only where the Screen Wake Lock API exists. Turning it on requests a screen
   wake lock so the phone does not sleep while the dashboard is on show;
   turning it off releases the lock. The choice is remembered across visits; the
@@ -1011,7 +1018,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The first slide of a visit brings its blocks up one after another, once.
 - Every other page change cross-fades through the browser's View Transitions. A
   browser without them swaps at once.
-- Menus, the dock, scrims, the share menu and banners share the `sheet`, `pop`
+- Menus, the summary sheet, scrims, the share menu and banners share the `sheet`, `pop`
   and `fade` transitions in `theme.css`; they leave faster than they arrive, and
   a leaving surface takes no taps.
 - When the current entry changes, the summary's hero name swaps in place. The 3D
@@ -1072,7 +1079,10 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       once. Nothing in a slide off screen can take focus.
 - [ ] Moving between slides does not rebuild the wall.
 - [ ] Each page dot is a 44px target with a visible focus ring.
-- [ ] A tap outside the summary dock closes it and returns focus to its button.
+- [ ] A tap outside the summary sheet closes it and returns focus to its button.
+- [ ] The summary sheet touches the bottom edge, with the district selector and
+      menu button lowest in it, and shows no close button.
+- [ ] A swipe down on the summary sheet closes it; a short drag springs back.
 - [ ] A tap on the scrim closes the page menu's sheet.
 - [ ] Accent-coloured text reaches 4.5:1 on its surface in both themes for the
       default palette.
@@ -1163,11 +1173,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Today's card leads with the current entry and names the next one with its
       countdown; the timeline leaves the current one out; the slide closes with the data-source
       link.
-- [ ] The dock itself shows **Background**, one tap from Home
+- [ ] The sheet itself shows **Background**, one tap from Home
       (Star screen / Woven cloth / Ceiling fans / Mosaic / Zellige tiles / Aurora),
       default Star screen,
       and the choice survives a reload with the first paint already using it.
-- [ ] The background choice appears only in the summary dock, not on the other
+- [ ] The background choice appears only in the summary sheet, not on the other
       slides' footers.
 - [ ] The weekly table puts the eight entries down the y axis and seven days
       across the x axis, marks today's column, and names its week.
@@ -1576,3 +1586,4 @@ None published. Consumes core and the Data port.
   service worker (`netlify/wsb-next/`).
 - 2026-12-29 — add `/missed-fasts`, and a fasting page on Home in Ramadan and on
   planned repayment days.
+- 2026-12-31 — the summary's floating dock becomes a bottom sheet: district and menu lowest, a swipe down closes it, no close button.

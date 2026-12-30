@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.4.1 — 2026-12-30
+
+- Home's menu now slides up from the bottom, with the district and menu buttons within reach of your thumb. Swipe it down or tap outside to close it
+
 ## 4.4.0 — 2026-12-30
 
 - New features are now pointed out once, on Home and on their own page, in the style of the guides

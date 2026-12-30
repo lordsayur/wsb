@@ -21,6 +21,7 @@ import {
   formatWeekday,
 } from '@wsb/core'
 import BasmalahText from '~/components/atoms/BasmalahText.vue'
+import BottomSheet from '~/components/molecules/BottomSheet.vue'
 import AppFooter from '~/components/organisms/AppFooter.vue'
 import HomeBackdrop from '~/components/organisms/HomeBackdrop.vue'
 import SummarySlide from '~/components/slides/SummarySlide.vue'
@@ -612,27 +613,14 @@ function openFeedback() {
 // specs/web/spec.md — the dashboard always fills the screen: its card is the
 // whole viewport and the deck chrome lives inside it, so the dots sit under the
 // basmalah exactly as they do on the other slides. A floating menu button opens
-// a dock with the district selector and the settings menu. Escape or a tap
-// outside closes it; focus moves in on open and back to the button on close.
+// a bottom sheet with the district selector and the settings menu. A swipe
+// down, Escape or a tap outside closes it; focus moves in on open and back to
+// the button on close.
 const fsMenu = ref(false)
 const fabEl = ref<HTMLButtonElement | null>(null)
-const dockEl = ref<HTMLElement | null>(null)
 
 const { supported: wakeLockSupported, enabled: keepAwake, toggle: toggleKeepAwake, hydrate: hydrateWakeLock } =
   useWakeLock()
-
-function toggleDock() {
-  if (fsMenu.value) {
-    closeDock()
-    return
-  }
-  fsMenu.value = true
-  void nextTick(() =>
-    dockEl.value
-      ?.querySelector<HTMLElement>('button:not([disabled]):not([tabindex="-1"])')
-      ?.focus({ preventScroll: true }),
-  )
-}
 
 function closeDock() {
   fsMenu.value = false
@@ -931,14 +919,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         type="button"
         class="fs-fab"
         data-guide="home-menu"
-        :class="{ open: fsMenu }"
         :aria-label="t('action.menu')"
         aria-haspopup="dialog"
         :aria-expanded="fsMenu"
         :aria-controls="fsMenu ? 'fs-dock' : undefined"
-        @click="toggleDock"
+        @click="fsMenu = true"
       >
-        <Icon :name="fsMenu ? 'lucide:x' : 'lucide:settings'" aria-hidden="true" />
+        <Icon name="lucide:settings" aria-hidden="true" />
       </button>
 
       <Transition name="fade">
@@ -950,19 +937,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           @click="closeDock"
         />
       </Transition>
-      <Transition name="pop">
-        <div
+      <Transition name="sheet">
+        <BottomSheet
           v-if="slide === 'summary' && fsMenu"
           id="fs-dock"
-          ref="dockEl"
           class="fs-dock"
-          role="dialog"
-          data-no-swipe
-          :aria-label="t('action.menu')"
+          :label="t('action.menu')"
+          :close-label="t('action.close')"
+          @close="closeDock"
         >
-          <AppFooter v-bind="footerProps" v-on="footerHandlers" />
           <BackgroundControls
-            class="fs-background"
             :label="t('background.label')"
             :background="background"
             :theme="theme.mode"
@@ -999,9 +983,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
               <span>{{ t('guide.show') }}</span>
             </button>
           </div>
-        </div>
+          <!-- District and menu sit lowest, where the thumb rests. -->
+          <template #base>
+            <AppFooter v-bind="footerProps" v-on="footerHandlers" />
+          </template>
+        </BottomSheet>
       </Transition>
-
 
       <UpdatePrompt
         :show="needRefresh"
@@ -1187,8 +1174,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 .pull-indicator.refreshing {
   opacity: 1 !important;
 }
-/* specs/web/spec.md — the dashboard's floating menu: it docks the deck's own
-   footer (district, settings) over the card and carries keep-screen-on. */
+/* specs/web/spec.md — the dashboard's floating menu button: it raises a sheet
+   with the deck's own footer (district, settings) and carries keep-screen-on. */
 .fs-fab {
   position: fixed;
   inset-block-end: calc(0.9rem + var(--safe-bottom));
@@ -1212,8 +1199,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   transition: background var(--dur-fast) var(--ease-out);
 }
 .fs-fab:hover,
-.fs-fab:focus-visible,
-.fs-fab.open {
+.fs-fab:focus-visible {
   background: color-mix(in srgb, var(--primary) 20%, var(--surface));
 }
 
@@ -1281,28 +1267,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   rotate: 180deg;
 }
 
-/* Outside the dock a tap closes it; the menu button stays above the scrim. */
+/* Outside the sheet a tap closes it; the menu button dims with the page. */
 .fs-scrim {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-fab) - 1);
+  z-index: var(--z-fab);
   background: rgb(0 0 0 / 35%);
 }
 
-/* The docked footer: the real controls, so district and settings stay in reach. */
-.fs-dock {
-  position: fixed;
-  inset-inline: 0.6rem;
-  inset-block-end: calc(4.2rem + var(--safe-bottom));
-  z-index: var(--z-sheet);
-  max-inline-size: 34rem;
-  margin-inline: auto;
-  padding: 0.6rem;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
 /* On a wide screen the menu opens from the dock's own foot, over it: above the
    dock there is not enough height left for the settings. */
 @media (min-width: 40.01rem) {
@@ -1311,14 +1283,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   }
   .fs-dock :deep(.menu-panel) {
     inset-block-end: 0;
-    max-block-size: calc(100dvh - 5.2rem - var(--safe-bottom) - var(--safe-top));
+    max-block-size: calc(100dvh - var(--safe-top) - var(--space-4));
     border-radius: var(--radius-xl);
   }
-}
-.fs-background {
-  margin-block-start: 0.5rem;
-  padding-block-start: 0.6rem;
-  border-block-start: 1px solid var(--border);
 }
 .fs-actions {
   margin-block-start: 0.5rem;

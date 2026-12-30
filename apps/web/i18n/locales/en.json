@@ -26,6 +26,7 @@
     "current": "Now"
   },
   "action": {
+    "close": "Close",
     "retry": "Try again",
     "menu": "Menu",
     "reloadData": "Reload data",

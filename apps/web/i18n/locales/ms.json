@@ -26,6 +26,7 @@
     "current": "Semasa"
   },
   "action": {
+    "close": "Tutup",
     "retry": "Cuba lagi",
     "menu": "Menu",
     "reloadData": "Muat semula data",

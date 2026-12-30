@@ -26,7 +26,7 @@ export function usePullToRefresh(onRefresh: () => void) {
     return (
       target instanceof Element &&
       !!target.closest(
-        'select, button, a, input, textarea, [role="menu"], .table-wrap',
+        'select, button, a, input, textarea, [role="menu"], .table-wrap, [data-no-swipe]',
       )
     )
   }
