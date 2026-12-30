@@ -735,6 +735,12 @@
     "back": "Back",
     "done": "Done",
     "skip": "Skip",
+    "new": "New",
+    "open": "Show me",
+    "news": {
+      "fasts": "Keep count of the Ramadan fasts you missed and plan when to repay them. It is in Missed fasts.",
+      "sync": "Sync your missed fasts and zikir between devices. It is in Your data."
+    },
     "steps": {
       "home": {
         "slides": "Swipe left or right for today's times and the week.",
@@ -778,7 +784,7 @@
       "data": {
         "kept": "This is what you have recorded in the app.",
         "backup": "Save a backup file to keep it safe or move it to another device.",
-        "sync": "Or use your own cloud, and your devices stay in step."
+        "sync": "Use your own cloud to keep your devices in step."
       }
     }
   },

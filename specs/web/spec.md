@@ -622,6 +622,15 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - It starts by itself the first time its module is ready to use, once. Skipping, finishing and leaving all
   count as seen, which is kept on this device only. It does not start by itself over an open menu
   or dialog, on a link to one place on the page, or where the device keeps nothing.
+- A control added to a page after its guide shipped is a step marked as new. Who saw the
+  guide before is shown that step alone, once, labelled **New**.
+- News of a new feature is told the same way on Home, once, to anyone who saw Home's
+  guide before: the menu is lit, one sentence says what is new, and **Show me** opens its page.
+  Who has already seen the feature's own guide or new step is not told again. After
+  **Show me**, news not reached yet waits for the next visit to Home; skipping or finishing
+  ends it all.
+- A first visit gets the full guides and no news. New steps wait while the update notice is
+  shown, and one whose control is not on screen stays unseen. The full guide holds them too.
 - The **?** in the page header starts it again; on Home that is **Show guide** in the menu.
 - A step whose control is not on screen is left out. A guide may open another tab of its page and
   returns to the reader's own; it never changes what the reader saved.
@@ -1128,6 +1137,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] While today's fast is not answered, and in the three days before a planned day, the summary has three pages, on other days two;
       swipes, the wheel, the keys, the dots and the loop work the same with both.
 - [ ] Each guide starts once by itself, again from its button, and leaves saved data as it was.
+- [ ] Who saw a guide before is shown only its new steps, and Home's news, each once;
+      a first visit is shown no news.
 - [ ] Every guide starts from `/help`, also when seen; a reload does not start it again
       and Back returns to `/help`.
 - [ ] With the keyboard alone a guide can be read, left and finished, and focus returns to

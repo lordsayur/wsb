@@ -3,7 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from '@storybook/test'
 import { onBeforeUnmount, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GuideButton from './GuideButton.vue'
-import { GUIDES } from '~/utils/guides'
+import { GUIDES, NEWS } from '~/utils/guides'
 import { runGuide } from '~/utils/guideTour'
 
 // specs/web/spec.md — atom: the guide's button, and the guide it starts.
@@ -15,20 +15,25 @@ export default meta
 type Story = StoryObj<typeof GuideButton>
 
 const onEnd = fn()
+const open = fn()
 
 /** A page with two tabs, as `/missed-fasts` has; it has no graph to point at. */
 const Demo = {
   components: { GuideButton },
-  setup() {
+  props: { news: Boolean },
+  setup(props: { news?: boolean }) {
     const { t } = useI18n()
     const view = ref('plan')
     let close: (() => void) | undefined
     function start() {
       close = runGuide({
-        steps: GUIDES.fasts,
-        text: (step) => t(`guide.steps.fasts.${step.id}`),
+        steps: props.news ? NEWS : GUIDES.fasts,
+        fresh: props.news,
+        open,
+        text: (step) => t(step.to ? `guide.news.${step.id}` : `guide.steps.fasts.${step.id}`),
         labels: {
           next: t('guide.next'), back: t('guide.back'), done: t('guide.done'), skip: t('guide.skip'),
+          fresh: t('guide.new'), open: t('guide.open'),
         },
         view: () => view.value,
         show: async (next) => {
@@ -44,6 +49,7 @@ const Demo = {
   },
   template: `<div>
     <GuideButton @click="start" />
+    <p data-guide="home-menu">Menu</p>
     <p data-guide="fasts-balance">4</p>
     <p v-if="view === 'missed'" data-guide="fasts-missed">Tertinggal</p>
     <p v-else data-guide="fasts-plan">Rancang</p>
@@ -98,5 +104,30 @@ export const EscapeSkips: Story = {
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(document.querySelector('.guide-box')).toBeNull())
     await expect(onEnd).toHaveBeenCalledTimes(1)
+  },
+}
+
+export const TellsWhatIsNew: Story = {
+  render: () => ({ components: { Demo }, template: '<Demo news />' }),
+  play: async ({ canvasElement }) => {
+    onEnd.mockClear()
+    open.mockClear()
+    const button = within(canvasElement).getByRole('button')
+    await userEvent.click(button)
+    await says(/Kira puasa Ramadan/)
+    await expect(box().getByText('Baharu')).toBeVisible()
+    press('Seterusnya')
+    await says(/Selaraskan puasa/)
+    press('Selesai')
+    await waitFor(() => expect(document.querySelector('.guide-box')).toBeNull())
+    await expect(open).not.toHaveBeenCalled()
+    await expect(onEnd).toHaveBeenLastCalledWith(false)
+
+    await userEvent.click(button)
+    await says(/Kira puasa Ramadan/)
+    press('Lihat')
+    await waitFor(() => expect(document.querySelector('.guide-box')).toBeNull())
+    await expect(open).toHaveBeenCalledWith('/missed-fasts')
+    await expect(onEnd).toHaveBeenLastCalledWith(true)
   },
 }

@@ -61,6 +61,13 @@ carries a new version and its own changelog entry.
 - `/changelog` renders every changelog entry, newest first, with the running
   version marked.
 
+### Telling readers
+
+- A version with a new feature also adds its news to `NEWS` in
+  `apps/web/app/utils/guides.ts`, and marks the new control's guide step as `added`
+  (see Guides in the Web spec). Fixes and small changes stay in the changelog.
+- Home holds three pieces of news at most; the oldest gives way.
+
 ## Invariants
 
 - The version the app renders is the version in the bundled changelog.

@@ -17,7 +17,16 @@
   line-height: 1.5;
   text-align: start;
 }
+.guide-box .guide-new {
+  display: block;
+  inline-size: fit-content;
+  margin-block-end: var(--space-2);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
 .guide-box .driver-popover-footer {
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-block-start: var(--space-4);
 }
@@ -51,7 +60,8 @@
   border-color: transparent;
   color: var(--muted);
 }
-.guide-box .driver-popover-footer .driver-popover-next-btn {
+.guide-box .driver-popover-footer .driver-popover-next-btn:not(:has(+ .guide-open)),
+.guide-box .driver-popover-footer .guide-open {
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-fg);

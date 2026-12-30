@@ -648,6 +648,8 @@ watch(slide, () => {
 const { start: startGuide } = useGuide('home', {
   ready: () =>
     slide.value === 'summary' && summaryPage.value === 0 && state.value !== 'loading',
+  // The update notice comes first.
+  auto: () => !needRefresh.value,
 })
 function showGuide() {
   closeDock()

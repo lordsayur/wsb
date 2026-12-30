@@ -3,23 +3,22 @@
 import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import '~/assets/css/guide.css'
-import { hasStepAfter, type GuideStep } from './guides'
+import { guideTarget as find, hasStepAfter, type GuideStep } from './guides'
 
 export interface GuideOptions {
   steps: readonly GuideStep[]
   text: (step: GuideStep) => string
-  labels: { next: string; back: string; done: string; skip: string }
+  labels: { next: string; back: string; done: string; skip: string; fresh: string; open: string }
+  /** Only what is new, and labelled so. */
+  fresh?: boolean
+  /** Opens the page a piece of news is about. */
+  open: (to: string) => void
   /** The tab on show, and how to change it. */
   view?: () => string
   show?: (view: string) => void | Promise<void>
-  onEnd: () => void
-}
-
-/** Closed `<details>` and other tabs hold targets nobody can see. */
-function find(target: string): Element | undefined {
-  return [...document.querySelectorAll(`[data-guide="${target}"]`)].find(
-    (element) => element.checkVisibility?.() ?? element.getClientRects().length > 0,
-  )
+  onStep?: (step: GuideStep) => void
+  /** `opened`: it ended because the reader went to see a piece of news. */
+  onEnd: (opened: boolean) => void
 }
 
 /** Starts it and returns how to close it early. */
@@ -31,6 +30,7 @@ export function runGuide(options: GuideOptions): () => void {
   const events = new AbortController()
   let at = -1
   let ended = false
+  let opened = false
   let moving = false
 
   const onScreen = (target: string) => find(target) !== undefined
@@ -49,6 +49,7 @@ export function runGuide(options: GuideOptions): () => void {
       at = index
       moving = false
       tour.drive(index)
+      options.onStep?.(steps[index]!)
       return
     }
     moving = false
@@ -76,13 +77,32 @@ export function runGuide(options: GuideOptions): () => void {
     })),
     onNextClick: () => void move(1),
     onPrevClick: () => void move(-1),
-    onPopoverRender: ({ wrapper, footer, closeButton, previousButton, nextButton }) => {
+    onPopoverRender: ({ wrapper, title, footer, closeButton, previousButton, nextButton }) => {
       const next = hasNext()
       nextButton.textContent = next ? labels.next : labels.done
       closeButton.textContent = labels.skip
       closeButton.hidden = !next
       previousButton.hidden = at === 0
       footer.prepend(closeButton)
+      if (options.fresh) {
+        const label = document.createElement('span')
+        label.className = 'guide-new'
+        label.textContent = labels.fresh
+        title.prepend(label, ' ')
+      }
+      const to = steps[at]?.to
+      if (to) {
+        const open = document.createElement('button')
+        open.type = 'button'
+        open.className = 'guide-open'
+        open.textContent = labels.open
+        open.addEventListener('click', () => {
+          opened = true
+          tour.destroy()
+          options.open(to)
+        })
+        nextButton.after(open)
+      }
       wrapper.setAttribute('aria-modal', 'true')
     },
     onDestroyed: () => {
@@ -90,7 +110,7 @@ export function runGuide(options: GuideOptions): () => void {
       ended = true
       events.abort()
       if (before && before !== options.view?.()) void options.show?.(before)
-      options.onEnd()
+      options.onEnd(opened)
       // After driver.js's own attempt, which a guide of several steps loses.
       setTimeout(() => {
         if (opener instanceof HTMLElement && opener !== document.body) {

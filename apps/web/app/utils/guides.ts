@@ -6,6 +6,10 @@ export interface GuideStep {
   target?: string
   /** The page's tab that holds the target. */
   view?: string
+  /** Newer than its guide: who saw the guide before is shown this step alone, once. */
+  added?: true
+  /** News on Home: the page it opens. Its sentence is `guide.news.<id>`. */
+  to?: string
 }
 
 export const GUIDES = {
@@ -51,11 +55,50 @@ export const GUIDES = {
   data: [
     { id: 'kept', target: 'data-kept' },
     { id: 'backup', target: 'data-backup' },
-    { id: 'sync', target: 'data-sync' },
+    { id: 'sync', target: 'data-sync', added: true },
   ],
 } as const satisfies Record<string, readonly GuideStep[]>
 
 export type GuideId = keyof typeof GUIDES
+
+/** specs/release/spec.md — new features told on Home, in this order, three at most. */
+export const NEWS: readonly (GuideStep & {
+  to: string
+  /** The guide or new step that shows the feature; who saw that needs no news of it. */
+  shownBy?: string
+})[] = [
+  { id: 'fasts', target: 'home-menu', to: '/missed-fasts', shownBy: 'fasts' },
+  { id: 'sync', target: 'home-menu', to: '/your-data', shownBy: 'data.sync' },
+]
+
+/** What the device keeps once a new step or a piece of news was shown. */
+export const stepKey = (id: GuideId, step: GuideStep) =>
+  step.to ? `news.${step.id}` : `${id}.${step.id}`
+
+/** What a guide offers by itself: all of it once, later only what is new. */
+export function guideOffer(
+  id: GuideId,
+  seen: readonly string[],
+): { steps: readonly GuideStep[]; fresh: boolean } {
+  const steps: readonly GuideStep[] = GUIDES[id]
+  if (!seen.includes(id)) return { steps, fresh: false }
+  const news =
+    id === 'home' ? NEWS.filter(({ shownBy }) => !shownBy || !seen.includes(shownBy)) : []
+  return {
+    steps: [...steps.filter((step) => step.added), ...news].filter(
+      (step) => !seen.includes(stepKey(id, step)),
+    ),
+    fresh: true,
+  }
+}
+
+/** What to keep as seen for these steps; `steps` are those that can be shown. */
+export function seenKeys(id: GuideId, steps: readonly GuideStep[], fresh: boolean): string[] {
+  const keys = steps.filter((step) => step.added || step.to).map((step) => stepKey(id, step))
+  if (fresh) return keys
+  // A first visit has no old version to compare with: nothing is news.
+  return [id, ...keys, ...(id === 'home' ? NEWS.map((step) => stepKey(id, step)) : [])]
+}
 
 /** Where each guide runs, for the Help page; `name` is a key in the catalogues. */
 export const GUIDE_PAGES: Record<GuideId, { path: string; icon: string; name: string }> = {
@@ -74,32 +117,44 @@ export const GUIDE_PAGES: Record<GuideId, { path: string; icon: string; name: st
   data: { path: '/your-data', icon: 'lucide:save', name: 'data.title' },
 }
 
-/**
- * Whether a step can still come after `index`. A step on another tab counts:
- * it can only be looked for once that tab is open.
- */
+/** The visible element of a step: closed `<details>` and other tabs hide theirs. */
+export function guideTarget(target: string): Element | undefined {
+  return [...document.querySelectorAll(`[data-guide="${target}"]`)].find(
+    (element) => element.checkVisibility?.() ?? element.getClientRects().length > 0,
+  )
+}
+
+/** A step on another tab counts: it can only be looked for once that tab is open. */
+export function canShow(
+  step: GuideStep,
+  view: string | undefined,
+  onScreen: (target: string) => boolean,
+): boolean {
+  return (
+    !step.target || (step.view !== undefined && step.view !== view) || onScreen(step.target)
+  )
+}
+
+/** Whether a step can still come after `index`. */
 export function hasStepAfter(
   steps: readonly GuideStep[],
   index: number,
   view: string | undefined,
   onScreen: (target: string) => boolean,
 ): boolean {
-  return steps
-    .slice(index + 1)
-    .some(
-      (step) =>
-        !step.target ||
-        (step.view !== undefined && step.view !== view) ||
-        onScreen(step.target),
-    )
+  return steps.slice(index + 1).some((step) => canShow(step, view, onScreen))
 }
 
-/** The guides already seen on this device; anything unreadable is none. */
-export function parseSeenGuides(raw: string | null): GuideId[] {
+const KNOWN = new Set<string>(
+  (Object.keys(GUIDES) as GuideId[]).flatMap((id) => seenKeys(id, GUIDES[id], false)),
+)
+
+/** The guides and new steps already seen here; anything unreadable is none. */
+export function parseSeenGuides(raw: string | null): string[] {
   try {
     const value: unknown = JSON.parse(raw ?? '[]')
     return Array.isArray(value)
-      ? value.filter((id): id is GuideId => typeof id === 'string' && id in GUIDES)
+      ? value.filter((key): key is string => KNOWN.has(key))
       : []
   } catch {
     return []

@@ -1,7 +1,17 @@
 // specs/web/spec.md — a module's guide: by itself the first time, then on request.
+// What a later version adds to it is shown once, alone.
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { GUIDES, parseSeenGuides, type GuideId, type GuideStep } from '~/utils/guides'
+import {
+  GUIDES,
+  canShow,
+  guideOffer,
+  guideTarget,
+  parseSeenGuides,
+  seenKeys,
+  type GuideId,
+  type GuideStep,
+} from '~/utils/guides'
 
 const STORAGE_KEY = 'wsb.guides.v1'
 /** Lets the page paint and settle before anything is pointed at. */
@@ -13,7 +23,7 @@ const BUSY = '[aria-haspopup][aria-expanded="true"], [role="dialog"]'
 export const useGuideRunning = () => useState('wsb:guideRunning', () => false)
 
 /** Null when storage is blocked: then nothing could remember a guide was seen. */
-function readSeen(): GuideId[] | null {
+function readSeen(): string[] | null {
   try {
     return parseSeenGuides(localStorage.getItem(STORAGE_KEY))
   } catch {
@@ -21,9 +31,9 @@ function readSeen(): GuideId[] | null {
   }
 }
 
-function markSeen(id: GuideId) {
+function markSeen(keys: string[]) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...(readSeen() ?? []), id])]))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set([...(readSeen() ?? []), ...keys])]))
   } catch {
     // It still runs on request.
   }
@@ -34,7 +44,7 @@ export function useGuide(
   options: {
     /** The page shows what the guide points at; it closes when this stops. */
     ready: () => boolean
-    /** False when the reader came for one place on the page. */
+    /** False when the reader came for one place on the page, or something else is showing. */
     auto?: () => boolean
     view?: () => string
     show?: (view: string) => void
@@ -50,7 +60,13 @@ export function useGuide(
   let close: (() => void) | undefined
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  async function start() {
+  /** Those with something on this page to point at. */
+  const showable = (steps: readonly GuideStep[]) =>
+    steps.filter((step) =>
+      canShow(step, options.view?.(), (target) => guideTarget(target) !== undefined),
+    )
+
+  async function run(steps: readonly GuideStep[], fresh: boolean) {
     if (running.value || !options.ready()) return
     running.value = true
     try {
@@ -60,22 +76,33 @@ export function useGuide(
         return
       }
       asked = false
-      markSeen(id)
+      const shown = showable(steps)
+      if (!fresh) markSeen(seenKeys(id, shown, false))
       close = runGuide({
-        steps: GUIDES[id],
-        text: (step: GuideStep) => t(`guide.steps.${id}.${step.id}`),
+        steps,
+        fresh,
+        text: (step: GuideStep) =>
+          t(step.to ? `guide.news.${step.id}` : `guide.steps.${id}.${step.id}`),
+        open: (to) => void router.push(to),
         labels: {
           next: t('guide.next'),
           back: t('guide.back'),
           done: t('guide.done'),
           skip: t('guide.skip'),
+          fresh: t('guide.new'),
+          open: t('guide.open'),
         },
         view: options.view,
         show: async (view) => {
           options.show?.(view)
           await nextTick()
         },
-        onEnd: () => {
+        onStep: (step) => {
+          if (fresh) markSeen(seenKeys(id, [step], true))
+        },
+        onEnd: (opened) => {
+          // Off to see one of them: the others wait for the next visit.
+          if (fresh && !opened) markSeen(seenKeys(id, shown, true))
           running.value = false
           close = undefined
         },
@@ -85,6 +112,8 @@ export function useGuide(
       running.value = false
     }
   }
+
+  const start = () => run(GUIDES[id], false)
 
   /**
    * The address forgets the request first, so a reload does not repeat it. A page
@@ -105,10 +134,12 @@ export function useGuide(
       timer = setTimeout(() => void replay(), SETTLE_MS)
       return
     }
-    if (!options.ready() || options.auto?.() === false) return
-    if (readSeen()?.includes(id) !== false) return
+    if (!options.ready()) return
     timer = setTimeout(() => {
-      if (!document.querySelector(BUSY)) void start()
+      const seen = readSeen()
+      if (!seen || options.auto?.() === false || document.querySelector(BUSY)) return
+      const { steps, fresh } = guideOffer(id, seen)
+      if (showable(steps).length) void run(steps, fresh)
     }, SETTLE_MS)
   }
 

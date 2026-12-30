@@ -735,6 +735,12 @@
     "back": "Kembali",
     "done": "Selesai",
     "skip": "Langkau",
+    "new": "Baharu",
+    "open": "Lihat",
+    "news": {
+      "fasts": "Kira puasa Ramadan yang tertinggal dan rancang hari untuk menggantikannya. Ia ada dalam Qadha puasa.",
+      "sync": "Selaraskan puasa yang tertinggal dan zikir antara peranti. Ia ada dalam Data anda."
+    },
     "steps": {
       "home": {
         "slides": "Leret ke kiri atau kanan untuk waktu hari ini dan mingguan.",
@@ -778,7 +784,7 @@
       "data": {
         "kept": "Inilah apa yang anda catat dalam aplikasi.",
         "backup": "Simpan fail sandaran supaya data anda selamat atau untuk dipindahkan ke peranti lain.",
-        "sync": "Atau guna awan anda sendiri supaya semua peranti anda selaras."
+        "sync": "Guna awan anda sendiri supaya semua peranti anda selaras."
       }
     }
   },

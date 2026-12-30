@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.4.0 — 2026-12-30
+
+- New features are now pointed out once, on Home and on their own page, in the style of the guides
+
 ## 4.3.1 — 2026-12-30
 
 - Corrected and matched the spelling of many Jawi words

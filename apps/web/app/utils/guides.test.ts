@@ -4,7 +4,15 @@ import en from '../../i18n/locales/en.json'
 import ms from '../../i18n/locales/ms.json'
 import msArab from '../../i18n/locales/ms-Arab.json'
 import { ICONS } from './icons'
-import { GUIDES, GUIDE_PAGES, hasStepAfter, parseSeenGuides } from './guides'
+import {
+  GUIDES,
+  GUIDE_PAGES,
+  NEWS,
+  guideOffer,
+  hasStepAfter,
+  parseSeenGuides,
+  seenKeys,
+} from './guides'
 
 // specs/web/spec.md — guides.
 describe('guides', () => {
@@ -18,6 +26,7 @@ describe('guides', () => {
         Object.entries(messages.guide.steps).map(([id, list]) => [id, Object.keys(list).sort()]),
       )
       expect(texts).toEqual(steps)
+      expect(Object.keys(messages.guide.news).sort()).toEqual(NEWS.map(({ id }) => id).sort())
     },
   )
 
@@ -46,8 +55,48 @@ describe('guides', () => {
     expect(hasStepAfter(GUIDES.fasts, 4, 'plan', () => true)).toBe(false)
   })
 
+  it('keeps the news on Home short, and every page it opens has a guide', () => {
+    expect(NEWS.length).toBeLessThanOrEqual(3)
+    const paths = Object.values(GUIDE_PAGES).map(({ path }) => path)
+    for (const { to } of NEWS) expect(paths).toContain(to)
+  })
+
+  it('shows a first visit the whole guide, and no news after it', () => {
+    expect(guideOffer('home', [])).toEqual({ steps: GUIDES.home, fresh: false })
+    const seen = seenKeys('home', GUIDES.home, false)
+    expect(guideOffer('home', seen).steps).toEqual([])
+  })
+
+  it('shows who saw the guide before only what is new, once', () => {
+    const home = guideOffer('home', ['home'])
+    expect(home).toEqual({ steps: NEWS, fresh: true })
+    expect(guideOffer('home', ['home', ...seenKeys('home', home.steps, true)]).steps).toEqual([])
+    // A feature already seen in its own place is no news; the others still are.
+    const left = (...seen: string[]) => guideOffer('home', ['home', ...seen]).steps.map(({ id }) => id)
+    expect(left()).toEqual(['fasts', 'sync'])
+    expect(left('fasts')).toEqual(['sync'])
+    expect(left('news.fasts')).toEqual(['sync'])
+    expect(left('fasts', 'data.sync')).toEqual([])
+
+    const data = guideOffer('data', ['data'])
+    expect(data.steps.map(({ id }) => id)).toEqual(['sync'])
+    expect(guideOffer('data', ['data', ...seenKeys('data', data.steps, true)]).steps).toEqual([])
+    expect(guideOffer('table', ['table']).steps).toEqual([])
+  })
+
+  it('keeps a new step that was not on screen for later', () => {
+    const seen = seenKeys('data', GUIDES.data.slice(0, 2), false)
+    expect(seen).toEqual(['data'])
+    expect(guideOffer('data', seen).steps.map(({ id }) => id)).toEqual(['sync'])
+  })
+
   it('reads what was seen, and nothing from a broken value', () => {
     expect(parseSeenGuides('["home","gone",3]')).toEqual(['home'])
+    expect(parseSeenGuides('["data","data.sync","news.sync","news.gone"]')).toEqual([
+      'data',
+      'data.sync',
+      'news.sync',
+    ])
     expect(parseSeenGuides(null)).toEqual([])
     expect(parseSeenGuides('{')).toEqual([])
     expect(parseSeenGuides('{"home":true}')).toEqual([])
