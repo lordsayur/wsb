@@ -102,8 +102,24 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
   the Ramadan log.
 - **Published language:** `FastingLog`, `YearBalance`, `Repayment`, `Ramadan`. See
   [`fasting/spec.md`](./fasting/spec.md).
-- **Invariant:** the log never leaves the device; the web shell stores it.
-- **Depends on:** Prayer Times (Hijri months in force).
+- **Invariant:** the log is never sent to our server; the web shell stores it.
+- **Depends on:** Prayer Times (Hijri months in force), Personal data (how it is kept).
+
+## Tasbih — core domain
+
+- **Owns:** the free count, zikir and their limits.
+- **Published language:** `Zikir`, `ZikirBook`. See [`tasbih/spec.md`](./tasbih/spec.md).
+- **Invariant:** counts stay on the device; only the list of zikir is personal data.
+- **Depends on:** Personal data (how the list is kept).
+
+## Personal data — supporting domain
+
+- **Owns:** entries, how two copies merge, the backup file, and sync through the reader's
+  own cloud.
+- **Published language:** `PersonalData`, `Entries`, `Backup`, `CloudFolder`. See
+  [`personal-data/spec.md`](./personal-data/spec.md).
+- **Invariant:** it knows nothing of any mini app; each describes its own data.
+- **Depends on:** nothing.
 
 ## Analytics — supporting domain
 

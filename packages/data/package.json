@@ -17,7 +17,8 @@
     "./quran/audio": "./src/quran/audio.ts",
     "./analytics": "./src/analytics.ts",
     "./notifications": "./src/notifications.ts",
-    "./feedback": "./src/feedback.ts"
+    "./feedback": "./src/feedback.ts",
+    "./cloud": "./src/cloud.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

@@ -30,6 +30,9 @@ export async function requestDeviceNotifications(): Promise<boolean> {
   return enabled
 }
 
+/** Shown without a service worker, which nothing else can list. */
+const own = new Set<Notification>()
+
 export async function showDeviceNotification(
   title: string,
   body: string,
@@ -50,5 +53,21 @@ export async function showDeviceNotification(
       return
     }
   }
-  new Notification(title, options)
+  own.add(new Notification(title, options))
+}
+
+/** Takes back those whose tag starts so; a browser that cannot leaves them. */
+export async function clearDeviceNotifications(prefix: string): Promise<void> {
+  if (!deviceNotificationsSupported()) return
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration()
+    const listed = (await registration?.getNotifications?.()) ?? []
+    for (const shown of [...listed, ...own]) {
+      if (!shown.tag.startsWith(prefix)) continue
+      shown.close()
+      own.delete(shown)
+    }
+  } catch {
+    // They stay in the notification centre.
+  }
 }

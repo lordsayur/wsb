@@ -2,6 +2,7 @@
 // Pure rules: the shell passes in today, the Hijri months and the stored log.
 import { daysBetween, hijriDateOf, parseHijriDate, type HijriDay, type HijriMonth } from './calendar.ts'
 import { shiftDate } from './index.ts'
+import type { PersonalData } from './personalData.ts'
 
 const RAMADAN = 9
 /** The most fasts one Ramadan can hold. */
@@ -74,6 +75,62 @@ export function parseFastingLog(value: unknown): FastingLog {
     if (!repayments.has(date)) repayments.set(date, { date, year, done: done === true })
   }
   return { years: [...years.values()], repayments: [...repayments.values()] }
+}
+
+/**
+ * The log as entries: `year/1447`, `archived/1447`, `day/1448/2027-02-10` and
+ * `repayment/2027-01-04`. A day or a repayment brings its year back when only the
+ * year was removed on another device.
+ */
+export const fastingData: PersonalData<FastingLog> = {
+  id: 'fasting',
+  toValues: (log) =>
+    Object.fromEntries([
+      ...log.years.flatMap(({ year, undated, days, archived }): [string, unknown][] => [
+        [`year/${year}`, undated],
+        ...(archived ? [[`archived/${year}`, true] as [string, unknown]] : []),
+        ...Object.entries(days).map(([date, state]): [string, unknown] => [
+          `day/${year}/${date}`,
+          state,
+        ]),
+      ]),
+      ...log.repayments.map(({ date, year, done }): [string, unknown] => [
+        `repayment/${date}`,
+        { year, done },
+      ]),
+    ]),
+  fromValues: (values) => {
+    const years = new Map<number, { year: number; undated: unknown; days: Map<string, unknown>; archived: boolean }>()
+    const repayments: unknown[] = []
+    const yearOf = (year: number) => {
+      const found = years.get(year) ?? { year, undated: 0, days: new Map(), archived: false }
+      years.set(year, found)
+      return found
+    }
+    for (const [key, value] of Object.entries(values)) {
+      const [kind, first, date] = key.split('/')
+      // A number that does not read is left out: as zero it would undo a good one.
+      if (kind === 'year') {
+        if (Number.isInteger(value)) yearOf(Number(first)).undated = value
+      }
+      else if (kind === 'day' && date) yearOf(Number(first)).days.set(date, value)
+      else if (kind === 'repayment') {
+        const { year, done } = (value ?? {}) as Record<string, unknown>
+        if (isYear(year)) yearOf(year)
+        repayments.push({ date: first, year, done })
+      }
+    }
+    // Last, so that a leftover mark alone does not bring a year back.
+    for (const [key, value] of Object.entries(values)) {
+      const [kind, first] = key.split('/')
+      const entry = kind === 'archived' ? years.get(Number(first)) : undefined
+      if (entry) entry.archived = value === true
+    }
+    return parseFastingLog({
+      years: [...years.values()].map((entry) => ({ ...entry, days: Object.fromEntries(entry.days) })),
+      repayments,
+    })
+  },
 }
 
 // --- Dates ---
@@ -273,20 +330,36 @@ function withYear(
     ...log,
     years: [...log.years.filter((item) => item.year !== year), change(entry)],
   }
-  const balance = balanceFor(next, months, year)!
+  return dropSurplus(next, months, year)
+}
+
+function dropSurplus(
+  log: FastingLog,
+  months: readonly HijriMonth[],
+  year: number,
+): FastingLog {
+  const balance = balanceFor(log, months, year)!
   const surplus = balance.planned - balance.left
-  if (surplus <= 0) return next
+  if (surplus <= 0) return log
   const dropped = new Set(
-    next.repayments
+    log.repayments
       .filter((item) => item.year === year && !item.done)
       .map((item) => item.date)
       .sort()
       .slice(-surplus),
   )
   return {
-    ...next,
-    repayments: next.repayments.filter((item) => !dropped.has(item.date)),
+    ...log,
+    repayments: log.repayments.filter((item) => !dropped.has(item.date)),
   }
+}
+
+/** Drops the plans no year needs, which two merged copies can leave. */
+export function dropSurplusPlans(
+  log: FastingLog,
+  months: readonly HijriMonth[],
+): FastingLog {
+  return log.years.reduce((next, { year }) => dropSurplus(next, months, year), log)
 }
 
 /** Sets a year's missed count; days logged by date keep their own part of it. */

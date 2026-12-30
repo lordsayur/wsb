@@ -93,6 +93,8 @@ defineProps<{
 }
 
 .head {
+  /* The same edge as the nav row, inside a centred column too. */
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -105,8 +107,17 @@ defineProps<{
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
+.head :deep(.sync-link) {
+  /* A finger's height without making the row taller. */
+  margin-block: calc(-1 * var(--space-4));
+  margin-inline-start: auto;
+  padding-block: var(--space-4);
+  text-decoration: none;
+}
 .intro {
   margin: 0;
+  width: 100%;
+  align-self: flex-start;
   max-width: 60ch;
   color: var(--muted);
   font-size: 0.88rem;

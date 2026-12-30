@@ -331,16 +331,28 @@
     "intro": "Digital tasbih for zikir. Tap anywhere to count.",
     "label": "Tasbih counter, {count}",
     "count": "Count: {count}",
-    "hint": "Tap anywhere to add one. Use the side keys to subtract one or reset.",
     "increment": "Add one",
     "decrement": "Subtract one",
-    "reset": "Reset to zero",
-    "stepLabel": "Notify every",
-    "enableNotifications": "Enable notifications",
-    "notificationsOn": "Notify every {step}",
+    "reset": "Reset",
+    "stepLabel": "Alert every",
+    "resetConfirm": "Reset the count to zero?",
+    "free": "Free count",
+    "choose": "Zikir to count",
+    "of": "{count} of {target}",
+    "part": "part {index} of {total}",
+    "complete": "Complete",
+    "again": "Start again",
+    "restartConfirm": "Start this zikir again from the beginning?",
+    "next": "Next: {name}",
+    "finished": "{name} is complete.",
     "notifyTitle": "Tasbih {count}",
     "notifyBody": "Tasbih count reached {count}.",
-    "resetConfirm": "Reset the count to zero?"
+    "enableNotifications": "Enable notifications",
+    "notificationsReady": "Notifications are on",
+    "resetTitle": "Reset",
+    "resetLimit": "Restart {name}",
+    "resetPrevious": "Back to {name}",
+    "resetStart": "Start from the beginning"
   },
   "ayat": {
     "title": "Quran verse challenge",
@@ -421,7 +433,7 @@
     "retention": "Retention",
     "retentionBody": "Raw events are kept for 90 days. After that only the daily totals remain.",
     "session": "Sessions are counted with a temporary identifier in the tab; it disappears when the tab closes.",
-    "notFasting": "No fasting records. Missed fasts and planned days stay on your device."
+    "notFasting": "No fasting records. Missed fasts and planned days stay on your device, unless you connect your own cloud storage. Then they go there directly, not to us."
   },
   "prayerTimes": {
     "title": "Prayer times",
@@ -746,12 +758,23 @@
       },
       "tasbih": {
         "count": "Tap anywhere on the page to count.",
-        "reset": "This starts again from zero. The minus key takes one away.",
+        "zikir": "Choose a zikir with limits here, or add your own in My zikir.",
+        "reset": "This resets the count, or goes back a limit. The minus key takes one away.",
         "step": "You are alerted each time the count reaches a multiple of this number."
       },
       "quran": {
         "scope": "Choose which part of the Quran the verse comes from.",
         "start": "Start gives you a random verse. Reveal its surah and number when you want to check yourself."
+      },
+      "zikir": {
+        "use": "Tap Count to start this zikir.",
+        "edit": "Change its name and limits with the pencil.",
+        "add": "Add your own here, with one limit or more."
+      },
+      "data": {
+        "kept": "This is what you have recorded in the app.",
+        "backup": "Save a backup file to keep it safe or move it to another device.",
+        "sync": "Or use your own cloud, and your devices stay in step."
       }
     }
   },
@@ -767,7 +790,109 @@
       "graph": "Compare prayer times over a month or a year",
       "dates": "Find holidays and Islamic dates",
       "tasbih": "Count your zikir",
-      "quran": "Test yourself on a random verse"
+      "quran": "Test yourself on a random verse",
+      "zikir": "Set up zikir with limits",
+      "data": "Keep your records safe"
     }
+  },
+  "data": {
+    "title": "Your data",
+    "intro": "What you record in the app is kept on this device.",
+    "link": "Back it up",
+    "kept": "On this device",
+    "nothing": "Nothing recorded yet.",
+    "fasting": "Years: {years} · Repayment days: {days}",
+    "backup": "Backup",
+    "private": "Save a file to keep your data safe or move it to another device. Anyone who opens the file can read it.",
+    "save": "Save a backup",
+    "open": "Open a backup",
+    "from": "Backup from {date}",
+    "changes": "Items to add or update: {count}. Nothing will be deleted.",
+    "same": "Everything in this backup is already here.",
+    "restore": "Restore",
+    "cancel": "Cancel",
+    "close": "Close",
+    "error": {
+      "unreadable": "This file is not a backup, or it is damaged.",
+      "newer": "This backup comes from a newer version of the app. Update the app first.",
+      "save": "This could not be saved on your device. Check that your browser allows storage."
+    },
+    "done": {
+      "saved": "Backup saved. Look for it in your downloads.",
+      "restored": "Restored"
+    },
+    "zikir": "Zikir: {count}"
+  },
+  "cloud": {
+    "title": "Sync your devices",
+    "about": "Keep your devices in step through your own cloud storage. The app can open only its own folder there, and your data does not pass through our server.",
+    "connect": "Connect {cloud}",
+    "syncing": "Syncing…",
+    "synced": "Last synced {when}",
+    "now": "Sync now",
+    "again": "Connect again",
+    "disconnect": "Disconnect",
+    "delete": "Delete online copy",
+    "deleteAsk": "This deletes the online copy for all your devices. What is on this device stays.",
+    "storage": "Saved on this device and in your {cloud}",
+    "google": "Google Drive",
+    "microsoft": "OneDrive",
+    "problem": {
+      "reconnect": "Your sign-in has ended. Connect again to keep syncing.",
+      "deleted": "The online copy was deleted. Connect again to start a new one.",
+      "full": "Your cloud storage is full. Your data is still safe on this device.",
+      "outdated": "Another device uses a newer version of the app. Update the app here to sync.",
+      "offline": "You are offline. Your changes will sync later.",
+      "failed": "The last sync did not work. It will be tried again."
+    },
+    "note": {
+      "cancelled": "Nothing was connected.",
+      "failed": "The connection did not work. Please try again.",
+      "deleted": "The online copy is deleted and this device is disconnected.",
+      "kept": "The online copy could not be deleted. Please try again."
+    },
+    "status": {
+      "synced": "Synced",
+      "offline": "Offline",
+      "problem": "Not synced"
+    },
+    "first": "Getting your data…",
+    "auto": "Changes sync by themselves.",
+    "justNow": "Last synced just now"
+  },
+  "zikir": {
+    "title": "My zikir",
+    "intro": "The zikir you recite, each with one or more limits.",
+    "samples": {
+      "tahlil": "Tahlil",
+      "fatimah": "Zikir Fatimah",
+      "subhanallah": "سُبْحَانَ اللهِ",
+      "alhamdulillah": "الْحَمْدُ لِلّٰهِ",
+      "allahuakbar": "اللهُ أَكْبَرُ"
+    },
+    "empty": "No zikir yet.",
+    "full": "You have {count} zikir, the most there can be.",
+    "add": "Add zikir",
+    "use": "Count",
+    "useLabel": "Count {name}",
+    "edit": "Edit {name}",
+    "delete": "Delete {name}",
+    "deleteConfirm": "Delete {name}?",
+    "back": "Back to Tasbih",
+    "newTitle": "New zikir",
+    "editTitle": "Edit zikir",
+    "name": "Name",
+    "limits": "Limits",
+    "limitsHint": "When one limit is reached, the count goes on to the next.",
+    "optional": "Name (optional)",
+    "limitName": "Limit {index} name",
+    "limitTarget": "Limit {index} count",
+    "up": "Move limit {index} up",
+    "down": "Move limit {index} down",
+    "removeLimit": "Remove limit {index}",
+    "addLimit": "Add limit",
+    "save": "Save",
+    "invalid": "Give the zikir a name. Each limit needs a number from 1 to {max}, and a name when there is more than one.",
+    "saved": "Saved"
   }
 }

@@ -15,6 +15,9 @@ export function decrementCount(value: number): number {
   return clampCount(value - 1)
 }
 
+/** Whether a name is written in Arabic letters. */
+export const isArabic = (name: string) => /\p{Script=Arabic}/u.test(name)
+
 /** A milestone step is a whole number in [1, MAX]; bad values fall back to the default. */
 export function clampStep(value: number): number {
   if (!Number.isFinite(value)) return TASBIH_DEFAULT_STEP

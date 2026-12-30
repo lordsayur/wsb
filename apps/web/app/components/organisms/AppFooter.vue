@@ -100,6 +100,10 @@
                 <Icon name="lucide:smartphone" aria-hidden="true" />
                 {{ installLabel }}
               </button>
+              <button type="button" role="menuitem" @click="openYourData">
+                <Icon name="lucide:save" aria-hidden="true" />
+                {{ yourDataLabel }}
+              </button>
               <button type="button" role="menuitem" @click="openHelp">
                 <Icon name="lucide:circle-question-mark" aria-hidden="true" />
                 {{ helpLabel }}
@@ -266,6 +270,7 @@ defineProps<{
   ayatLabel: string
   reloadDataLabel: string
   reloadAppLabel: string
+  yourDataLabel: string
   privacyLabel: string
   shareLabel: string
   shareFormattedLabel: string
@@ -299,6 +304,7 @@ const emit = defineEmits<{
   ayat: []
   reloadData: []
   reloadApp: []
+  yourData: []
   privacy: []
   toggleNotifications: []
 }>()
@@ -388,6 +394,11 @@ function openFeedback() {
 
 function openAyat() {
   emit('ayat')
+  close()
+}
+
+function openYourData() {
+  emit('yourData')
   close()
 }
 

@@ -89,6 +89,13 @@ the Hijri year of that Ramadan.
 One day of fasting that repays one missed fast of a chosen Hijri year. It is
 **planned** until the reader confirms it, then **repaid**.
 
+## Personal data
+
+What a reader records in a mini app, such as missed fasts or a list of zikir. It is made
+of **entries**, the smallest parts that change by themselves. Settings are not personal
+data. A **backup** is one file that holds it all. An **online copy** is the same data in
+the reader's own Google Drive or OneDrive, which keeps their devices in step.
+
 ## Published start
 
 The first day of a Hijri month as printed in the Taqwim, before any moon sighting.

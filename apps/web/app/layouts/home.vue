@@ -572,6 +572,10 @@ function openAyat() {
   void navigateTo('/quran-verse-challenge')
 }
 
+function openYourData() {
+  void navigateTo('/your-data')
+}
+
 function openPrivacy() {
   void navigateTo('/privacy')
 }
@@ -714,6 +718,7 @@ const footerProps = computed(() => ({
   ayatLabel: t('action.ayat'),
   reloadDataLabel: t('action.reloadData'),
   reloadAppLabel: t('action.reloadApp'),
+  yourDataLabel: t('data.title'),
   privacyLabel: t('action.privacy'),
   shareLabel: t('action.share'),
   shareFormattedLabel: t('share.formatted'),
@@ -752,6 +757,7 @@ const footerHandlers = {
   ayat: openAyat,
   reloadData: reloadCurrent,
   reloadApp: reloadApp,
+  yourData: openYourData,
   privacy: openPrivacy,
   install: install.requestInstall,
   toggleNotifications: toggleNotifications,

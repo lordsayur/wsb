@@ -35,12 +35,23 @@ export const GUIDES = {
   ],
   tasbih: [
     { id: 'count', target: 'tasbih-count' },
+    { id: 'zikir', target: 'tasbih-zikir' },
     { id: 'reset', target: 'tasbih-reset' },
     { id: 'step', target: 'tasbih-step' },
+  ],
+  zikir: [
+    { id: 'use', target: 'zikir-use' },
+    { id: 'edit', target: 'zikir-edit' },
+    { id: 'add', target: 'zikir-add' },
   ],
   quran: [
     { id: 'scope', target: 'quran-scope' },
     { id: 'start', target: 'quran-start' },
+  ],
+  data: [
+    { id: 'kept', target: 'data-kept' },
+    { id: 'backup', target: 'data-backup' },
+    { id: 'sync', target: 'data-sync' },
   ],
 } as const satisfies Record<string, readonly GuideStep[]>
 
@@ -58,7 +69,9 @@ export const GUIDE_PAGES: Record<GuideId, { path: string; icon: string; name: st
   },
   dates: { path: '/important-dates', icon: 'lucide:calendar-days', name: 'dates.title' },
   tasbih: { path: '/tasbih', icon: 'lucide:circle-dot-dashed', name: 'tasbih.title' },
+  zikir: { path: '/my-zikir', icon: 'lucide:pencil', name: 'zikir.title' },
   quran: { path: '/quran-verse-challenge', icon: 'lucide:book-open', name: 'ayat.title' },
+  data: { path: '/your-data', icon: 'lucide:save', name: 'data.title' },
 }
 
 /**

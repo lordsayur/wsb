@@ -147,6 +147,7 @@ const items = computed(() => [
   { to: '/tasbih', icon: 'lucide:circle-dot-dashed', label: t('action.tasbih') },
   { to: '/quran-verse-challenge', icon: 'lucide:book-open', label: t('action.ayat') },
   { to: '/download', icon: 'lucide:download', label: t('action.downloads') },
+  { to: '/your-data', icon: 'lucide:save', label: t('data.title') },
   { to: '/help', icon: 'lucide:circle-question-mark', label: t('action.help') },
   { to: '/about', icon: 'lucide:info', label: t('action.about') },
   { to: '/feedback', icon: 'lucide:message-square', label: t('action.feedback') },

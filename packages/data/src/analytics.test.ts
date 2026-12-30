@@ -134,6 +134,12 @@ describe('buildPageview', () => {
     expect(row?.referrer_host).toBe('news.example')
   })
 
+  it('does not record that a reader came back from signing in', () => {
+    for (const host of ['accounts.google.com', 'login.live.com', 'login.microsoftonline.com']) {
+      expect(build({ referrer: `https://${host}/` })?.referrer_host).toBeNull()
+    }
+  })
+
   it('records no referrer for a malformed or empty value', () => {
     expect(build({ referrer: '' })?.referrer_host).toBeNull()
     expect(build({ referrer: 'not a url' })?.referrer_host).toBeNull()

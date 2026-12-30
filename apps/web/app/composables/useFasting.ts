@@ -1,11 +1,10 @@
 // specs/fasting/spec.md — the reader's fasting log, kept on this device only.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  EMPTY_FASTING_LOG,
   answerRepayment,
+  dropSurplusPlans,
   logDay,
-  parseFastingLog,
   ramadanDays,
   ramadanMasihiYears,
   ramadans,
@@ -20,51 +19,22 @@ import {
   type FastingLog,
   type HijriMonth,
 } from '@wsb/core'
+import { usePersonalData } from '~/composables/usePersonalData'
 import { ramadanYearText } from '~/utils/fasting'
-
-const STORAGE_KEY = 'wsb.fasting.v1'
+import { fastingStore } from '~/utils/personalStore'
 
 export function useFasting(
   months: () => readonly HijriMonth[],
   today: () => string,
 ) {
   const { locale } = useI18n()
-  const log = ref<FastingLog>(EMPTY_FASTING_LOG)
-  const ready = ref(false)
-  const saveFailed = ref(false)
-
-  function read() {
-    try {
-      log.value = parseFastingLog(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'))
-    } catch {
-      log.value = EMPTY_FASTING_LOG
-    }
-  }
+  const { data, ready, saveFailed, save: store } = usePersonalData(fastingStore)
+  // Two copies merged into one can plan more days than a year needs.
+  const log = computed(() => dropSurplusPlans(data.value, months()))
 
   function save(next: FastingLog) {
-    if (next === log.value) return
-    log.value = next
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      saveFailed.value = false
-      // Ask the browser not to clear it when space runs low; it may refuse.
-      void navigator.storage?.persist?.().catch(() => false)
-    } catch {
-      saveFailed.value = true
-    }
+    if (next !== log.value) store(next)
   }
-
-  /** Another tab changed it; `key` is null when everything was cleared. */
-  function onStorage(event: StorageEvent) {
-    if (event.key === STORAGE_KEY || event.key === null) read()
-  }
-
-  onMounted(() => {
-    read()
-    ready.value = true
-    window.addEventListener('storage', onStorage)
-  })
-  onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
 
   const span = computed(() => ramadans(months(), today()))
   const balances = computed(() => yearBalances(log.value, months()))

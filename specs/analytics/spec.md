@@ -42,7 +42,7 @@ Terms this context owns.
 - `device` is derived from the viewport width (`mobile`, `tablet`, `desktop`);
   no user-agent string is stored.
 - `referrer_host` is the referring host only (no path, no query). A same-origin
-  or empty referrer records no value.
+  or empty referrer records no value, and neither does a provider's sign-in page.
 - Every `/admin` route is never recorded: the insert constraint rejects it and
   the client never sends it.
 - Nothing else is collected. No cookie, no IP address, no account id, no

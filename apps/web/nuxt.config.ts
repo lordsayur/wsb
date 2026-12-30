@@ -138,6 +138,16 @@ export default defineNuxtConfig({
       process.env.SUPABASE_SERVICE_ROLE_KEY ??
       process.env.NUXT_SUPABASE_SERVICE_KEY ??
       "",
+    // specs/personal-data/spec.md — sign-in for the reader's own cloud. Set at run
+    // time as NUXT_CLOUD_KEY, NUXT_CLOUD_GOOGLE_ID and so on; a cloud that is not
+    // set up is not offered.
+    cloud: {
+      key: "",
+      googleId: "",
+      googleSecret: "",
+      microsoftId: "",
+      microsoftSecret: "",
+    },
     public: {
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL ?? "",
       supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
@@ -162,6 +172,14 @@ export default defineNuxtConfig({
         name: "wsb:dev-no-store",
         apply: "serve",
         configureServer(server) {
+          // An empty worker, so notifications take the same way as in a build.
+          server.middlewares.use((req, res, next) => {
+            if (!req.url?.endsWith("/dev-notify-sw.js")) return next();
+            res.setHeader("Content-Type", "text/javascript");
+            res.setHeader("Cache-Control", "no-store");
+            res.setHeader("Service-Worker-Allowed", "/");
+            res.end("");
+          });
           server.middlewares.use((_req, res, next) => {
             const writeHead = res.writeHead.bind(res);
             res.writeHead = ((...args: Parameters<typeof writeHead>) => {

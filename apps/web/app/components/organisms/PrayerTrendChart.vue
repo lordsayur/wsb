@@ -165,25 +165,28 @@
         </div>
       </div>
 
-      <table class="visually-hidden">
-        <caption>{{ chartLabel }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{{ dateLabel }}</th>
-            <th v-for="line in series" :key="line.prayer" scope="col">
-              {{ line.label }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(day, index) in days" :key="day.date">
-            <th scope="row">{{ day.label }}</th>
-            <td v-for="line in series" :key="line.prayer">
-              {{ line.times[index] }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <!-- A table grows to its rows whatever its own size says, so a box hides it. -->
+      <div class="visually-hidden">
+        <table>
+          <caption>{{ chartLabel }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ dateLabel }}</th>
+              <th v-for="line in series" :key="line.prayer" scope="col">
+                {{ line.label }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(day, index) in days" :key="day.date">
+              <th scope="row">{{ day.label }}</th>
+              <td v-for="line in series" :key="line.prayer">
+                {{ line.times[index] }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </template>
   </section>
 </template>

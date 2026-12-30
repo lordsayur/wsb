@@ -7,7 +7,12 @@ import {
   decrementCount,
   incrementCount,
   isMilestone,
+  isArabic,
 } from './tasbih'
+
+it('tells Arabic letters', () => {
+  expect(['سُبْحَانَ اللهِ', 'Zikir ذکير', 'Selawat', '33'].map(isArabic)).toEqual([true, true, false, false])
+})
 
 // specs/web/spec.md — the tasbih count never goes below zero or past the cap.
 describe('tasbih count', () => {

@@ -331,16 +331,28 @@
     "intro": "Tasbih digital untuk zikir. Ketik di mana-mana untuk mengira.",
     "label": "Kiraan tasbih, {count}",
     "count": "Kiraan: {count}",
-    "hint": "Ketik di mana-mana untuk tambah satu. Guna kekunci sisi untuk tolak satu atau set semula.",
     "increment": "Tambah satu",
     "decrement": "Tolak satu",
-    "reset": "Set semula kepada sifar",
-    "stepLabel": "Notifikasi setiap",
-    "enableNotifications": "Hidupkan notifikasi",
-    "notificationsOn": "Notifikasi setiap {step}",
+    "reset": "Set semula",
+    "stepLabel": "Isyarat setiap",
+    "resetConfirm": "Set semula kiraan kepada sifar?",
+    "free": "Kiraan bebas",
+    "choose": "Zikir untuk dikira",
+    "of": "{count} daripada {target}",
+    "part": "bahagian {index} daripada {total}",
+    "complete": "Selesai",
+    "again": "Mula semula",
+    "restartConfirm": "Mulakan semula zikir ini dari awal?",
+    "next": "Seterusnya: {name}",
+    "finished": "{name} sudah selesai.",
     "notifyTitle": "Tasbih {count}",
     "notifyBody": "Kiraan tasbih mencapai {count}.",
-    "resetConfirm": "Set semula kiraan kepada sifar?"
+    "enableNotifications": "Hidupkan notifikasi",
+    "notificationsReady": "Notifikasi dihidupkan",
+    "resetTitle": "Set semula",
+    "resetLimit": "Ulang {name}",
+    "resetPrevious": "Kembali ke {name}",
+    "resetStart": "Mula dari awal"
   },
   "ayat": {
     "title": "Cabaran Ayat Al-Quran",
@@ -421,7 +433,7 @@
     "retention": "Tempoh simpanan",
     "retentionBody": "Peristiwa mentah disimpan 90 hari. Selepas itu hanya jumlah harian kekal.",
     "session": "Sesi dikira dengan pengecam sementara dalam tab; ia hilang apabila tab ditutup.",
-    "notFasting": "Tiada rekod puasa. Puasa yang tertinggal dan hari yang dirancang kekal pada peranti anda."
+    "notFasting": "Tiada rekod puasa. Puasa yang tertinggal dan hari yang dirancang kekal pada peranti anda, kecuali anda menyambungkan storan awan anda sendiri. Data itu dihantar terus ke sana, bukan kepada kami."
   },
   "prayerTimes": {
     "title": "Waktu sembahyang",
@@ -746,12 +758,23 @@
       },
       "tasbih": {
         "count": "Ketik di mana-mana pada halaman ini untuk mengira.",
-        "reset": "Ini bermula semula dari sifar. Butang tolak mengurangkan satu.",
+        "zikir": "Pilih zikir yang ada had di sini, atau tambah zikir anda sendiri di Zikir saya.",
+        "reset": "Ini menetapkan semula kiraan, atau kembali ke had sebelumnya. Butang tolak mengurangkan satu.",
         "step": "Anda dimaklumkan setiap kali kiraan mencapai gandaan nombor ini."
       },
       "quran": {
         "scope": "Pilih bahagian al-Quran untuk ayat itu.",
         "start": "Mula memberi anda satu ayat rawak. Dedahkan surah dan nombornya apabila anda mahu menyemak."
+      },
+      "zikir": {
+        "use": "Ketik Kira untuk mula mengira zikir ini.",
+        "edit": "Ubah nama dan hadnya dengan ikon pensel.",
+        "add": "Tambah zikir anda sendiri di sini, dengan satu had atau lebih."
+      },
+      "data": {
+        "kept": "Inilah apa yang anda catat dalam aplikasi.",
+        "backup": "Simpan fail sandaran supaya data anda selamat atau untuk dipindahkan ke peranti lain.",
+        "sync": "Atau guna awan anda sendiri supaya semua peranti anda selaras."
       }
     }
   },
@@ -767,7 +790,109 @@
       "graph": "Bandingkan waktu sembahyang sebulan atau setahun",
       "dates": "Cari hari cuti dan tarikh Islam",
       "tasbih": "Kira zikir anda",
-      "quran": "Uji diri dengan ayat rawak"
+      "quran": "Uji diri dengan ayat rawak",
+      "zikir": "Tetapkan zikir dengan had",
+      "data": "Pastikan catatan anda selamat"
     }
+  },
+  "data": {
+    "title": "Data anda",
+    "intro": "Apa yang anda catat dalam aplikasi disimpan pada peranti ini.",
+    "link": "Buat sandaran",
+    "kept": "Pada peranti ini",
+    "nothing": "Belum ada catatan.",
+    "fasting": "Tahun: {years} · Hari ganti: {days}",
+    "backup": "Sandaran",
+    "private": "Simpan fail supaya data anda selamat atau untuk dipindahkan ke peranti lain. Sesiapa yang membuka fail itu boleh membacanya.",
+    "save": "Simpan sandaran",
+    "open": "Buka sandaran",
+    "from": "Sandaran pada {date}",
+    "changes": "Perkara yang akan ditambah atau dikemas kini: {count}. Tiada yang akan dipadam.",
+    "same": "Semua dalam sandaran ini sudah ada di sini.",
+    "restore": "Pulihkan",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "error": {
+      "unreadable": "Fail ini bukan sandaran atau sudah rosak.",
+      "newer": "Sandaran ini daripada versi aplikasi yang lebih baharu. Kemas kini aplikasi dahulu.",
+      "save": "Data tidak dapat disimpan pada peranti anda. Pastikan pelayar anda membenarkan storan."
+    },
+    "done": {
+      "saved": "Sandaran disimpan. Cari di folder muat turun anda.",
+      "restored": "Sudah dipulihkan"
+    },
+    "zikir": "Zikir: {count}"
+  },
+  "cloud": {
+    "title": "Segerakkan peranti anda",
+    "about": "Selaraskan peranti anda melalui storan awan anda sendiri. Aplikasi hanya boleh membuka foldernya sendiri di sana, dan data anda tidak melalui pelayan kami.",
+    "connect": "Sambung {cloud}",
+    "syncing": "Menyegerakkan…",
+    "synced": "Kali terakhir disegerakkan {when}",
+    "now": "Segerakkan sekarang",
+    "again": "Sambung semula",
+    "disconnect": "Putuskan sambungan",
+    "delete": "Padam salinan dalam talian",
+    "deleteAsk": "Salinan dalam talian akan dipadam untuk semua peranti anda. Data pada peranti ini kekal.",
+    "storage": "Disimpan pada peranti ini dan dalam {cloud} anda",
+    "google": "Google Drive",
+    "microsoft": "OneDrive",
+    "problem": {
+      "reconnect": "Log masuk anda sudah tamat. Sambung semula untuk terus menyegerakkan.",
+      "deleted": "Salinan dalam talian telah dipadam. Sambung semula untuk memulakan yang baharu.",
+      "full": "Storan awan anda penuh. Data anda masih selamat pada peranti ini.",
+      "outdated": "Peranti lain menggunakan versi aplikasi yang lebih baharu. Kemas kini aplikasi di sini untuk menyegerakkan.",
+      "offline": "Anda di luar talian. Perubahan anda akan disegerakkan kemudian.",
+      "failed": "Penyegerakan terakhir tidak berjaya. Ia akan dicuba lagi."
+    },
+    "note": {
+      "cancelled": "Tiada yang disambungkan.",
+      "failed": "Sambungan tidak berjaya. Sila cuba lagi.",
+      "deleted": "Salinan dalam talian sudah dipadam dan sambungan peranti ini diputuskan.",
+      "kept": "Salinan dalam talian tidak dapat dipadam. Sila cuba lagi."
+    },
+    "status": {
+      "synced": "Disegerakkan",
+      "offline": "Luar talian",
+      "problem": "Tidak disegerakkan"
+    },
+    "first": "Mendapatkan data anda…",
+    "auto": "Perubahan disegerakkan secara automatik.",
+    "justNow": "Baru sahaja disegerakkan"
+  },
+  "zikir": {
+    "title": "Zikir saya",
+    "intro": "Zikir yang anda amalkan, setiap satu dengan satu had atau lebih.",
+    "samples": {
+      "tahlil": "Tahlil",
+      "fatimah": "Zikir Fatimah",
+      "subhanallah": "سُبْحَانَ اللهِ",
+      "alhamdulillah": "الْحَمْدُ لِلّٰهِ",
+      "allahuakbar": "اللهُ أَكْبَرُ"
+    },
+    "empty": "Belum ada zikir.",
+    "full": "Anda mempunyai {count} zikir, iaitu jumlah maksimum.",
+    "add": "Tambah zikir",
+    "use": "Kira",
+    "useLabel": "Kira {name}",
+    "edit": "Edit {name}",
+    "delete": "Padam {name}",
+    "deleteConfirm": "Padam {name}?",
+    "back": "Kembali ke Tasbih",
+    "newTitle": "Zikir baharu",
+    "editTitle": "Edit zikir",
+    "name": "Nama",
+    "limits": "Had",
+    "limitsHint": "Apabila satu had dicapai, kiraan diteruskan ke had berikutnya.",
+    "optional": "Nama (pilihan)",
+    "limitName": "Nama had {index}",
+    "limitTarget": "Kiraan had {index}",
+    "up": "Alih had {index} ke atas",
+    "down": "Alih had {index} ke bawah",
+    "removeLimit": "Buang had {index}",
+    "addLimit": "Tambah had",
+    "save": "Simpan",
+    "invalid": "Beri nama kepada zikir ini. Setiap had memerlukan nombor dari 1 hingga {max}, dan nama jika ada lebih daripada satu had.",
+    "saved": "Disimpan"
   }
 }

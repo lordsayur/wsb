@@ -17,8 +17,10 @@ import PageTabs from '~/components/molecules/PageTabs.vue'
 import FastingPlanner from '~/components/organisms/FastingPlanner.vue'
 import FastingTimes from '~/components/organisms/FastingTimes.vue'
 import FastingYears from '~/components/organisms/FastingYears.vue'
+import SyncStatus from '~/components/molecules/SyncStatus.vue'
 import GuideButton from '~/components/atoms/GuideButton.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
+import { useCloud } from '~/composables/useCloud'
 import { useFasting } from '~/composables/useFasting'
 import { useFastingTimes } from '~/composables/useFastingTimes'
 import { useHijriMonths } from '~/composables/useHijriMonths'
@@ -51,6 +53,7 @@ const {
   () => today.value,
 )
 
+const { cloud, status } = useCloud()
 const { district } = useDistrict()
 const { timeFormat } = useSettings()
 const {
@@ -123,6 +126,9 @@ useSeoMeta({ title: () => t('fasting.title'), description: () => t('fasting.intr
   <PageShell>
     <PageHeader :title="t('fasting.title')">
       <template #actions><GuideButton @click="startGuide" /></template>
+      <template v-if="status" #badge>
+        <NuxtLink to="/your-data" class="sync-link"><SyncStatus :status="status" /></NuxtLink>
+      </template>
       <PageTabs v-model="tab" :label="t('fasting.title')" :tabs="tabs" />
     </PageHeader>
 
@@ -194,7 +200,10 @@ useSeoMeta({ title: () => t('fasting.title'), description: () => t('fasting.intr
         @archive="setArchived"
       />
 
-      <p class="muted">{{ t('fasting.storage') }}</p>
+      <p class="muted storage">
+        {{ cloud ? t('cloud.storage', { cloud: t(`cloud.${cloud.provider}`) }) : t('fasting.storage') }}
+        <NuxtLink to="/your-data">{{ t(cloud ? 'data.title' : 'data.link') }}</NuxtLink>
+      </p>
     </template>
   </PageShell>
 </template>
@@ -223,6 +232,13 @@ useSeoMeta({ title: () => t('fasting.title'), description: () => t('fasting.intr
 .muted {
   font-size: var(--text-sm);
   color: var(--muted);
+}
+/* The link beside it keeps a finger's height. */
+.storage a {
+  display: inline-block;
+  padding-block: var(--space-3);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 .failed {
   color: var(--danger);

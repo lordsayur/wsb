@@ -72,10 +72,13 @@ Terms from [`../glossary.md`](../glossary.md): **Missed fast**, **Repayment**,
 
 ### Storage
 
-- Everything is stored on the device alone. Nothing recorded here is sent
-  anywhere, and analytics sees only that the page was opened.
+- Everything is stored on the device. Nothing recorded here is sent to us, and analytics
+  sees only that the page was opened. It goes to the reader's own cloud only if they
+  connect one.
+- It is kept, backed up and restored as [personal data](../personal-data/spec.md).
 - Stored data that does not read as valid is dropped entry by entry; it never
   breaks the page.
+- Two copies merged can plan more days than a year has left; its latest planned days go.
 - When saving fails the reader is told.
 
 ## Invariants
@@ -119,7 +122,6 @@ Terms from [`../glossary.md`](../glossary.md): **Missed fast**, **Repayment**,
 ## Out of scope
 
 - Fidyah, and rulings on who must repay or how.
-- Backup, or sync between devices.
 - Reminders for planned days.
 
 ## Changelog

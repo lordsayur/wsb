@@ -149,7 +149,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - `/about`, `/changelog`, `/notifications`, `/important-dates`, `/help` and `/feedback`
   are plain pages reached from the footer menu, each linking back to the app.
 - Every page outside the home deck (`/about`, `/changelog`, `/download`,
-  `/important-dates`, `/missed-fasts`, `/help`,
+  `/important-dates`, `/missed-fasts`, `/my-zikir`, `/help`, `/your-data`,
   `/privacy`, `/notifications`, `/feedback`, `/tasbih`,
   `/quran-verse-challenge`, `/prayer-times` and `/prayer-times/graph`) shares
   one header organism. Its top nav row holds a menu button and the basmalah;
@@ -480,24 +480,24 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   never goes below zero and stops at 9999.
 - The main round key increments by one. A reset key returns the count to zero;
   a decrement key subtracts one. Both side keys do nothing at their limits.
-- Resetting a non-zero count asks for confirmation first, so an accidental tap
+- Resetting a non-zero count asks first, or with several limits asks where to go, so an accidental tap
   cannot wipe a running zikir; confirming resets to zero and cancelling leaves
   the count untouched.
 - Tapping anywhere on the page also increments, except on the reset and
-  decrement keys and on links. Space/Enter do the same from the keyboard.
+  decrement keys, on links and in the menu. Those two keys take taps at least 2.75rem wide, so a near
+  miss does not count. Space/Enter do the same from the keyboard.
 - Every increment, decrement, and reset requests a short device vibration where
-  `navigator.vibrate` exists; unsupported devices are unaffected. An increment
-  that lands on the notification step uses a longer, repeating pattern instead.
-- A notification step defaults to 100 and is editable on the page (whole number,
-  stored on the device). When device notifications are on, every increment that
-  lands exactly on a multiple of the step raises a notification: step 100 rings
-  at 100, 200, 300…; step 33 rings at 33, 66, 99…. Zero never rings.
+  `navigator.vibrate` exists; other devices are unaffected, except that an iPhone
+  ticks through a native switch (`specs/tasbih/spec.md`). An increment
+  that rings is felt as three pulses instead.
+- Free counts, zikir with limits and what rings are in [`../tasbih/spec.md`](../tasbih/spec.md).
+  The chosen zikir is picked in a native select; `/my-zikir` is reached from beside it.
 - The page offers the same device-notification switch as the menu: enabling it
   requests permission and turns on the shared `wsb.notifications` preference, so
-  prayer reminders and tasbih milestones share one choice. A blocked browser is
-  labelled, not silently ignored.
-- The count and the step are stored on the device, so a reload or a later visit
-  resumes where the user left off; reset stores zero.
+  prayer reminders and tasbih share one choice. A blocked browser is labelled, not
+  silently ignored.
+- The counts are kept on the device, so a reload or a later visit resumes where the user
+  left off; reset stores zero.
 - The menu panel has a **Tasbih** entry that opens `/tasbih`; it closes the
   menu. The page links back to the app and is fully localized (Malay first).
 
@@ -603,7 +603,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - A repaid year offers **Archive**. Archived years leave the list, and their days
   leave the list of days; they wait in a closed section under it, each with
   **Restore**. The calendar keeps their days marked.
-- The page says that everything is saved on this device only, and when it could not
+- The page says where everything is saved: on this device only, or also in the
+  reader's connected cloud, with the sync status in the header. It says when it could not
   be saved.
 - With nothing recorded it asks for the first year; later the choice of year is
   folded behind **Add year**.
@@ -611,8 +612,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 ### Guides
 
 - Each module with controls that are easy to miss has a short guide of its own: Home,
-  Missed fasts, the monthly table, the graph, Special days, Tasbih and the Quran verse
-  challenge. There is no tour of the whole app. The steps are listed in
+  Missed fasts, the monthly table, the graph, Special days, Tasbih, My zikir, the Quran verse
+  challenge and Your data. There is no tour of the whole app. The steps are listed in
   `apps/web/app/utils/guides.ts`, their sentences in the catalogues.
 - A step dims the page, lights one real control and says in one sentence what it is
   for. **Back** and **Next** move, **Skip** ends it and the last step has **Done**. The left and
@@ -634,6 +635,13 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - `/help` lists every guide with its page's name, icon and one line on what it covers.
   Choosing one opens the page and starts its guide, as often as the reader likes.
 - It ends with a link to `/feedback`.
+
+### Your data page
+
+- `/your-data` shows what the mini apps keep on the device and saves or restores a
+  backup, and connects the reader's own cloud, as in
+  [`../personal-data/spec.md`](../personal-data/spec.md). It is reached from
+  every menu and from Missed fasts. Once a cloud is connected, sync comes first.
 
 ### About page
 
@@ -661,7 +669,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   between the options. It has no visible group label; its accessible name
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
-  **Special days**, **Missed fasts**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms**, **Help** and
+  **Special days**, **Missed fasts**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms**, **Your data**, **Help** and
   **About**; it closes on Escape, on a tap outside it, or after choosing an
   action. Below 40rem (a phone) the menu, in the footer and in the page header
   alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
@@ -1201,7 +1209,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Increment, decrement, and reset request a vibration where supported, with
       a distinct pattern on each milestone.
 - [ ] The tasbih count and step survive a reload.
-- [ ] Tasbih notifications ring on every multiple of the step (100 by default).
+- [ ] The free count rings on every multiple of the step (100 by default).
 - [ ] Other platforms opens `/download`; the extension and TUI cards link to
       the latest GitHub release artifacts; Raycast is marked coming soon.
 - [ ] The TUI card shows the terminal install command and copies it on demand,

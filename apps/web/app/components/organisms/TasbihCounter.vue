@@ -174,6 +174,18 @@ const emit = defineEmits<{ increment: []; decrement: []; reset: [] }>()
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* A near miss would count: the side keys take taps a full fingertip wide. */
+.reset::after,
+.decrement::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 2.75rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
 .device-button:active {
   background: color-mix(in srgb, var(--fg) 10%, transparent);
 }

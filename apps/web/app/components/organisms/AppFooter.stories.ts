@@ -65,6 +65,7 @@ const meta: Meta<typeof AppFooter> = {
     ayatLabel: 'Cabaran Ayat Al-Quran',
     reloadDataLabel: 'Muat semula data',
     reloadAppLabel: 'Muat semula aplikasi',
+    yourDataLabel: 'Data anda',
     privacyLabel: 'Privasi',
     shareLabel: 'Kongsi waktu sembahyang',
     shareFormattedLabel: 'Teks berformat',
@@ -94,6 +95,7 @@ const meta: Meta<typeof AppFooter> = {
     onAyat: fn(),
     onReloadData: fn(),
     onReloadApp: fn(),
+    onYourData: fn(),
     onPrivacy: fn(),
     onToggleNotifications: fn(),
   },
@@ -227,6 +229,15 @@ export const InstallHidden: Story = {
     await expect(
       canvas.queryByRole('menuitem', { name: 'Pasang aplikasi' }),
     ).toBeNull()
+  },
+}
+
+export const OpenYourData: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Data anda' }))
+    await expect(args.onYourData).toHaveBeenCalledTimes(1)
   },
 }
 

@@ -168,6 +168,7 @@ Development keeps both surfaces running and publicly reachable:
 ## Non-goals (for now)
 
 - No custom backend service.
-- No user accounts or cloud sync beyond what the data port needs.
+- No user accounts of our own, and no personal data on our backend. A reader may sync
+  through their own Google Drive or OneDrive (`specs/personal-data/spec.md`).
 - No heavy UI framework tax on the shells; keep them thin.
 - No bespoke design system — atomic design + Storybook is the system.

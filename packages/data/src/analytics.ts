@@ -146,6 +146,13 @@ function normalizeLocale(locale: string): string {
   return value || 'ms'
 }
 
+/** Coming back from connecting a cloud; that is the reader's own business. */
+const SIGN_IN_HOSTS = new Set([
+  'accounts.google.com',
+  'login.microsoftonline.com',
+  'login.live.com',
+])
+
 /** Host only, no path or query; same-origin and empty referrers are dropped. */
 function referrerHost(
   referrer: string | null | undefined,
@@ -155,7 +162,7 @@ function referrerHost(
   try {
     const url = new URL(referrer)
     const own = origin ? new URL(origin).host : ''
-    if (!url.host || url.host === own) return null
+    if (!url.host || url.host === own || SIGN_IN_HOSTS.has(url.host)) return null
     return url.host.slice(0, 100)
   } catch {
     return null

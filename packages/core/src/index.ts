@@ -838,3 +838,5 @@ export function createPrayerTimes(
 export * from './quran.ts'
 export * from './calendar.ts'
 export * from './fasting.ts'
+export * from './personalData.ts'
+export * from './zikir.ts'

@@ -3,6 +3,17 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.2.0 — 2026-12-30
+
+- Tasbih now counts zikir with limits: pick Tahlil or Zikir Fatimah, or add your own in My zikir with as many limits as you need. At each limit it notifies you and moves on to the next
+- Reset a zikir with several limits to the start of this limit, the one before or the beginning
+- Tasbih now ticks on each tap on iPhone too.
+- Tasbih notifications clear themselves after a few seconds, where the device allows it
+- New Your data page, in the menu: save your missed fasts and zikir in a backup file, and restore them on this or another device
+- Short guides for My zikir and Your data
+- Fixed: opening the menu on Tasbih no longer adds a count
+- Fixed: the prayer times graph no longer scrolls into empty space
+
 ## 4.1.0 — 2026-12-29
 
 - New page: Missed fasts (Qadha puasa). Keep count of the Ramadan fasts you missed in any year, pick the days to repay them, and confirm each one as you fast

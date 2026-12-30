@@ -26,6 +26,8 @@ language; see [`CONTEXT-MAP.md`](./CONTEXT-MAP.md) for how they relate.
 | TUI shell | `apps/tui` | [`tui/spec.md`](./tui/spec.md) |
 | Quran Ayat (core domain) | `packages/core` + `packages/data` | [`quran/spec.md`](./quran/spec.md) |
 | Fasting (core domain) | `packages/core` + `apps/web` | [`fasting/spec.md`](./fasting/spec.md) |
+| Tasbih (core domain) | `packages/core` + `apps/web` | [`tasbih/spec.md`](./tasbih/spec.md) |
+| Personal data (supporting domain) | `packages/core` + `apps/web` | [`personal-data/spec.md`](./personal-data/spec.md) |
 | Analytics (supporting domain) | `supabase/migrations` + `packages/data` + `apps/web` | [`analytics/spec.md`](./analytics/spec.md) |
 | Notifications (supporting domain) | `packages/data` + `supabase/migrations` + `apps/web` | [`notifications/spec.md`](./notifications/spec.md) |
 | Feedback (supporting domain) | `packages/data` + `apps/web` | [`feedback/spec.md`](./feedback/spec.md) |
