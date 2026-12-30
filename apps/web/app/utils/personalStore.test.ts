@@ -9,6 +9,8 @@ let full = false
 beforeEach(() => {
   store = new Map()
   full = false
+  // Node 20, which CI runs, has none.
+  vi.stubGlobal('navigator', {})
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => {
