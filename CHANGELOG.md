@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.3.1 — 2026-12-30
+
+- Corrected and matched the spelling of many Jawi words
+
 ## 4.3.0 — 2026-12-30
 
 - Sync your missed fasts and zikir between your devices through your own Google Drive. Connect it in Your data, in the menu
