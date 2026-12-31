@@ -91,6 +91,9 @@
     "line": "{prayer}: {time}",
     "offsets": "Tambah 1 minit untuk Tutong dan 3 minit untuk Belait.",
     "copied": "Disalin ke papan klip",
+    "image": "Gambar",
+    "saved": "Gambar disimpan",
+    "failed": "Gambar tidak dapat dibuat",
     "formatted": "Teks berformat",
     "raw": "Teks mentah"
   },

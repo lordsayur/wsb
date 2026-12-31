@@ -69,9 +69,9 @@ const meta: Meta<typeof AppFooter> = {
     yourDataLabel: 'Data anda',
     privacyLabel: 'Privasi',
     shareLabel: 'Kongsi waktu sembahyang',
+    shareImageLabel: 'Gambar',
     shareFormattedLabel: 'Teks berformat',
     shareRawLabel: 'Teks mentah',
-    shareCopiedLabel: 'Disalin ke papan klip',
     notificationLabel: 'Hidupkan notifikasi',
     notificationsEnabled: false,
     notificationsSupported: true,
@@ -264,17 +264,15 @@ export const ChooseLocale: Story = {
 
 export const Share: Story = {
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', {
-        name: 'Kongsi waktu sembahyang',
-      }),
-    )
-    await expect(args.onShare).toHaveBeenCalledWith('formatted')
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Kongsi waktu sembahyang' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Gambar' }))
+    await expect(args.onShare).toHaveBeenCalledWith('image')
   },
 }
 
 export const ShareCopied: Story = {
-  args: { shareCopied: true },
+  args: { shareStatus: 'Disalin ke papan klip' },
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText('Disalin ke papan klip'),

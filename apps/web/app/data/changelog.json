@@ -1,6 +1,13 @@
 {
-  "version": "4.7.0",
+  "version": "4.8.0",
   "entries": [
+    {
+      "version": "4.8.0",
+      "date": "2026-12-31",
+      "changes": [
+        "Share prayer times as an image"
+      ]
+    },
     {
       "version": "4.7.0",
       "date": "2026-12-31",

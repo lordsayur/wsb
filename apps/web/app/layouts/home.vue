@@ -141,6 +141,7 @@ const {
   strip: stripRows,
   date,
   dates,
+  dayHijri,
   entries,
   baseEntries,
   progress,
@@ -429,12 +430,17 @@ function onSlideWheel(event: WheelEvent) {
   event.preventDefault()
 }
 
-const { copied: shareCopied, share } = useSharePrayerTimes(
+const {
+  status: shareStatus,
+  share,
+  prepare: prepareShare,
+} = useSharePrayerTimes(
   () => baseEntries.value,
   () => date.value,
   () => dates.value.hijri,
   () => locale.value,
   () => timeFormat.value,
+  () => ({ background: background.value, theme: theme.value.mode, hijri: dayHijri.value }),
 )
 
 const { pull, refreshing, threshold } = usePullToRefresh(reloadApp)
@@ -730,10 +736,10 @@ const footerProps = computed(() => ({
   yourDataLabel: t('data.title'),
   privacyLabel: t('action.privacy'),
   shareLabel: t('action.share'),
+  shareImageLabel: t('share.image'),
   shareFormattedLabel: t('share.formatted'),
   shareRawLabel: t('share.raw'),
-  shareCopiedLabel: t('share.copied'),
-  shareCopied: shareCopied.value,
+  shareStatus: shareStatus.value ? t(`share.${shareStatus.value}`) : '',
   installLabel: t('action.install'),
   showInstall: install.showMenuEntry.value,
   notificationLabel: notificationLabel.value,
@@ -748,6 +754,7 @@ const footerProps = computed(() => ({
 const footerHandlers = {
   'update:district': selectDistrict,
   share,
+  shareOpen: prepareShare,
   'update:locale': chooseLocale,
   'update:themeMode': setMode,
   'update:palette': setPalette,

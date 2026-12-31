@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.8.0 — 2026-12-31
+
+- Share prayer times as an image
+
 ## 4.7.0 — 2026-12-31
 
 - Add a mosque: the form now also takes opening hours, who owns it and a photo

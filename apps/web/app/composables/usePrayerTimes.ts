@@ -289,6 +289,10 @@ export function usePrayerTimes(
     return { masihi: formatDate(date.value, locale()), hijri }
   })
 
+  /** The date's own Hijri date, which does not roll at Maghrib: for a whole day's
+   *  timetable, such as the share image. */
+  const dayHijri = computed(() => formatHijriDate(date.value, locale(), hijriDate.value))
+
   // A missing entry renders an empty time so the sheet can show a placeholder.
   const displayRows = computed(() =>
     rows.value.map((row) => ({
@@ -322,6 +326,7 @@ export function usePrayerTimes(
   return {
     state,
     refreshing,
+    dayHijri,
     district,
     entries,
     rows: displayRows,

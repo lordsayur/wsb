@@ -857,10 +857,22 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 - The share button sits between the district selector and the menu button,
   squeezed into the same footer row.
-- A tap copies a formatted plain-text summary and confirms the copy to the user
+- A tap (or Enter, Space, ArrowDown) opens a small menu offering **image**,
+  **formatted** text or **raw** text. A tap elsewhere or Escape closes it.
+- A text choice copies the plain-text summary and confirms the copy to the user
   (localized, announced via a live region).
-- A press-and-hold (or right-click / ArrowDown) opens a small menu offering
-  **formatted** (default) or **raw** text.
+- **Image** is a 1080×1350 PNG made on the device, handed to the system share
+  sheet. Where files cannot be shared it is downloaded and the status says so;
+  closing the sheet says nothing. It is drawn as the menu opens; its code and
+  drawings load then, never with the prayer times.
+- The image holds the basmalah, day name, Hijri and Masihi dates, the eight
+  Brunei & Muara base times (Imsak, Subuh and Maghrib in the accent), the
+  district adjustment note and the app address, in the reader's language, time
+  format and writing direction. It is the whole day's timetable, so its Hijri
+  date is that day's own and does not move on at Maghrib.
+- It stands on the reader's chosen Home design in the current theme, in that
+  design's ink: the flat wall and pattern band, not the lit 3D scene. Mosaic and
+  aurora are simplified. A drawing that cannot load leaves the wall plain.
 - The summary includes the day name, both the Masihi and Hijri dates (each on
   its own line), the eight Brunei & Muara base times, and the district adjustment
   note ("add 1 minute for Tutong, 3 minutes for Belait").
@@ -1113,10 +1125,12 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] The Masihi and Hijri dates render side by side.
 - [ ] The main section is centered and has no title or tagline.
 - [ ] The footer has the district selector, share button, and menu button.
-- [ ] Share copies Brunei & Muara times, both dates, the district note, and the
+- [ ] A text choice copies Brunei & Muara times, both dates, the district note, and the
       app URL.
 - [ ] Share confirms the copy to the user.
-- [ ] Press-and-hold on share offers formatted (default) and raw text.
+- [ ] Tapping share offers image, formatted and raw text.
+- [ ] Image shares a PNG of the day's times on the chosen Home design and theme,
+      or downloads it where files cannot be shared.
 - [ ] Pulling down past the threshold reloads the app.
 - [ ] `/` renders the summary directly (no redirect) and the app always opens
       on it; `/summary` redirects to `/`; swiping or tapping to the summary
@@ -1606,3 +1620,5 @@ None published. Consumes core and the Data port.
   planned repayment days.
 - 2026-12-30 — add `/mosques`, a mosque page on Home and `/admin/mosques`.
 - 2026-12-31 — the summary's floating dock becomes a bottom sheet: district and menu lowest, a swipe down closes it, no close button.
+- 2026-12-31 — share can make an image of the day's times; a tap now opens the
+  menu, replacing press-and-hold.

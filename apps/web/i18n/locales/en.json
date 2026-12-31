@@ -91,6 +91,9 @@
     "line": "{prayer}: {time}",
     "offsets": "Add 1 minute for Tutong and 3 minutes for Belait.",
     "copied": "Copied to clipboard",
+    "image": "Image",
+    "saved": "Image saved",
+    "failed": "Could not make the image",
     "formatted": "Formatted text",
     "raw": "Raw text"
   },

@@ -10,10 +10,11 @@
 
       <ShareButton
         :label="shareLabel"
+        :image-label="shareImageLabel"
         :formatted-label="shareFormattedLabel"
         :raw-label="shareRawLabel"
-        :copied-label="shareCopiedLabel"
-        :copied="shareCopied"
+        :status="shareStatus"
+        @open="emit('shareOpen')"
         @share="emit('share', $event)"
       />
 
@@ -278,10 +279,10 @@ defineProps<{
   yourDataLabel: string
   privacyLabel: string
   shareLabel: string
+  shareImageLabel: string
   shareFormattedLabel: string
   shareRawLabel: string
-  shareCopiedLabel: string
-  shareCopied?: boolean
+  shareStatus?: string
   notificationLabel: string
   notificationsEnabled: boolean
   notificationsSupported?: boolean
@@ -295,7 +296,8 @@ const emit = defineEmits<{
   'update:customColor': [value: string]
   'update:timeFormat': [value: TimeFormat]
   'update:handMode': [value: HandMode]
-  share: [format: 'formatted' | 'raw']
+  share: [choice: 'image' | 'formatted' | 'raw']
+  shareOpen: []
   downloads: []
   install: []
   prayerTimes: []

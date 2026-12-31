@@ -1,12 +1,13 @@
 <template>
   <p class="basmalah" lang="ar" dir="rtl">
-    <span class="text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+    <span class="text">{{ BASMALAH }}</span>
   </p>
 </template>
 
 <script setup lang="ts">
 // specs/web/spec.md — atom: the basmalah. It is scripture, not interface copy,
 // so the same Arabic text renders in every locale and is never translated.
+import { BASMALAH } from '~/utils/basmalah'
 </script>
 
 <style scoped>

@@ -7,6 +7,9 @@ import {
 import type { PrayerEntry, TimeFormat } from '@wsb/core'
 
 export type ShareFormat = 'formatted' | 'raw'
+/** What the share menu offers, and what it says afterwards. */
+export type ShareChoice = 'image' | ShareFormat
+export type ShareStatus = '' | 'copied' | 'saved' | 'failed'
 
 export interface ShareTextInput {
   entries: readonly PrayerEntry[]

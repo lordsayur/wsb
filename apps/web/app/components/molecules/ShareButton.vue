@@ -1,5 +1,5 @@
 <template>
-  <div class="share">
+  <div ref="root" class="share">
     <button
       ref="trigger"
       type="button"
@@ -8,14 +8,9 @@
       :title="label"
       aria-haspopup="menu"
       :aria-expanded="open"
-      @pointerdown="startPress"
-      @pointerup="endPress"
-      @pointerleave="cancelPress"
-      @pointercancel="cancelPress"
-      @contextmenu.prevent="open = true"
       @keydown.down.prevent="openMenu"
       @keydown.up.prevent="openMenu"
-      @click="onClick"
+      @click="toggle"
     >
       <Icon name="lucide:share-2" size="1.15rem" aria-hidden="true" />
     </button>
@@ -29,6 +24,9 @@
         :aria-label="label"
         @keydown="onGroupKeydown"
       >
+        <button type="button" role="menuitem" @click="choose('image')">
+          {{ imageLabel }}
+        </button>
         <button type="button" role="menuitem" @click="choose('formatted')">
           {{ formattedLabel }}
         </button>
@@ -38,82 +36,67 @@
       </div>
     </Transition>
 
-    <span class="status" role="status">{{ copied ? copiedLabel : '' }}</span>
+    <span class="status" role="status">{{ status }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
-// specs/web/spec.md — molecule: tap shares formatted text, press-and-hold
-// opens the formatted/raw choice. Clipboard work stays in the shell.
+// specs/web/spec.md — molecule: tap opens the image/formatted/raw choice. The
+// drawing and clipboard work stay in the shell.
 import { nextTick, onBeforeUnmount, ref } from 'vue'
-import type { ShareFormat } from '~/utils/share'
+import type { ShareChoice } from '~/utils/share'
 import { onGroupKeydown } from '~/utils/rovingFocus'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{
     label: string
+    imageLabel: string
     formattedLabel: string
     rawLabel: string
-    copiedLabel?: string
-    copied?: boolean
-    holdMs?: number
+    /** What just happened, already translated; empty says nothing. */
+    status?: string
   }>(),
-  {
-    copiedLabel: '',
-    copied: false,
-    holdMs: 450,
-  },
+  { status: '' },
 )
 
-const emit = defineEmits<{ share: [format: ShareFormat] }>()
+const emit = defineEmits<{ share: [choice: ShareChoice]; open: [] }>()
 
 const open = ref(false)
-const pressed = ref(false)
+const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const menuEl = ref<HTMLElement | null>(null)
-let timer: ReturnType<typeof setTimeout> | undefined
 
-/** Keyboard users open the menu without a press-and-hold. */
-function openMenu() {
+function show() {
+  if (open.value) return
   open.value = true
+  emit('open')
+}
+
+/** Keyboard users land on the first choice. */
+function openMenu() {
+  show()
   nextTick(() => menuEl.value?.querySelector<HTMLElement>('button')?.focus())
 }
 
-function startPress() {
-  cancelPress()
-  pressed.value = false
-  timer = setTimeout(() => {
-    pressed.value = true
-    open.value = true
-    if (navigator.vibrate) navigator.vibrate(10)
-  }, props.holdMs)
+function toggle(event: MouseEvent) {
+  if (open.value) close()
+  // A click from Enter or Space has no pointer behind it.
+  else if (event.detail === 0) openMenu()
+  else show()
 }
 
-function endPress() {
-  clearTimeout(timer)
-}
-
-function cancelPress() {
-  clearTimeout(timer)
-  pressed.value = false
-}
-
-function onClick() {
-  if (pressed.value) {
-    pressed.value = false
-    return
-  }
+function choose(choice: ShareChoice) {
   close()
-  emit('share', 'formatted')
-}
-
-function choose(format: ShareFormat) {
-  close()
-  emit('share', format)
+  emit('share', choice)
 }
 
 function close() {
   open.value = false
+}
+
+/** A tap anywhere else puts the menu away. */
+function onPointerdown(event: PointerEvent) {
+  if (!root.value?.contains(event.target as Node)) close()
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -124,7 +107,11 @@ function onKeydown(event: KeyboardEvent) {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('keydown', onKeydown)
-  onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+  document.addEventListener('pointerdown', onPointerdown)
+  onBeforeUnmount(() => {
+    document.removeEventListener('keydown', onKeydown)
+    document.removeEventListener('pointerdown', onPointerdown)
+  })
 }
 </script>
 
@@ -146,8 +133,6 @@ if (typeof document !== 'undefined') {
   color: inherit;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-touch-callout: none;
-  user-select: none;
 }
 .share-menu {
   position: absolute;
