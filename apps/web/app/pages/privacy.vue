@@ -8,7 +8,7 @@ import PageHeader from '~/components/organisms/PageHeader.vue'
 // analytics migration, so the page is a rendering of them, not a promise.
 const { t } = useI18n()
 
-const collected = ['collectedPage', 'collectedEvent', 'collectedDevice', 'collectedReferrer', 'collectedMosque']
+const collected = ['collectedPage', 'collectedEvent', 'collectedDevice', 'collectedReferrer', 'collectedMosque', 'collectedEditor', 'collectedAdded']
 const notCollected = ['notIdentity', 'notCookies', 'notAddress', 'notPosition', 'notFasting']
 const sync = ['syncWhat', 'syncWhere', 'syncStop']
 

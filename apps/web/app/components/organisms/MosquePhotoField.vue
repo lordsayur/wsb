@@ -3,9 +3,9 @@
     <h2>{{ t('admin.mosques.photo') }}</h2>
     <img v-if="photo" class="photo" :src="photo" :alt="t('mosques.photoOf', { name })" />
     <p class="hint">{{ t('admin.mosques.photoHint') }}</p>
-    <div class="actions">
+    <div class="actions apart">
       <label class="button" :class="{ busy }">
-        {{ t(photo ? 'admin.mosques.replacePhoto' : 'admin.mosques.addPhoto') }}
+        {{ t(saving ? 'admin.mosques.saving' : photo ? 'admin.mosques.replacePhoto' : 'admin.mosques.addPhoto') }}
         <input
           class="visually-hidden"
           type="file"
@@ -24,18 +24,26 @@
 <script setup lang="ts">
 // specs/mosques/spec.md — organism: the one photo of a mosque.
 import { useI18n } from 'vue-i18n'
+import { useAdminForm } from '~/composables/useUnsavedGuard'
 
-defineProps<{ photo: string; name: string; busy?: boolean }>()
+const props = defineProps<{ photo: string; name: string; busy?: boolean }>()
 const emit = defineEmits<{ pick: [file: File]; remove: [] }>()
 
 const { t } = useI18n()
+// It is sent as soon as it is picked, so there is never one unsaved.
+const { saving } = useAdminForm(
+  () => false,
+  () => props.busy,
+)
 
 function pick(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   // So the same file can be picked again after a failure.
   input.value = ''
-  if (file) emit('pick', file)
+  if (!file) return
+  saving.value = true
+  emit('pick', file)
 }
 </script>
 

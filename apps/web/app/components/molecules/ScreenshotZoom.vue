@@ -2,17 +2,19 @@
   <button
     type="button"
     class="zoom-trigger"
+    :class="{ small: thumb }"
     :aria-label="zoomLabel"
     @click="open"
   >
     <img
       class="thumb"
-      :src="src"
-      :alt="alt"
+      :src="thumb || src"
+      :alt="thumb ? '' : alt"
+      @error="emit('failed')"
       loading="lazy"
       decoding="async"
     >
-    <span class="hint" aria-hidden="true">
+    <span v-if="!thumb" class="hint" aria-hidden="true">
       <Icon name="lucide:maximize-2" />
     </span>
   </button>
@@ -33,11 +35,13 @@
         @click="toggleZoom"
       >
         <img
+          v-if="!thumb || opened"
           class="full"
-          :src="src"
+          :src="broken ? thumb : src"
           :alt="alt"
           draggable="false"
           decoding="async"
+          @error="broken = !!thumb"
         >
       </div>
       <div class="caption">
@@ -62,6 +66,8 @@ import { onBeforeUnmount, ref } from 'vue'
 
 defineProps<{
   src: string
+  /** A small copy to show first; the full one is then downloaded only when opened. */
+  thumb?: string
   alt: string
   zoomLabel: string
   closeLabel: string
@@ -69,6 +75,12 @@ defineProps<{
   zoomOutLabel: string
 }>()
 
+/** The picture on the page could not be loaded. */
+const emit = defineEmits<{ failed: [] }>()
+
+const opened = ref(false)
+/** The full one could not: the small one is better than nothing. */
+const broken = ref(false)
 const dialog = ref<HTMLDialogElement | null>(null)
 const scroller = ref<HTMLElement | null>(null)
 const zoomed = ref(false)
@@ -76,6 +88,8 @@ let drag: { x: number; y: number; left: number; top: number; moved: boolean } | 
 
 function open() {
   zoomed.value = false
+  opened.value = true
+  broken.value = false
   dialog.value?.showModal()
 }
 
@@ -167,6 +181,13 @@ onBeforeUnmount(() => {
   width: 100%;
   height: auto;
 }
+.small {
+  width: 3.5rem;
+}
+.small .thumb {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
 .hint {
   position: absolute;
   right: 0.5rem;
@@ -200,6 +221,7 @@ onBeforeUnmount(() => {
   background: rgb(4 8 16 / 85%);
 }
 .stage {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -251,6 +273,7 @@ onBeforeUnmount(() => {
   color: #cbd5e1;
 }
 .text {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -269,6 +292,7 @@ onBeforeUnmount(() => {
   font: inherit;
   font-size: 0.8rem;
   font-weight: 700;
+  min-height: 2.75rem;
   padding: 0.35rem 0.7rem;
   border-radius: var(--radius-md);
   border: 1px solid rgb(255 255 255 / 25%);

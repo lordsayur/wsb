@@ -86,3 +86,16 @@ export const BackdropCloses: Story = {
     await expect(dialog.open).toBe(false)
   },
 }
+
+/** With a small copy, the full one waits until it is opened. */
+export const SmallFirst: Story = {
+  args: { thumb: '/favicon.svg' },
+  play: async ({ canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button', { name: 'Buka saiz penuh' })
+    await expect(trigger.querySelector('img')).toHaveAttribute('src', '/favicon.svg')
+    await expect(canvasElement.querySelector('.full')).toBeNull()
+    await userEvent.click(trigger)
+    await expect(canvasElement.querySelector('.full')).toHaveAttribute('src', '/tui-screenshot.png')
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Tutup' }))
+  },
+}

@@ -3,7 +3,8 @@
     <MosqueAvatar class="photo" :photo="mosque.photo" :avatar="mosque.avatar" />
     <div class="what">
       <NuxtLink :to="mosque.to" class="name">{{ mosque.name }}</NuxtLink>
-      <p v-if="mosque.hours">{{ mosque.hours }}</p>
+      <p v-if="!mosque.active"><strong>{{ t('mosques.inactive') }}</strong></p>
+      <p v-else-if="mosque.hours">{{ mosque.hours }}</p>
       <p>{{ [mosque.distance, mosque.place].filter(Boolean).join(' · ') }}</p>
     </div>
     <div class="buttons">

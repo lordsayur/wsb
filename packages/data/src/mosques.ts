@@ -18,9 +18,9 @@ export type Validation<T> =
   | { ok: true; value: T }
   | { ok: false; error: string }
 
-export const MOSQUE_COLUMNS = 'id,slug,name,kind,district,address,lat,lng,photo_path,photo_author,photo_license,photo_source,hidden,opens,closes'
+export const MOSQUE_COLUMNS = 'id,slug,name,kind,district,address,lat,lng,photo_path,photo_author,photo_license,photo_source,hidden,opens,closes,privately_owned'
 export const ACTIVITY_COLUMNS =
-  'id,mosque_id,title,details,activity_date,weekly,until,start_time,after_prayer,end_time,cancelled_dates'
+  'id,mosque_id,title,details,activity_date,weekly,until,start_time,after_prayer,end_time,cancelled_dates,photo_path'
 
 export const PHOTO_BUCKET = 'mosques'
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
@@ -30,6 +30,8 @@ export const ADDRESS_MAX = 200
 export const ACTIVITY_TITLE_MAX = 120
 export const ACTIVITY_DETAILS_MAX = 1000
 export const NOTE_MAX = 500
+export const PERSON_MAX = 80
+export const REQUEST_COLUMNS = 'id,mosque_id,suggestion_id,name,email,note,proof_paths,created_at'
 export const SUGGESTION_COLUMNS = 'id,name,kind,district,address,note,created_at'
 
 /** The box around Brunei that the table accepts too. */
@@ -81,6 +83,7 @@ export interface MosqueRecord extends MosqueRow {
   /** Both or neither. */
   opens: string | null
   closes: string | null
+  privately_owned: boolean
 }
 
 const TIME = /^([01]\d|2[0-3]):([0-5]\d)(?::\d{2}(?:\.\d+)?)?$/
@@ -156,19 +159,24 @@ export function toMosques(rows: unknown, url: string): Mosque[] {
         photo: photoUrl(url, row.photo_path ?? ''),
         avatar: photoUrl(url, smallPhoto(row.photo_path ?? '')),
         photoCredit: toCredit(row),
+        privatelyOwned: row.privately_owned === true,
+        active: row.hidden !== true,
       },
     ]
   })
 }
 
-export function toActivities(rows: unknown): MosqueActivity[] {
+export function toActivities(rows: unknown, url: string): MosqueActivity[] {
   if (!Array.isArray(rows)) return []
   return rows.flatMap((value) => {
     const row = (value ?? {}) as Partial<ActivityRow> & {
       id?: unknown
       mosque_id?: unknown
       cancelled_dates?: unknown
+      photo_path?: unknown
     }
+    // Rows a device kept from before there were images have none.
+    const photo = typeof row.photo_path === 'string' ? row.photo_path : ''
     const start = toMinutes(row.start_time)
     const afterPrayer = oneOf(ACTIVITY_PRAYERS, row.after_prayer) ? row.after_prayer : null
     if (
@@ -193,6 +201,8 @@ export function toActivities(rows: unknown): MosqueActivity[] {
         afterPrayer,
         end: toMinutes(row.end_time),
         cancelled: Array.isArray(row.cancelled_dates) ? row.cancelled_dates.filter(isDate) : [],
+        photo: photoUrl(url, photo),
+        avatar: photoUrl(url, smallPhoto(photo)),
       },
     ]
   })
@@ -204,7 +214,7 @@ export interface MosqueRows {
   activities: unknown[]
 }
 
-/** Every mosque shown to readers, and every activity from `today` on. */
+/** Every mosque, the ones not active too, and every activity from `today` on. */
 export async function fetchMosqueRows(
   { url, anonKey }: { url: string; anonKey: string },
   today: string,
@@ -222,7 +232,7 @@ export async function fetchMosqueRows(
   // ponytail: PostgREST answers with at most 1000 rows; soonest first, so far-off
   // activities are the ones cut. Page the read if there are ever that many.
   const [mosques, activities] = await Promise.all([
-    read('mosques', { select: MOSQUE_COLUMNS, hidden: 'is.false', order: 'name' }),
+    read('mosques', { select: MOSQUE_COLUMNS, order: 'name' }),
     read('mosque_activities', {
       select: ACTIVITY_COLUMNS,
       or: `(activity_date.gte.${today},and(weekly.is.true,or(until.is.null,until.gte.${today})))`,
@@ -278,6 +288,10 @@ function inBounds(value: unknown, [low, high]: readonly [number, number]): value
   return typeof value === 'number' && value >= low && value <= high
 }
 
+export function isInBrunei(lat: unknown, lng: unknown): boolean {
+  return inBounds(lat, BOUNDS.lat) && inBounds(lng, BOUNDS.lng)
+}
+
 export function validateMosque(value: unknown): Validation<MosqueRow> {
   const input = (value ?? {}) as Record<string, unknown>
   const name = text(input.name)
@@ -287,8 +301,7 @@ export function validateMosque(value: unknown): Validation<MosqueRow> {
   if (!oneOf(MOSQUE_KINDS, input.kind)) return invalid('Invalid kind')
   if (!oneOf(MOSQUE_DISTRICTS, input.district)) return invalid('Invalid district')
   const { lat = null, lng = null } = input
-  const placed = inBounds(lat, BOUNDS.lat) && inBounds(lng, BOUNDS.lng)
-  if (!placed && !(lat === null && lng === null)) return invalid('Invalid position')
+  if (!isInBrunei(lat, lng) && !(lat === null && lng === null)) return invalid('Invalid position')
   return {
     ok: true,
     value: {
@@ -323,6 +336,82 @@ export function validateSuggestion(value: unknown): Validation<Suggestion> {
   if (note.length > NOTE_MAX) return invalid('Invalid note')
   return { ok: true, value: { name, kind, district, address, note } }
 }
+
+/** Who asks to manage a mosque. */
+export interface Applicant {
+  name: string
+  email: string
+  note: string
+}
+/** The same, for a mosque that is listed. */
+export interface EditorRequest extends Applicant {
+  mosque_id: string
+}
+/** About a mosque, or about a suggestion until that has become one. */
+export type EditorRequestRecord = Applicant & {
+  id: string
+  mosque_id: string | null
+  suggestion_id: string | null
+  created_at: string
+  proof_paths: string[]
+}
+
+/** How many editors a main editor can have, so that a stolen account cannot add without end. */
+export const IMAM_EDITORS_MAX = 10
+
+/** Private: opened only through a link the `admin` function signs. */
+export const PROOF_BUCKET = 'editor-proofs'
+export const PROOF_FILES_MAX = 3
+/** All of them together. */
+export const PROOF_BYTES_MAX = 5 * 1024 * 1024
+export const PROOF_TYPES = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'application/pdf': 'pdf',
+} as const
+export type ProofType = keyof typeof PROOF_TYPES
+
+/** What a file is by its first bytes, whatever it calls itself; null for anything else. */
+export function proofType(bytes: Uint8Array): ProofType | null {
+  const at = (start: number, text: string) =>
+    [...text].every((char, index) => bytes[start + index] === char.charCodeAt(0))
+  if (at(0, '\xff\xd8\xff')) return 'image/jpeg'
+  if (at(0, '\x89PNG\r\n\x1a\n')) return 'image/png'
+  if (at(0, 'RIFF') && at(8, 'WEBP')) return 'image/webp'
+  return at(0, '%PDF-') ? 'application/pdf' : null
+}
+
+/** Whether these many files of these sizes may be sent. */
+export function validateProofs(sizes: readonly number[]): Validation<null> {
+  if (!sizes.length) return invalid('Missing proof')
+  if (sizes.length > PROOF_FILES_MAX) return invalid('Too many proofs')
+  if (sizes.reduce((sum, size) => sum + size, 0) > PROOF_BYTES_MAX) return invalid('Proof too large')
+  return { ok: true, value: null }
+}
+
+export function validateApplicant(value: unknown): Validation<Applicant> {
+  const input = Object(value) as Record<string, unknown>
+  const name = text(input.name)
+  const email = normalizeEmail(input.email)
+  const note = text(input.note)
+  if (!name || name.length > PERSON_MAX) return invalid('Invalid name')
+  if (!email) return invalid('Invalid email')
+  if (note.length > NOTE_MAX) return invalid('Invalid note')
+  return { ok: true, value: { name, email, note } }
+}
+
+/** Whether there is such a mosque is for the `suggest` function to find out. */
+export function validateEditorRequest(value: unknown): Validation<EditorRequest> {
+  const { mosque_id } = Object(value) as Record<string, unknown>
+  if (!isUuid(mosque_id)) return invalid('Invalid mosque')
+  const checked = validateApplicant(value)
+  return checked.ok ? { ok: true, value: { mosque_id, ...checked.value } } : checked
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+export const isUuid = (value: unknown): value is string =>
+  typeof value === 'string' && UUID.test(value)
 
 /** The part of the address that names a mosque. */
 export function toSlug(name: string): string {

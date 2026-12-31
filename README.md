@@ -177,7 +177,8 @@ Configuration:
 - Site URL: `https://wsb.netlify.app`
 - Redirect URLs: `https://wsb.netlify.app/admin`,
   `https://wsb.try.routeup.dev/admin`, `http://localhost:5173/admin`,
-  `http://127.0.0.1:5173/admin`, `https://**--wsb.netlify.app/admin`
+  `http://127.0.0.1:5173/admin`, `https://**--wsb.netlify.app/admin`,
+  `https://wsb.lordsayur.fyi/admin**` (the dev site)
 
 Authentication → Providers → Google: enable, paste the client ID + secret from
 the console. Allow an account in table editor → `admin_allowlist`.

@@ -1,6 +1,6 @@
 // specs/mosques/spec.md — Map: our own small style over OpenFreeMap's data, drawn in
 // the app's colours. Pure, so it is tested without a map.
-import type { CircleLayerSpecification, FilterSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl'
+import type { CircleLayerSpecification, ExpressionSpecification, FilterSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl'
 import type { Position } from '@wsb/core'
 
 /** The theme tokens the map is made of, as #rrggbb. */
@@ -16,6 +16,8 @@ export interface MapPoint {
   name: string
   position: Position | null
   favourite?: boolean
+  /** Dimmed when it is not. */
+  active?: boolean
 }
 
 const TILES = 'https://tiles.openfreemap.org'
@@ -39,22 +41,26 @@ export function mix(under: string, over: string, share: number): string {
   return `rgb(${parts.join(',')})`
 }
 
-const points = (list: { id: string; name: string; at: Position }[]) => ({
+const points = (list: { id: string; name: string; at: Position; active?: boolean }[]) => ({
   type: 'FeatureCollection' as const,
-  features: list.map(({ id, name, at }) => ({
+  features: list.map(({ id, name, at, active = true }) => ({
     type: 'Feature' as const,
-    properties: { id, name },
+    properties: { id, name, active },
     geometry: { type: 'Point' as const, coordinates: [at.lng, at.lat] },
   })),
 })
 
 export function mosquePoints(items: readonly MapPoint[]) {
-  return points(items.flatMap(({ id, name, position }) => (position ? [{ id, name, at: position }] : [])))
+  return points(items.flatMap(({ id, name, position, active }) =>
+    position ? [{ id, name, at: position, active }] : [],
+  ))
 }
 
 /** Favourites stand apart, so that no group swallows them. */
 const apart = (items: readonly MapPoint[], favourite: boolean) =>
   mosquePoints(items.filter((item) => (item.favourite ?? false) === favourite))
+
+const DIM: ExpressionSpecification = ['case', ['get', 'active'], 1, 0.4]
 
 /** Tapped points are easier to find, so the chosen one is bigger with a wider ring. */
 const dot = ({ fg, primary }: MapColors, selected: string, radius = 7): CircleLayerSpecification['paint'] => ({
@@ -62,6 +68,8 @@ const dot = ({ fg, primary }: MapColors, selected: string, radius = 7): CircleLa
   'circle-radius': ['case', ['==', ['get', 'id'], selected], radius + 4, radius],
   'circle-stroke-color': fg,
   'circle-stroke-width': ['case', ['==', ['get', 'id'], selected], 3, 1.5],
+  'circle-opacity': DIM,
+  'circle-stroke-opacity': DIM,
 })
 
 export function mapStyle(

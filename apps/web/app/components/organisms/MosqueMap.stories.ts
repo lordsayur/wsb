@@ -15,6 +15,7 @@ const item = (id: string, name: string, placed = true) => ({
   photo: '',
   avatar: '',
   favourite: false,
+  active: true,
   position: placed ? { lat: 4.8, lng: 114.6 } : null,
 })
 const items = [item('telisai', 'Masjid Kampong Telisai'), item('birau', 'Masjid Kampong Birau', false)]

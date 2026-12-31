@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import { expect, fn, userEvent, within } from '@storybook/test'
 import MosqueHours from './MosqueHours.vue'
+import { expectDatesFit, onNarrowPhone } from '~/utils/narrowPhone'
 
 // specs/mosques/spec.md — organism: opening hours, both times or none.
 const meta: Meta<typeof MosqueHours> = {
@@ -32,3 +33,9 @@ export const Default: Story = {
 }
 export const NotSet: Story = { args: { hours: { opens: null, closes: null } } }
 export const Busy: Story = { args: { busy: true } }
+export const NarrowPhone: Story = {
+  decorators: [onNarrowPhone],
+  play: async ({ canvasElement }) => {
+    await expectDatesFit(canvasElement)
+  },
+}

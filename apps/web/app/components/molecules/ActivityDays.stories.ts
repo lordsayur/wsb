@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
-import { expect, within } from '@storybook/test'
+import { expect, userEvent, waitFor, within } from '@storybook/test'
 import ActivityDays from './ActivityDays.vue'
 import type { ActivityItem } from '~/utils/mosques'
 
@@ -10,6 +10,8 @@ const item = (key: string, title: string, extra: Partial<ActivityItem> = {}): Ac
   details: '',
   time: '19:30 – 21:00',
   weekly: false,
+  photo: '',
+  avatar: '',
   mosque: { name: 'Masjid Kampong Beribi', to: '/mosques/beribi', photo: '', avatar: '' },
   ...extra,
 })
@@ -78,5 +80,45 @@ export const LongText: Story = {
   },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth)
+  },
+}
+
+const poster = (width: number, height: number) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#486"/></svg>`)}`
+const pictured = (key: string, title: string, photo: string, avatar = photo) =>
+  item(key, title, { photo, avatar })
+
+/** A tall and a wide poster open whole; one that cannot load is left out. */
+export const WithImages: Story = {
+  args: {
+    withDetails: true,
+    days: [
+      {
+        date: '2026-12-30',
+        title: 'Hari ini',
+        items: [
+          pictured('1', 'Ceramah', poster(900, 1600), poster(135, 240)),
+          pictured('2', 'Kursus', poster(1600, 500), poster(240, 75)),
+          pictured('3', 'Tiada gambar', '/tiada.jpg'),
+        ],
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Buka gambar: Tiada gambar' })).toBeNull())
+    await expect(canvas.getByText('Tiada gambar')).toBeVisible()
+    for (const title of ['Ceramah', 'Kursus']) {
+      const open = canvas.getByRole('button', { name: `Buka gambar: ${title}` })
+      await userEvent.click(open)
+      const shown = canvasElement.querySelector<HTMLDialogElement>('dialog[open]')!
+      const image = within(shown).getByRole('img', { name: title })
+      await waitFor(() => expect((image as HTMLImageElement).naturalWidth).toBeGreaterThan(800))
+      const box = image.getBoundingClientRect()
+      await expect(box.right).toBeLessThanOrEqual(window.innerWidth)
+      await expect(box.bottom).toBeLessThanOrEqual(window.innerHeight)
+      await userEvent.click(within(shown).getByRole('button', { name: 'Tutup' }))
+      await expect(shown.open).toBe(false)
+    }
   },
 }

@@ -15,7 +15,7 @@ const item = {
 const meta: Meta<typeof MosqueSuggestions> = {
   title: 'Organisms/MosqueSuggestions',
   component: MosqueSuggestions,
-  args: { items: [item, { ...item, id: 's2', name: 'Surau '.repeat(20), note: '' }], onReview: fn(), onRemove: fn() },
+  args: { items: [item, { ...item, id: 's2', name: 'Surau '.repeat(20), note: '' }], onReview: fn(), onRemove: fn(), onOpen: fn() },
 }
 export default meta
 type Story = StoryObj<typeof MosqueSuggestions>
@@ -27,6 +27,20 @@ export const Default: Story = {
     await expect(args.onReview).toHaveBeenCalledWith('s1')
     await userEvent.click(canvas.getAllByRole('button', { name: 'Padam' })[1]!)
     await expect(args.onRemove).toHaveBeenCalledWith('s2')
+  },
+}
+export const WantsToManage: Story = {
+  args: {
+    items: [
+      { ...item, request: { id: 'r1', name: 'Ali', email: `${'panjang'.repeat(8)}@example.com`, proofs: ['PDF', 'JPG'] } },
+      { ...item, id: 's2', request: null },
+    ],
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getAllByText('Mahu menguruskannya')).toHaveLength(1)
+    await userEvent.click(canvas.getByRole('button', { name: 'Dokumen 2 (JPG)' }))
+    await expect(args.onOpen).toHaveBeenCalledWith('r1', 1)
   },
 }
 export const Busy: Story = { args: { busy: true } }

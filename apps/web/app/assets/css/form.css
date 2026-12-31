@@ -62,6 +62,7 @@
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-block-size: 2.75rem;
   padding: 0 var(--space-5);
   border: 1px solid var(--border);
@@ -84,4 +85,23 @@
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+/* The Save of a long form stays in reach. */
+.actions.stay {
+  position: sticky;
+  /* The admin shell pads its scroller by as much; this reaches the screen's edge. */
+  bottom: -3rem;
+  z-index: 1;
+  padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--border);
+  background: var(--bg);
+}
+/* Delete is not beside what is tapped often. */
+.actions.apart {
+  justify-content: space-between;
+}
+@media (max-width: 30rem) {
+  .button.main {
+    flex: 1 1 auto;
+  }
 }

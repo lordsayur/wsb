@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Mosque, MosqueActivity } from '@wsb/core'
 import en from '../../i18n/locales/en.json'
-import { activityTime, directionsLinks, formatDistance, hoursText, similarMosques, toActivityDays, toMosqueList } from './mosques'
+import { activityTime, directionsLinks, editorPath, formatDistance, gapsOf, hoursText, mailto, similarMosques, toActivityDays, toMosqueList } from './mosques'
 
 // specs/mosques/spec.md — display-ready mosques.
 const t = (key: string, params: Record<string, string> = {}) => {
@@ -20,10 +20,21 @@ const mosque = (id: string, name: string, extra: Partial<Mosque> = {}): Mosque =
   photo: '',
   avatar: '',
   photoCredit: null,
+  privatelyOwned: false,
+  active: true,
   position: { lat: 4.889, lng: 114.939 },
   hours: null,
   ...extra,
 })
+it('gives editors the address of their mosque, and nothing else', () => {
+  expect(editorPath({ id: '3f0c-1' })).toBe('/admin/mosques?mosque=3f0c-1')
+})
+
+it('writes an email that its address cannot change', () => {
+  expect(mailto('ali@example.com', 'A & B', 'x\ny?z=1')).toBe('mailto:ali@example.com?subject=A%20%26%20B&body=x%0Ay%3Fz%3D1')
+  expect(mailto('a?cc=b&c@d.bn', 's', 'b')).toBe('mailto:a%3Fcc%3Db%26c@d.bn?subject=s&body=b')
+})
+
 const list = [
   mosque('omar', "Masjid Omar 'Ali Saifuddien", { address: 'Pusat Bandar' }),
   mosque('beribi', 'Masjid Kampong Beribi', { position: { lat: 4.8877, lng: 114.9007 } }),
@@ -41,6 +52,8 @@ const activity: MosqueActivity = {
   afterPrayer: null,
   end: null,
   cancelled: [],
+  photo: '',
+  avatar: '',
 }
 
 describe('mosque list', () => {
@@ -58,6 +71,16 @@ describe('mosque list', () => {
     expect(names({ favourites, position: { lat: 4.889, lng: 114.939 } })).toEqual(['omar', 'telisai', 'beribi'])
     expect(names({ favourites, query: 'beribi' })).toEqual(['beribi'])
   })
+  it('puts one that is not active last in its part, without hours', () => {
+    const hours = { opens: 0, closes: 1439 }
+    const closed = list.map((item) => ({ ...item, hours, active: item.id !== 'omar' }))
+    const found = (favourites: string[], position: Mosque['position'] = null) =>
+      toMosqueList(closed, { query: '', district: 'all', position, favourites }, format)
+    expect(found([]).map(({ id }) => id)).toEqual(['beribi', 'telisai', 'omar'])
+    expect(found([], list[0]!.position).map(({ id }) => id)).toEqual(['beribi', 'telisai', 'omar'])
+    expect(found(['omar', 'telisai']).map(({ id }) => id)).toEqual(['telisai', 'omar', 'beribi'])
+    expect(found([]).map((item) => [item.active, item.hours !== ''])).toEqual([[true, true], [true, true], [false, false]])
+  })
   it('finds every word, in the name or the place, whatever the apostrophes', () => {
     expect(names({ query: 'ali OMAR' })).toEqual(['omar'])
     expect(names({ query: 'omar ‘ali' })).toEqual(['omar'])
@@ -65,6 +88,16 @@ describe('mosque list', () => {
     expect(names({ query: 'omar beribi' })).toEqual([])
     expect(names({ district: 'tutong' })).toEqual(['telisai'])
   })
+})
+
+it('says what a mosque still lacks', () => {
+  const full = { hidden: false, lat: 4.8, photo_path: 'a.jpg', opens: '04:30:00' }
+  expect(gapsOf(full)).toEqual([])
+  expect(gapsOf({ ...full, hidden: true })).toEqual(['inactive'])
+  expect(gapsOf({ ...full, lat: null })).toEqual(['location'])
+  expect(gapsOf({ ...full, photo_path: '' })).toEqual(['photo'])
+  expect(gapsOf({ ...full, opens: null })).toEqual(['hours'])
+  expect(gapsOf({ hidden: true, lat: null, photo_path: '', opens: null })).toEqual(['inactive', 'location', 'photo', 'hours'])
 })
 
 describe('activity text', () => {

@@ -7,7 +7,7 @@ import PageHeader from '~/components/organisms/PageHeader.vue'
 import { useFavouriteMosques } from '~/composables/useFavouriteMosques'
 import { useMosques } from '~/composables/useMosques'
 import { usePosition } from '~/composables/usePosition'
-import { formatDistance, hoursText, placeOf, toActivityDays } from '~/utils/mosques'
+import { formatDistance, hoursText, placeOf, requestEditorPath, toActivityDays } from '~/utils/mosques'
 
 // specs/mosques/spec.md — `/mosques/<slug>`: one mosque and its next 30 days.
 const DAYS = 30
@@ -30,9 +30,11 @@ const shown = computed(() => {
     distance: position.value && found.position
       ? formatDistance(distanceKm(position.value, found.position), format.value)
       : '',
-    hours: hoursText(found, now.value.minutes, format.value),
+    active: found.active,
+    hours: found.active ? hoursText(found, now.value.minutes, format.value) : '',
     photo: found.photo,
     credit: found.photoCredit,
+    askEditor: requestEditorPath(found),
     directions: found.position && { name: found.name, ...found.position },
   }
 })
@@ -53,9 +55,9 @@ useSeoMeta({ title: () => mosque.value?.name ?? t('mosques.title') })
 
 <template>
   <PageShell>
-    <PageHeader :title="mosque?.name ?? t('mosques.title')" />
+    <PageHeader class="header" :title="mosque?.name ?? t('mosques.title')" />
 
-    <NuxtLink to="/mosques" class="back">
+    <NuxtLink to="/mosques" class="back" :class="{ over: shown?.photo }">
       <Icon name="lucide:chevron-left" class="chevron" aria-hidden="true" />
       {{ t('mosques.all') }}
     </NuxtLink>
@@ -70,6 +72,12 @@ useSeoMeta({ title: () => mosque.value?.name ?? t('mosques.title') })
 </template>
 
 <style scoped>
+/* The photo is as wide as the screen: it must not show beside the header it scrolls under. */
+.header {
+  box-shadow:
+    calc(-1 * var(--space-5)) 0 var(--bg),
+    var(--space-5) 0 var(--bg);
+}
 .back {
   align-self: flex-start;
   display: inline-flex;
@@ -81,6 +89,22 @@ useSeoMeta({ title: () => mosque.value?.name ?? t('mosques.title') })
   font-weight: 600;
   color: var(--accent-text);
   text-decoration: none;
+}
+/* On the photo's corner; the margin below takes back the room, so the photo starts above it. */
+.back.over {
+  position: relative;
+  z-index: 1;
+  margin-block: var(--space-3) calc(-1 * (var(--space-3) + 2.75rem + var(--space-5)));
+  margin-inline-start: var(--space-3);
+  padding-inline: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+@media (max-width: 34rem) {
+  .back.over {
+    margin-block-start: calc(var(--space-3) - var(--space-5));
+    margin-inline-start: 0;
+  }
 }
 .chevron:dir(rtl) {
   scale: -1 1;

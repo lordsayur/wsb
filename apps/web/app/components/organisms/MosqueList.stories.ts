@@ -14,6 +14,7 @@ const item = (id: string, name: string, distance = '') => ({
   avatar: '',
   position: null,
   favourite: false,
+  active: true,
 })
 const meta: Meta<typeof MosqueList> = {
   title: 'Organisms/MosqueList',
@@ -51,6 +52,14 @@ export const Favourites: Story = {
     await userEvent.click(star)
     await expect(args.onFavourite).toHaveBeenCalledWith('beribi')
     await expect(star).toHaveFocus()
+  },
+}
+export const NotActive: Story = {
+  args: { items: [item('beribi', 'Masjid Kampong Beribi', '1.2 km'), { ...item('lama', 'Surau Lama', '500 m'), active: false }] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('link', { name: /Surau Lama/ })).toHaveTextContent('Tidak aktif')
+    await expect(canvas.getByRole('link', { name: /Masjid Kampong Beribi/ })).not.toHaveTextContent('Tidak aktif')
   },
 }
 export const NoDistance: Story = { args: { items: [item('beribi', 'Masjid Kampong Beribi')] } }

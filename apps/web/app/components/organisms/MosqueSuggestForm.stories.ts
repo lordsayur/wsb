@@ -27,10 +27,43 @@ export const Default: Story = {
     )
   },
 }
+export const AndManage: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    const send = canvas.getByRole('button', { name: 'Hantar' })
+    const manage = canvas.getByLabelText(/mahu menguruskan/)
+    await expect(canvas.queryByLabelText('Nama anda')).toBeNull()
+    await userEvent.type(canvas.getByLabelText('Nama'), 'Surau Baru')
+    await userEvent.click(manage)
+    await userEvent.click(send)
+    await expect(canvas.getByRole('alert')).toHaveTextContent('Tulis nama anda')
+    await userEvent.type(canvas.getByLabelText('Nama anda'), 'Ali')
+    await userEvent.type(canvas.getByLabelText('E-mel akaun Google'), 'ali@example.com')
+    await userEvent.click(send)
+    await expect(canvas.getByRole('alert')).toHaveTextContent('sekurang-kurangnya satu')
+    await expect(args.onSend).not.toHaveBeenCalled()
+    await userEvent.upload(
+      canvas.getByLabelText('Tambah dokumen'),
+      new File(['%PDF-1.4'], 'geran.pdf', { type: 'application/pdf' }),
+    )
+    await expect(await canvas.findByText('geran.pdf')).toBeVisible()
+    await userEvent.click(send)
+    const suggestion = { name: 'Surau Baru', kind: 'mosque', district: 'bruneiMuara', address: '', note: '' }
+    await expect(args.onSend).toHaveBeenLastCalledWith(
+      { ...suggestion, editor: { name: 'Ali', email: 'ali@example.com', note: '' } },
+      '',
+      [expect.anything()],
+    )
+    // Without the tick nothing of them is sent.
+    await userEvent.click(manage)
+    await userEvent.click(send)
+    await expect(args.onSend).toHaveBeenLastCalledWith(suggestion, '')
+  },
+}
 export const AlreadyListed: Story = {
   args: {
     similar: [
-      { id: 'beribi', name: 'Masjid Kampong Beribi', to: '/mosques/beribi', distance: '', place: 'Kampong Beribi, Brunei-Muara', hours: '', photo: '', avatar: '', position: null, favourite: false },
+      { id: 'beribi', name: 'Masjid Kampong Beribi', to: '/mosques/beribi', distance: '', place: 'Kampong Beribi, Brunei-Muara', hours: '', photo: '', avatar: '', position: null, favourite: false, active: true },
     ],
   },
   play: async ({ canvasElement }) => {

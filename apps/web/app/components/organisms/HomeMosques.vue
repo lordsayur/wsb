@@ -29,22 +29,27 @@
 
       <template v-else>
         <template v-if="nearest">
-          <p v-if="closer" class="text closer">
-            {{ t('mosques.nearest') }}:
-            <NuxtLink :to="closer.to">{{ closer.name }}</NuxtLink>, {{ closer.distance }}
-          </p>
           <DirectionsButton :to="nearest.directions" quiet />
           <ActivityDays v-if="own.length" :days="own" />
           <p v-else class="text">{{ t('mosques.noneHere') }}</p>
         </template>
         <LocateButton v-else :state="position" :away="away" @locate="$emit('locate')" />
 
-        <section v-if="others.length || !nearest" class="others">
+        <section v-if="others.length || nearby.length || !nearest" class="others">
           <h3 class="subtitle">
             {{ nearest ? t('mosques.closeBy') : t(withFavourites ? 'mosques.favourite.andDistrict' : 'mosques.inDistrict', { district: districtLabel }) }}
           </h3>
+          <ul v-if="nearby.length" class="nearby">
+            <li v-for="item in nearby" :key="item.to">
+              <NuxtLink :to="item.to">
+                <MosqueAvatar :photo="item.photo" :avatar="item.avatar" />
+                <span class="name">{{ item.name }}</span>
+                <span class="distance">{{ item.distance }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
           <ActivityDays v-if="others.length" :days="others" with-mosque heading="h4" />
-          <p v-else class="text">{{ t('mosques.noneSoon') }}</p>
+          <p v-else-if="!nearest" class="text">{{ t('mosques.noneSoon') }}</p>
         </section>
       </template>
 
@@ -55,7 +60,7 @@
 
 <script setup lang="ts">
 // specs/mosques/spec.md — organism: the summary's mosque page. The leading mosque
-// and what is on there for four days, then others close by; without a position,
+// and what is on there for four days, then the next two and what is on close by; without a position,
 // what is on in the reader's district.
 import { useI18n } from 'vue-i18n'
 import ActivityDays from '../molecules/ActivityDays.vue'
@@ -84,8 +89,8 @@ withDefaults(
       favourite: boolean
       directions: Destination
     } | null
-    /** The nearest of all, when a favourite farther away leads. */
-    closer?: { name: string; to: string; distance: string } | null
+    /** The next nearest ones. */
+    nearby?: { name: string; to: string; distance: string; photo: string; avatar: string }[]
     own?: ActivityDay[]
     others?: ActivityDay[]
     /** Some of the others are at favourites, whatever the district. */
@@ -97,7 +102,7 @@ withDefaults(
   }>(),
   {
     nearest: null,
-    closer: null,
+    nearby: () => [],
     own: () => [],
     others: () => [],
     away: false,
@@ -167,12 +172,33 @@ const { t } = useI18n()
   inline-size: 4rem;
   block-size: 4rem;
 }
-.closer {
+.nearby {
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.closer a {
+.nearby a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-2);
   color: inherit;
+  text-decoration: none;
+}
+.nearby .name {
+  flex: 1;
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.nearby a:hover .name {
+  text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+.nearby .distance {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 .others {
   display: flex;

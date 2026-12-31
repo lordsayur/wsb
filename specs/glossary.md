@@ -236,8 +236,10 @@ no GitHub account.
 A place of congregational prayer in Brunei that the app lists: a **mosque**, a **surau** or a
 **prayer hall** (balai ibadat). It has one of the four districts (Temburong
 counts by itself here), a position and
-**opening hours** (the same every day) once someone has added them, and at most one photo. A **hidden** mosque is seen by admins and its
-editors only.
+**opening hours** (the same every day) once someone has added them, and at most one photo. It counts as
+the government's until one of its editors says that it is **private**. One that is not
+**active** (`hidden` in the database) is listed as such, without its activities, and is never
+near.
 
 ## Activity
 
@@ -254,3 +256,15 @@ given, and nothing else. Not an **Admin**.
 
 A mosque a reader misses and has sent in. It is not a **Mosque** until an **Admin** has checked
 and saved it; until then only admins see it.
+
+## Main editor
+
+A **Mosque editor** who also adds and removes the other editors of that mosque: the imam of a
+government mosque, or the owner of a private one. Only an **Admin** makes someone one. Called
+`imam` in the code and the database, from when only imams could be.
+
+## Editor request
+
+A name, an email and documents of proof, sent in by the imam or the owner of a mosque to manage
+its page. It is about a mosque, or about a **Suggestion** until that has become one.
+It gives no access; an **Admin** approves or declines it, and until then only admins see it.

@@ -26,6 +26,8 @@ const mosque = (id: string, lat: number, lng: number, extra: Partial<Mosque> = {
   photo: '',
   avatar: '',
   photoCredit: null,
+  privatelyOwned: false,
+  active: true,
   position: { lat, lng },
   hours: null,
   ...extra,
@@ -50,6 +52,8 @@ const activity = (id: string, mosqueId: string, extra: Partial<MosqueActivity> =
   afterPrayer: null,
   end: null,
   cancelled: [],
+  photo: '',
+  avatar: '',
   ...extra,
 })
 const at = (minutes: number, date = '2026-12-30') => ({ date, minutes })
@@ -211,26 +215,62 @@ describe('mosqueDigest', () => {
   it('is empty, not broken, without mosques', () => {
     expect(
       mosqueDigest({ mosques: [], activities, now: at(0), position: here, district: 'belait' }),
-    ).toEqual({ nearest: null, closer: null, own: [], others: [], away: false })
+    ).toEqual({ nearest: null, nearby: [], own: [], others: [], away: false })
   })
 
-  it('leads with the nearest favourite close by, and names the closer one', () => {
+  it('leads with the nearest favourite close by, and still names the closer one', () => {
     const found = digest(here, 'bruneiMuara', ['bangar', 'tutong'])
     expect(found.nearest?.mosque.id).toBe('bangar')
-    expect(found.closer?.mosque.id).toBe('omar')
+    expect(found.nearby.map(({ mosque }) => mosque.id)).toEqual(['omar', 'jame'])
     expect(ids(found.own)).toEqual(['2026-12-30 bangar-1'])
     expect(ids(found.others)).toEqual(['2026-12-31 own', '2027-01-01 jame-1', '2027-01-02 late'])
     // The nearest of all may be the favourite.
     expect(digest(here, 'bruneiMuara', ['omar', 'jame'])).toMatchObject({
       nearest: { mosque: { id: 'omar' } },
-      closer: null,
+      nearby: [{ mosque: { id: 'jame' } }, { mosque: { id: 'bangar' } }],
     })
   })
 
   it('does not lead with a favourite more than 25 km away, or one not shown', () => {
-    const { nearest, closer } = digest(here, 'bruneiMuara', ['tutong', 'gone'])
+    const { nearest, nearby } = digest(here, 'bruneiMuara', ['tutong', 'gone'])
     expect(nearest?.mosque.id).toBe('omar')
-    expect(closer).toBeNull()
+    expect(nearby.map(({ mosque }) => mosque.id)).toEqual(['jame', 'bangar'])
+  })
+
+  it('names two more at most, and none farther than 25 km', () => {
+    const more = [...all, mosque('next', 4.89, 114.94), mosque('after', 4.891, 114.941)]
+    const nearby = (mosques: Mosque[], position = here) =>
+      mosqueDigest({ mosques, activities, now: at(500), position, district: 'bruneiMuara' }).nearby.map(
+        (item) => item.mosque.id,
+      )
+    expect(nearby(more)).toEqual(['next', 'after'])
+    expect(nearby([omar, jame, tutong])).toEqual(['jame'])
+    expect(nearby(all, tutong.position!)).toEqual([])
+  })
+
+  it('leaves out one that is not active, whatever else speaks for it', () => {
+    const closed = { ...omar, active: false }
+    const found = mosqueDigest({
+      mosques: [closed, jame, bangar],
+      activities,
+      now: at(500),
+      position: here,
+      district: 'bruneiMuara',
+      favourites: ['omar'],
+    })
+    expect(found.nearest?.mosque.id).toBe('jame')
+    expect(found.nearby.map((item) => item.mosque.id)).toEqual(['bangar'])
+    const noPosition = mosqueDigest({
+      mosques: [closed, jame],
+      activities,
+      now: at(500),
+      position: null,
+      district: 'bruneiMuara',
+      favourites: ['omar'],
+    })
+    for (const { own, others } of [found, noPosition]) {
+      expect([...own, ...others].some((item) => item.mosque.id === 'omar')).toBe(false)
+    }
   })
 
   it('gives favourites the first places among the others', () => {

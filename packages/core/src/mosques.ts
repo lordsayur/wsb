@@ -64,6 +64,10 @@ export interface Mosque {
   avatar: string
   /** Who to credit for it; null when it is our own. */
   photoCredit: PhotoCredit | null
+  /** Not the government's. False until one of its editors has said so. */
+  privatelyOwned: boolean
+  /** One that is not is listed, but never offered as near, and nothing is on there. */
+  active: boolean
 }
 
 export interface MosqueActivity {
@@ -82,6 +86,10 @@ export interface MosqueActivity {
   end: number | null
   /** Days of a weekly activity that are called off. */
   cancelled: string[]
+  /** The address of its image; empty when there is none. */
+  photo: string
+  /** The same, small. */
+  avatar: string
 }
 
 /** One activity on one day. */
@@ -113,6 +121,8 @@ export const ACTIVITY_MINUTES = 120
 /** Home: today and the three days after it. */
 export const DIGEST_DAYS = 4
 export const DIGEST_OTHERS = 5
+/** With the one that leads, three. */
+export const DIGEST_NEARBY = 2
 /** Farther than this a mosque is not "close by". */
 export const NEARBY_KM = 25
 /** Farther than this from every mosque, the reader is not in Brunei. */
@@ -223,8 +233,8 @@ export interface MosqueDigest {
   /** The one that leads: the nearest favourite close by, or else the nearest. Null
       without a position, and for a reader outside Brunei. */
   nearest: NearMosque | null
-  /** The nearest of all, when a favourite farther away leads. */
-  closer: NearMosque | null
+  /** The next nearest ones close by, at most two. */
+  nearby: NearMosque[]
   /** At the leading mosque. */
   own: Occurrence[]
   /** At the others close by; without a position, at favourites and in the reader's
@@ -245,7 +255,8 @@ export function mosqueDigest(input: {
   favourites?: readonly string[]
   prayerMinutes?: PrayerMinutes
 }): MosqueDigest {
-  const { mosques, activities, now, position, district, prayerMinutes } = input
+  const { activities, now, position, district, prayerMinutes } = input
+  const mosques = input.mosques.filter(({ active }) => active)
   const favourites = new Set(input.favourites)
   const liked = ({ mosque }: { mosque: Mosque }) => favourites.has(mosque.id)
   /** Favourites first, at most five of them all, told in time order. */
@@ -268,7 +279,7 @@ export function mosqueDigest(input: {
   if (!first) {
     return {
       nearest: null,
-      closer: null,
+      nearby: [],
       own: [],
       others: pick(
         coming.filter((item) => liked(item) || resolveDistrict(item.mosque.district) === district),
@@ -278,12 +289,13 @@ export function mosqueDigest(input: {
   }
   const nearest = near.find((item) => item.km <= NEARBY_KM && liked(item)) ?? first
   // Chosen by distance.
-  const others = near
-    .filter((item) => item !== nearest && item.km <= NEARBY_KM)
-    .flatMap(({ mosque }) => coming.filter((item) => item.mosque.id === mosque.id))
+  const rest = near.filter((item) => item !== nearest && item.km <= NEARBY_KM)
+  const others = rest.flatMap(({ mosque }) =>
+    coming.filter((item) => item.mosque.id === mosque.id),
+  )
   return {
     nearest,
-    closer: nearest === first ? null : first,
+    nearby: rest.slice(0, DIGEST_NEARBY),
     own: coming.filter(({ mosque }) => mosque.id === nearest.mosque.id),
     others: pick(others),
     away: false,

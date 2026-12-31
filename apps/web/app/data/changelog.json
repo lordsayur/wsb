@@ -1,6 +1,19 @@
 {
-  "version": "4.5.0",
+  "version": "4.6.0",
   "entries": [
+    {
+      "version": "4.6.0",
+      "date": "2026-12-31",
+      "changes": [
+        "Home shows the three mosques nearest to you",
+        "Ask to manage your mosque's page: send the form with your proof as the imam or the owner",
+        "Add a mosque or surau that is missing, and ask to manage it in the same form",
+        "A mosque that is not active stays on the list and the map, marked so",
+        "Mosque photos are larger, and activities can have an image",
+        "For editors: a simpler page to update your mosque, and main editors can add other editors themselves",
+        "Fixed: date and time boxes no longer make the page scroll sideways on iPhone"
+      ]
+    },
     {
       "version": "4.5.0",
       "date": "2026-12-31",

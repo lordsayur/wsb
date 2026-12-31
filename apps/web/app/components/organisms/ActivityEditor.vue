@@ -1,35 +1,32 @@
 <template>
   <section class="editor">
     <header class="head">
-      <h2>{{ t('mosques.activities') }}</h2>
-      <button v-if="editing !== 'new'" type="button" class="button main" @click="editing = 'new'">
+      <h2 ref="heading" tabindex="-1">{{ t(title) }}</h2>
+      <button v-if="!editing" type="button" class="button main" @click="editing = 'new'">
         {{ t('admin.mosques.addActivity') }}
       </button>
     </header>
 
     <ActivityForm
-      v-if="editing === 'new'"
-      :activity="null"
+      v-if="editing"
+      :key="editing"
+      :activity="edited"
       :today="today"
       :busy="busy"
-      @save="$emit('save', $event, null)"
+      @save="(activity, image) => $emit('save', activity, edited?.id ?? null, image)"
       @cancel="editing = null"
     />
-
-    <p v-if="items.length === 0 && editing !== 'new'" class="hint">{{ t('admin.mosques.noActivities') }}</p>
-    <ul class="rows">
-      <li v-for="item in items" :key="item.activity.id" class="row">
-        <ActivityForm
-          v-if="editing === item.activity.id"
-          :activity="item.activity"
-          :today="today"
-          :busy="busy"
-          @save="$emit('save', $event, item.activity.id)"
-          @cancel="editing = null"
-        />
-        <template v-else>
-          <p class="title" dir="auto">{{ item.activity.title }}</p>
-          <p class="hint">{{ item.when }}</p>
+    <template v-else>
+      <p v-if="items.length === 0" class="hint">{{ t('admin.mosques.noActivities') }}</p>
+      <ul class="rows">
+        <li v-for="item in items" :key="item.activity.id" class="row">
+          <div class="about">
+            <div class="what">
+              <p class="title" dir="auto">{{ item.activity.title }}</p>
+              <p class="hint">{{ item.when }}</p>
+            </div>
+            <img v-if="item.activity.avatar" class="image" :src="item.activity.avatar" alt="" loading="lazy" />
+          </div>
           <div v-if="item.days.length" class="days">
             <p class="hint">{{ t('admin.mosques.callOff') }}</p>
             <div class="actions">
@@ -47,7 +44,7 @@
               </button>
             </div>
           </div>
-          <div class="actions">
+          <div class="actions apart">
             <button type="button" class="button" @click="editing = item.activity.id">
               {{ t('admin.mosques.edit') }}
             </button>
@@ -60,20 +57,20 @@
               {{ t('admin.mosques.delete') }}
             </button>
           </div>
-        </template>
-      </li>
-    </ul>
+        </li>
+      </ul>
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 // specs/mosques/spec.md — organism: a mosque's activities, to add, change, call
 // off for one day, or delete.
-import { ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { MosqueActivity } from '@wsb/core'
 import type { ActivityRow } from '@wsb/data/mosques'
-import ActivityForm from './ActivityForm.vue'
+import ActivityForm, { type ImageChange } from './ActivityForm.vue'
 
 export interface EditorItem {
   activity: MosqueActivity
@@ -83,15 +80,29 @@ export interface EditorItem {
   days: { date: string; label: string; off: boolean }[]
 }
 
-defineProps<{ items: EditorItem[]; today: string; busy?: boolean }>()
+const props = defineProps<{ items: EditorItem[]; today: string; busy?: boolean }>()
 defineEmits<{
-  save: [activity: ActivityRow, id: string | null]
+  save: [activity: ActivityRow, id: string | null, image: ImageChange]
   remove: [id: string]
   callOff: [id: string, date: string, off: boolean]
 }>()
 
 const { t } = useI18n()
+/** An activity's id, or 'new'; its form is then shown alone. */
 const editing = ref<string | null>(null)
+const edited = computed(
+  () => props.items.find(({ activity }) => activity.id === editing.value)?.activity ?? null,
+)
+const title = computed(() =>
+  !editing.value ? 'mosques.activities' : edited.value ? 'admin.mosques.editActivity' : 'admin.mosques.addActivity',
+)
+
+/** What was tapped is gone: go on from the top of what took its place. */
+const heading = ref<HTMLElement | null>(null)
+watch(editing, async () => {
+  await nextTick()
+  heading.value?.focus()
+})
 
 /** The page closes the form once what was in it is saved. */
 defineExpose({ close: () => (editing.value = null) })
@@ -118,6 +129,7 @@ defineExpose({ close: () => (editing.value = null) })
   gap: var(--space-4);
 }
 h2 {
+  outline: none;
   margin: 0;
   font-size: var(--text-xl);
 }
@@ -132,6 +144,21 @@ h2 {
   gap: var(--space-3);
   padding-block: var(--space-5);
   border-block-start: 1px solid var(--border);
+}
+.about {
+  display: flex;
+  gap: var(--space-4);
+}
+.what {
+  flex: 1;
+  min-inline-size: 0;
+}
+.image {
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border-radius: var(--radius-md);
+  object-fit: cover;
 }
 .title {
   margin: 0;

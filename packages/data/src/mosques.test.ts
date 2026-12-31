@@ -2,13 +2,18 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   fetchMosqueRows,
   normalizeEmail,
+  PROOF_BYTES_MAX,
+  proofType,
   toActivities,
   toMosques,
   toSlug,
   toTimeField,
   validateActivity,
+  validateApplicant,
+  validateEditorRequest,
   validateHours,
   validateMosque,
+  validateProofs,
   validateSuggestion,
 } from './mosques.js'
 
@@ -53,6 +58,11 @@ describe('rows', () => {
       photo_license: 'CC BY-SA 4.0',
       photo_source: 'https://commons.wikimedia.org/wiki/File:A.jpg',
     }
+    const owned = (value: object) => toMosques([{ ...row, ...value }], 'https://db')[0]!.privatelyOwned
+    // Rows a device kept from before do not say.
+    expect([owned({}), owned({ privately_owned: true })]).toEqual([false, true])
+    const active = (value: object) => toMosques([{ ...row, ...value }], 'https://db')[0]!.active
+    expect([active({}), active({ hidden: false }), active({ hidden: true })]).toEqual([true, true, false])
     const credit = (value: object) => toMosques([value], 'https://db')[0]!.photoCredit
     expect(credit(row)).toBeNull()
     expect(credit(credited)).toEqual({
@@ -74,7 +84,7 @@ describe('rows', () => {
       { ...activity, after_prayer: 'maghrib' },
       { ...activity, start_time: null },
       { ...activity, activity_date: '2027-02-30' },
-    ])
+    ], 'https://db')
     expect(found.map((item) => [item.start, item.afterPrayer])).toEqual([
       [1170, null],
       [null, 'maghrib'],
@@ -82,14 +92,25 @@ describe('rows', () => {
     expect(found[0]!.cancelled).toEqual(['2027-01-08'])
     expect(toTimeField(found[0]!.start)).toBe('19:30')
   })
+
+  it('gives an activity its image and the small copy, or neither', () => {
+    const [with_, without, kept] = toActivities(
+      [{ ...activity, photo_path: 'a/activities/1.png' }, { ...activity, photo_path: '' }, activity],
+      'https://db',
+    )
+    const base = 'https://db/storage/v1/object/public/mosques/a/activities/'
+    expect([with_!.photo, with_!.avatar]).toEqual([`${base}1.png`, `${base}1-s.jpg`])
+    // The last is a row a device kept from before there were images.
+    for (const none of [without, kept]) expect([none!.photo, none!.avatar]).toEqual(['', ''])
+  })
 })
 
 describe('fetchMosqueRows', () => {
-  it('asks for what is shown and still to come', async () => {
+  it('asks for every mosque, and what is still to come', async () => {
     const fetchImpl = vi.fn(async (_input: string | URL | Request) => Response.json([]))
     await fetchMosqueRows({ url: 'https://db', anonKey: 'k' }, '2026-12-30', fetchImpl)
     const urls = fetchImpl.mock.calls.map(([input]) => decodeURIComponent(String(input)))
-    expect(urls[0]).toContain('hidden=is.false')
+    expect(urls[0]).not.toContain('hidden=')
     expect(urls[1]).toContain(
       'or=(activity_date.gte.2026-12-30,and(weekly.is.true,or(until.is.null,until.gte.2026-12-30)))',
     )
@@ -186,6 +207,66 @@ describe('validateSuggestion', () => {
     'refuses %j',
     (value) => expect(validateSuggestion(value).ok).toBe(false),
   )
+})
+
+describe('validateEditorRequest', () => {
+  const sent = {
+    mosque_id: '3f0c1a52-1111-4222-8333-444455556666',
+    name: ' Ali ',
+    email: ' Ali@Example.com ',
+    note: ' Bilal ',
+  }
+
+  it('keeps what it asks for, tidied, and nothing else', () => {
+    expect(validateEditorRequest({ ...sent, id: 'x', role: 'admin' })).toEqual({
+      ok: true,
+      value: { mosque_id: sent.mosque_id, name: 'Ali', email: 'ali@example.com', note: 'Bilal' },
+    })
+  })
+  it.each([
+    [null, 'Invalid mosque'],
+    [{ ...sent, mosque_id: 'beribi' }, 'Invalid mosque'],
+    [{ ...sent, name: ' ' }, 'Invalid name'],
+    [{ ...sent, name: 'x'.repeat(81) }, 'Invalid name'],
+    [{ ...sent, email: 'ali' }, 'Invalid email'],
+    [{ ...sent, email: `${'x'.repeat(250)}@a.bn` }, 'Invalid email'],
+    [{ ...sent, note: 'x'.repeat(501) }, 'Invalid note'],
+  ])('refuses %#', (value, error) =>
+    expect(validateEditorRequest(value)).toEqual({ ok: false, error }),
+  )
+})
+
+describe('validateApplicant', () => {
+  it('needs no mosque, for one who suggests it', () => {
+    expect(validateApplicant({ name: ' Ali ', email: 'ali@example.com', mosque_id: 'x' })).toEqual({
+      ok: true,
+      value: { name: 'Ali', email: 'ali@example.com', note: '' },
+    })
+    expect(validateApplicant('x')).toEqual({ ok: false, error: 'Invalid name' })
+  })
+})
+
+describe('proof', () => {
+  const bytes = (text: string) => Uint8Array.from(text, (char) => char.charCodeAt(0))
+
+  it.each([
+    ['\xff\xd8\xff\xe0', 'image/jpeg'],
+    ['\x89PNG\r\n\x1a\n..', 'image/png'],
+    ['RIFF....WEBPVP8 ', 'image/webp'],
+    ['%PDF-1.7', 'application/pdf'],
+    ['RIFF....WAVE', null],
+    ['<html>%PDF-', null],
+    ['MZ', null],
+    ['', null],
+  ])('knows %j by its content', (text, type) => expect(proofType(bytes(text))).toBe(type))
+
+  it('takes one to three files, 5 MB together', () => {
+    expect(validateProofs([1]).ok).toBe(true)
+    expect(validateProofs([1, 1, PROOF_BYTES_MAX - 2]).ok).toBe(true)
+    expect(validateProofs([])).toEqual({ ok: false, error: 'Missing proof' })
+    expect(validateProofs([1, 1, 1, 1])).toEqual({ ok: false, error: 'Too many proofs' })
+    expect(validateProofs([1, PROOF_BYTES_MAX])).toEqual({ ok: false, error: 'Proof too large' })
+  })
 })
 
 describe('names', () => {

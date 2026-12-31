@@ -73,7 +73,7 @@ export function useMosques() {
   onBeforeUnmount(() => clearInterval(clock))
 
   const mosques = computed(() => toMosques(rows.value?.mosques, url))
-  const activities = computed(() => toActivities(rows.value?.activities))
+  const activities = computed(() => toActivities(rows.value?.activities, url))
   const format = computed<MosqueFormat>(() => ({
     t: (key, params) => t(key, params ?? {}),
     locale: locale.value,

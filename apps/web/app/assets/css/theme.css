@@ -441,6 +441,20 @@ a {
    the deck needs a fullscreen state any more; the class stays cleared in case a
    saved page still carries it. */
 
+/* An iPhone draws these its own way and keeps them as wide as it likes, past the edge of
+   a form. Drawn plainly they keep to their column and still open its picker. */
+input:is([type='date'], [type='time'], [type='month']) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+/* Plain, an empty one loses its height there and the text is centred (WebKit bug 198959). */
+input::-webkit-date-and-time-value {
+  min-height: 1lh;
+  text-align: inherit;
+}
+
 /* Honour the reader's motion setting everywhere, not per component. */
 @media (prefers-reduced-motion: reduce) {
   *,

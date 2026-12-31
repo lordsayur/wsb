@@ -758,8 +758,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   - `/admin/notifications` — publish and delete announcements.
   - `/admin/mosques` — mosques and their activities (see
     [`../mosques/spec.md`](../mosques/spec.md)).
-- A mosque editor is offered only `/admin/mosques` and `/admin/settings`; every other page
-  shows them the "not authorized" state, and the function refuses them.
+- A mosque editor, a main one too, is offered only `/admin/mosques` and `/admin/settings`. Any
+  other page shows them nothing and leads to `/admin/mosques`, and the function refuses them.
 - All pages share one shell (`layouts/admin.vue`): a left menu listing every
   admin page (prayer times, moon sighting, mosques, analytics, settings, notifications)
   plus a link
@@ -773,7 +773,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   nothing else. The OAuth redirect returns to the page that started it.
 - Authorization belongs to the `admin` Edge Function (Data context): a
   signed-in account whose email is not in `admin_allowlist` sees a
-  "not authorized" state and no data, unless it is a mosque editor.
+  "not authorized" state, no menu and no data, unless it is a mosque editor.
 - All strings are translation keys, including result messages and all entry
   names.
 
@@ -1215,6 +1215,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
       opening such a link restores it; malformed values fall back.
 - [ ] The graph names the selected period above the chart for every range.
 - [ ] The graph page does not scroll horizontally at 390px wide.
+- [ ] No admin form scrolls sideways from 320px wide, also where the browser gives date and
+      time inputs a wide size of their own, as an iPhone does.
 - [ ] Each prayer-times route is its own route bundle; the day page ships
       neither.
 - [ ] The graph plots one line per entry with date on x and time on y.

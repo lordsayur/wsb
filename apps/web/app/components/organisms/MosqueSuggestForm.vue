@@ -1,6 +1,6 @@
 <template>
   <div v-if="state === 'sent'" class="form">
-    <p ref="thanks" class="thanks" role="status" tabindex="-1">{{ t('mosques.add.sent') }}</p>
+    <p ref="thanks" class="thanks" role="status" tabindex="-1">{{ t(manage ? 'mosques.add.sentAsk' : 'mosques.add.sent') }}</p>
     <div class="actions">
       <NuxtLink to="/mosques" class="button main">{{ t('mosques.all') }}</NuxtLink>
       <button type="button" class="button" @click="again">{{ t('mosques.add.again') }}</button>
@@ -53,6 +53,14 @@
       <span>{{ t('mosques.add.note') }}</span>
       <textarea v-model="form.note" rows="3" :maxlength="NOTE_MAX" />
     </label>
+    <label class="check">
+      <input v-model="manage" type="checkbox" :disabled="state === 'busy'" />
+      <span>{{ t('mosques.add.manage') }}</span>
+    </label>
+    <template v-if="manage">
+      <ApplicantFields ref="fields" :busy="state === 'busy'" @picked="error = ''" />
+      <p class="hint">{{ t('mosques.editor.kept') }}</p>
+    </template>
     <!-- Hidden from people and from assistive tech; only a bot fills it. -->
     <div class="trap" aria-hidden="true">
       <input v-model="trap" type="text" name="website" tabindex="-1" autocomplete="off" />
@@ -60,8 +68,8 @@
 
     <p v-if="problem" class="error" role="alert">{{ problem }}</p>
     <div class="actions">
-      <button type="submit" class="button main" :disabled="state === 'busy'">
-        {{ t('mosques.add.send') }}
+      <button type="submit" class="button main" :disabled="state === 'busy' || fields?.reading">
+        {{ t(state === 'busy' && manage ? 'mosques.editor.sending' : 'mosques.add.send') }}
       </button>
     </div>
   </form>
@@ -77,9 +85,11 @@ import {
   NAME_MAX,
   NOTE_MAX,
   validateSuggestion,
+  type Applicant,
   type Suggestion,
 } from '@wsb/data/mosques'
 import type { MosqueItem } from '~/utils/mosques'
+import ApplicantFields from './ApplicantFields.vue'
 
 const props = defineProps<{
   state: 'idle' | 'busy' | 'sent' | 'failed' | 'full'
@@ -88,13 +98,16 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   name: [name: string]
-  send: [suggestion: Suggestion, trap: string]
+  /** With `editor` and the documents when they ask to manage it too. */
+  send: [suggestion: Suggestion & { editor?: Applicant }, trap: string, proofs?: Blob[]]
   again: []
 }>()
 
 const { t } = useI18n()
 const empty = (): Suggestion => ({ name: '', kind: 'mosque', district: 'bruneiMuara', address: '', note: '' })
 const form = reactive(empty())
+const manage = ref(false)
+const fields = ref<InstanceType<typeof ApplicantFields> | null>(null)
 const trap = ref('')
 const error = ref('')
 const thanks = ref<HTMLElement | null>(null)
@@ -109,10 +122,15 @@ function send() {
   const checked = validateSuggestion(form)
   // The fields stop at their limits, so only a missing name gets here.
   error.value = checked.ok ? '' : t('admin.mosques.invalid.name')
-  if (checked.ok) emit('send', checked.value, trap.value)
+  if (!checked.ok) return
+  if (!manage.value) return emit('send', checked.value, trap.value)
+  const asked = fields.value!.check()
+  if ('error' in asked) error.value = asked.error
+  else emit('send', { ...checked.value, editor: asked.applicant }, trap.value, asked.proofs)
 }
 function again() {
   Object.assign(form, empty())
+  manage.value = false
   emit('name', '')
   emit('again')
 }

@@ -3,6 +3,16 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.6.0 — 2026-12-31
+
+- Home shows the three mosques nearest to you
+- Ask to manage your mosque's page: send the form with your proof as the imam or the owner
+- Add a mosque or surau that is missing, and ask to manage it in the same form
+- A mosque that is not active stays on the list and the map, marked so
+- Mosque photos are larger, and activities can have an image
+- For editors: a simpler page to update your mosque, and main editors can add other editors themselves
+- Fixed: date and time boxes no longer make the page scroll sideways on iPhone
+
 ## 4.5.0 — 2026-12-31
 
 - New Mosques page, in the menu: the mosques, suraus and prayer halls of Brunei, as a list or on a map, with photos, opening hours, activities and directions in the map app you choose

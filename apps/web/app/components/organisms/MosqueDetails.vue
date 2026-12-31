@@ -29,6 +29,7 @@
         <dd>{{ mosque.distance }}</dd>
       </div>
     </dl>
+    <p v-if="!mosque.active" class="inactive">{{ t('mosques.inactiveNow') }}</p>
     <p v-if="!mosque.directions" class="note">{{ t('mosques.noLocation') }}</p>
     <div class="actions">
       <DirectionsButton v-if="mosque.directions" :to="mosque.directions" />
@@ -36,12 +37,17 @@
     </div>
     <p v-if="saveFailed" class="note" role="alert">{{ t('data.error.save') }}</p>
 
-    <section class="activities" aria-labelledby="activities">
+    <section v-if="mosque.active" class="activities" aria-labelledby="activities">
       <h2 id="activities">{{ t('mosques.activities') }}</h2>
       <p v-if="stale" class="note" role="status">{{ t('state.offline') }}</p>
       <ActivityDays v-if="days.length" :days="days" with-details />
       <p v-else class="note">{{ t('mosques.noneMonth') }}</p>
     </section>
+
+    <p v-if="mosque.active" class="note ask">
+      {{ t('mosques.editor.ask') }}
+      <NuxtLink :to="mosque.askEditor">{{ t('mosques.editor.title') }}</NuxtLink>
+    </p>
   </article>
 </template>
 
@@ -59,6 +65,8 @@ defineProps<{
   mosque: {
     name: string
     favourite: boolean
+    /** One that is not has no hours, no activities and nobody to ask. */
+    active: boolean
     kind: string
     place: string
     distance: string
@@ -69,6 +77,8 @@ defineProps<{
     credit: PhotoCredit | null
     /** Null while the position is not known. */
     directions: Destination | null
+    /** Where to ask to be its editor. */
+    askEditor: string
   }
   days: ActivityDay[]
   stale?: boolean
@@ -88,10 +98,23 @@ const { t } = useI18n()
 }
 .photo {
   inline-size: 100%;
-  aspect-ratio: 16 / 9;
+  display: block;
+  /* Nearly every photo is 3:2 or 4:3, so this keeps its dome and minaret. */
+  aspect-ratio: 4 / 3;
+  max-block-size: 60dvh;
   border-radius: var(--radius-lg);
   object-fit: cover;
   background: var(--surface);
+}
+/* Where the column fills the screen, the photo goes on to its edges (PageShell's padding). */
+@media (max-width: 34rem) {
+  .photo {
+    inline-size: calc(100% + 2 * var(--space-5) + var(--safe-left) + var(--safe-right));
+    margin-left: calc(-1 * (var(--space-5) + var(--safe-left)));
+    /* Of the two, right to left goes by this one. */
+    margin-right: calc(-1 * (var(--space-5) + var(--safe-right)));
+    border-radius: 0;
+  }
 }
 figure {
   margin: 0;
@@ -145,5 +168,22 @@ h2 {
 .note {
   margin: 0;
   color: var(--muted);
+}
+.inactive {
+  margin: 0;
+  font-weight: 600;
+}
+.ask {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.ask a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
 }
 </style>

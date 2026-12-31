@@ -5,7 +5,7 @@
         <time :datetime="day.date">{{ day.title }}</time>
       </component>
       <ul class="rows">
-        <li v-for="item in day.items" :key="item.key" class="row">
+        <li v-for="item in day.items" :key="item.key" class="row" :class="{ pictured: pictured(item) }">
           <span class="time">{{ item.time }}</span>
           <div class="what">
             <p class="title" dir="auto">{{ item.title }}</p>
@@ -16,6 +16,17 @@
             <p v-if="withDetails && item.details" class="line details" dir="auto">{{ item.details }}</p>
             <p v-if="withDetails && item.weekly" class="line">{{ t('mosques.weekly') }}</p>
           </div>
+          <ScreenshotZoom
+            v-if="pictured(item)"
+            :src="item.photo"
+            :thumb="item.avatar"
+            :alt="item.title"
+            :zoom-label="t('mosques.openImage', { title: item.title })"
+            :close-label="t('action.close')"
+            :zoom-in-label="t('downloads.zoomIn')"
+            :zoom-out-label="t('downloads.zoomOut')"
+            @failed="failed.add(item.avatar)"
+          />
         </li>
       </ul>
     </section>
@@ -25,9 +36,11 @@
 <script setup lang="ts">
 // specs/mosques/spec.md — molecule: activities in time order, under their days.
 // The text is the editor's own, so its direction comes from the text.
+import { reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MosqueAvatar from '../atoms/MosqueAvatar.vue'
-import type { ActivityDay } from '~/utils/mosques'
+import ScreenshotZoom from './ScreenshotZoom.vue'
+import type { ActivityDay, ActivityItem } from '~/utils/mosques'
 
 withDefaults(
   defineProps<{
@@ -40,6 +53,9 @@ withDefaults(
 )
 
 const { t } = useI18n()
+/** Images that did not load, for example offline; the text says enough without. */
+const failed = reactive(new Set<string>())
+const pictured = (item: ActivityItem) => !!item.avatar && !failed.has(item.avatar)
 </script>
 
 <style scoped>
@@ -64,6 +80,10 @@ const { t } = useI18n()
   grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: var(--space-4);
   padding-block: var(--space-3);
+}
+.row.pictured {
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: start;
 }
 .row + .row {
   border-block-start: 1px solid var(--border);

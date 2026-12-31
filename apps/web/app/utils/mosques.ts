@@ -15,6 +15,7 @@ import {
   type Position,
   type TimeFormat,
 } from '@wsb/core'
+import type { MosqueRecord } from '@wsb/data/mosques'
 import type { Translate } from './importantDates'
 
 export interface MosqueFormat {
@@ -30,6 +31,9 @@ export interface ActivityItem {
   /** "19:30 – 21:00" or "After Maghrib". */
   time: string
   weekly: boolean
+  /** Its image and the small copy; both empty for none. */
+  photo: string
+  avatar: string
   mosque: { name: string; to: string; photo: string; avatar: string }
 }
 
@@ -52,9 +56,18 @@ export interface MosqueItem {
   avatar: string
   position: Position | null
   favourite: boolean
+  active: boolean
 }
 
 export const mosquePath = (mosque: { slug: string }) => `/mosques/${mosque.slug}`
+/** Where its editors look after it: the mosque only, not the sender's search or tab. */
+export const editorPath = ({ id }: { id: string }) => `/admin/mosques?mosque=${encodeURIComponent(id)}`
+/** Where someone who looks after it asks to be its editor. */
+export const requestEditorPath = ({ slug }: { slug: string }) =>
+  `/mosques/request-editor?mosque=${encodeURIComponent(slug)}`
+/** Opens the sender's own email app; an address cannot add fields of its own. */
+export const mailto = (email: string, subject: string, body: string) =>
+  `mailto:${encodeURIComponent(email).replace('%40', '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 
 /** "04:30 – 21:30 · Open now"; empty while the hours are not known. */
 export function hoursText(
@@ -116,6 +129,8 @@ export function toActivityDays(
       details: activity.details,
       time: activityTime(activity, format),
       weekly: activity.weekly,
+      photo: activity.photo,
+      avatar: activity.avatar,
       mosque: {
         name: mosque.name,
         to: mosquePath(mosque),
@@ -142,8 +157,31 @@ const plain = (text: string) =>
     .toLowerCase()
     .replace(/['’‘\u0300-\u036f]/g, '')
 
+/** Every typed word is somewhere in the name or the place. */
+export function matchesWords({ name, address }: Pick<Mosque, 'name' | 'address'>, query: string): boolean {
+  const text = plain(`${name} ${address}`)
+  return plain(query)
+    .split(/\s+/)
+    .every((word) => text.includes(word))
+}
+
+export const GAPS = ['inactive', 'location', 'photo', 'hours'] as const
+export type Gap = (typeof GAPS)[number]
+
+/** What an admin or editor may still have to do for a mosque. */
+export function gapsOf(row: Pick<MosqueRecord, 'hidden' | 'lat' | 'photo_path' | 'opens'>): Gap[] {
+  const open: Record<Gap, boolean> = {
+    inactive: row.hidden,
+    location: row.lat === null,
+    photo: !row.photo_path,
+    hours: !row.opens,
+  }
+  return GAPS.filter((gap) => open[gap])
+}
+
 /** The list on `/mosques`: favourites first; then nearest first with a position,
-    otherwise by name. Those whose own position is not known come last. */
+    otherwise by name. Those whose own position is not known come after, and those not
+    active last. */
 export function toMosqueList(
   mosques: readonly Mosque[],
   filter: {
@@ -156,11 +194,9 @@ export function toMosqueList(
   /** The time in Brunei, for what is open now. */
   minutes = 0,
 ): MosqueItem[] {
-  const words = plain(filter.query).split(/\s+/).filter(Boolean)
   const found = mosques.filter((mosque) => {
     if (filter.district !== 'all' && mosque.district !== filter.district) return false
-    const text = plain(`${mosque.name} ${mosque.address}`)
-    return words.every((word) => text.includes(word))
+    return matchesWords(mosque, filter.query)
   })
   const near = filter.position ? nearestMosques(found, filter.position) : []
   const byName = found
@@ -168,7 +204,7 @@ export function toMosqueList(
     .toSorted((left, right) => left.name.localeCompare(right.name, 'ms'))
     .map((mosque) => ({ mosque, km: null }))
   const liked = new Set(filter.favourites)
-  const rank = ({ mosque }: { mosque: Mosque }) => (liked.has(mosque.id) ? 0 : 1)
+  const rank = ({ mosque }: { mosque: Mosque }) => (liked.has(mosque.id) ? 0 : 2) + (mosque.active ? 0 : 1)
   const sorted = [...near, ...byName].toSorted((left, right) => rank(left) - rank(right))
   return sorted.map(({ mosque, km }) => ({
     id: mosque.id,
@@ -176,11 +212,12 @@ export function toMosqueList(
     to: mosquePath(mosque),
     distance: km === null ? '' : formatDistance(km, format),
     place: placeOf(mosque, format),
-    hours: hoursText(mosque, minutes, format),
+    hours: mosque.active ? hoursText(mosque, minutes, format) : '',
     photo: mosque.photo,
     avatar: mosque.avatar,
     position: mosque.position,
     favourite: liked.has(mosque.id),
+    active: mosque.active,
   }))
 }
 

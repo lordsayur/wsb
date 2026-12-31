@@ -15,7 +15,7 @@
       <p class="hint">{{ t('admin.mosques.hoursHint') }}</p>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="actions">
-        <button type="submit" class="button" :disabled="busy">{{ t('admin.mosques.saveHours') }}</button>
+        <button type="submit" class="button main" :disabled="busy">{{ t(saving ? 'admin.mosques.saving' : 'admin.mosques.saveHours') }}</button>
       </div>
     </form>
   </section>
@@ -23,9 +23,10 @@
 
 <script setup lang="ts">
 // specs/mosques/spec.md — organism: when a mosque opens and closes, every day alike.
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { validateHours, type HoursRow } from '@wsb/data/mosques'
+import { useAdminForm } from '~/composables/useUnsavedGuard'
 
 const props = defineProps<{ hours: HoursRow; busy?: boolean }>()
 const emit = defineEmits<{ save: [hours: HoursRow] }>()
@@ -33,13 +34,22 @@ const emit = defineEmits<{ save: [hours: HoursRow] }>()
 const { t } = useI18n()
 /** The table keeps seconds; a time field does not want them. */
 const field = (time: string | null) => time?.slice(0, 5) ?? ''
-const form = reactive({ opens: field(props.hours.opens), closes: field(props.hours.closes) })
+const toForm = ({ opens, closes }: HoursRow) => ({ opens: field(opens), closes: field(closes) })
+const form = reactive(toForm(props.hours))
+const stored = computed(() => JSON.stringify(toForm(props.hours)))
+watch(stored, () => Object.assign(form, toForm(props.hours)))
+const { saving } = useAdminForm(
+  () => JSON.stringify(form) !== stored.value,
+  () => props.busy,
+)
 const error = ref('')
 
 function save() {
   const checked = validateHours(form)
   error.value = checked.ok ? '' : t(`admin.mosques.invalid.${checked.error.replace('Invalid ', '')}`)
-  if (checked.ok) emit('save', checked.value)
+  if (!checked.ok) return
+  saving.value = true
+  emit('save', checked.value)
 }
 </script>
 

@@ -6,6 +6,7 @@ import MosqueDetails from './MosqueDetails.vue'
 const mosque = {
   name: 'Masjid Kampong Beribi',
   favourite: false,
+  active: true,
   kind: 'Masjid',
   place: 'Kampong Beribi, Brunei-Muara',
   distance: '1.2 km',
@@ -13,6 +14,7 @@ const mosque = {
   photo: '',
   credit: null,
   directions: { name: 'Masjid Kampong Beribi', lat: 4.88771, lng: 114.90068 },
+  askEditor: '/mosques/request-editor?mosque=beribi',
 }
 const meta: Meta<typeof MosqueDetails> = {
   title: 'Organisms/MosqueDetails',
@@ -30,6 +32,8 @@ const meta: Meta<typeof MosqueDetails> = {
             details: 'Terbuka kepada semua.',
             time: '19:30',
             weekly: true,
+            photo: '',
+            avatar: '',
             mosque: { name: mosque.name, to: '/mosques/beribi', photo: '', avatar: '' },
           },
         ],
@@ -47,6 +51,7 @@ export const Default: Story = {
     await expect(canvas.getByText('1.2 km')).toBeVisible()
     await expect(canvas.getByText(/Buka sekarang/)).toBeVisible()
     await expect(canvas.getByRole('region', { name: 'Aktiviti' })).toHaveTextContent('Kelas tafsir')
+    await expect(canvas.getByRole('link', { name: 'Mohon menguruskan halaman ini' })).toHaveAttribute('href', mosque.askEditor)
   },
 }
 export const WithPhoto: Story = {
@@ -99,4 +104,37 @@ export const Favourite: Story = {
     await expect(canvas.getByRole('alert')).toHaveTextContent('tidak dapat disimpan')
   },
 }
+export const NotActive: Story = {
+  args: { mosque: { ...mosque, active: false, hours: '' }, days: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByText('Tidak aktif buat masa ini')).toBeVisible()
+    await expect(canvas.getByRole('button', { name: 'Arah ke sini' })).toBeVisible()
+    await expect(canvas.queryByRole('region', { name: 'Aktiviti' })).toBeNull()
+    await expect(canvas.queryByRole('link', { name: 'Mohon menguruskan halaman ini' })).toBeNull()
+  },
+}
 export const Offline: Story = { args: { stale: true } }
+/** From 16px of the page's own padding on to the edge of the screen, on a phone. */
+export const PhotoOnPhone: Story = {
+  args: { mosque: { ...mosque, photo: '/patterns/lattice-light.webp' } },
+  parameters: {
+    layout: 'fullscreen',
+    viewport: {
+      viewports: { phone: { name: 'Phone', styles: { width: '390px', height: '844px' } } },
+      defaultViewport: 'phone',
+    },
+  },
+  decorators: [() => ({ template: '<div class="phone" style="box-sizing: border-box; padding-inline: var(--space-5)"><story /></div>' })],
+  play: async ({ canvasElement }) => {
+    const photo = within(canvasElement).getByRole('img', { name: 'Gambar Masjid Kampong Beribi' })
+    const frame = canvasElement.querySelector<HTMLElement>('.phone')!
+    await expect(window.innerWidth).toBe(390)
+    for (const dir of ['ltr', 'rtl']) {
+      frame.dir = dir
+      const [at, edge] = [photo.getBoundingClientRect(), frame.getBoundingClientRect()]
+      await expect(at.left).toBeCloseTo(edge.left, 0)
+      await expect(at.right).toBeCloseTo(edge.right, 0)
+    }
+  },
+}

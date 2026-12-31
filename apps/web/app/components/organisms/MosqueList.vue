@@ -16,7 +16,9 @@
           <NuxtLink :to="item.to" class="row">
             <span class="what">
               <span class="name">{{ item.name }}</span>
-              <span class="place">{{ item.place }}</span>
+              <span class="place">
+                <strong v-if="!item.active">{{ t('mosques.inactive') }} · </strong>{{ item.place }}
+              </span>
             </span>
             <span v-if="item.distance" class="distance">{{ item.distance }}</span>
             <Icon name="lucide:chevron-right" class="chevron" aria-hidden="true" />

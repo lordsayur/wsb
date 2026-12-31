@@ -23,6 +23,8 @@ const meta: Meta<typeof ActivityEditor> = {
           afterPrayer: null,
           end: null,
           cancelled: ['2027-01-06'],
+          photo: '/tui-screenshot.png',
+          avatar: '/favicon.svg',
         },
         when: 'Setiap minggu mulai Rabu, 30 Disember 2026 · 19:30',
         days: [
@@ -47,6 +49,8 @@ export const Default: Story = {
     await expect(args.onCallOff).toHaveBeenCalledWith('a', '2026-12-30', true)
     await userEvent.click(canvas.getByRole('button', { name: 'Ubah' }))
     await expect(canvas.getByLabelText('Tajuk')).toHaveValue('Kelas tafsir')
+    await expect(canvas.getByRole('heading', { name: 'Ubah aktiviti' })).toHaveFocus()
+    await expect(canvas.queryByRole('button', { name: 'Padam' })).toBeNull()
     await userEvent.click(canvas.getByRole('button', { name: 'Batal' }))
     await userEvent.click(canvas.getByRole('button', { name: 'Padam' }))
     await expect(args.onRemove).toHaveBeenCalledWith('a')

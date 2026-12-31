@@ -13,7 +13,9 @@ const EDITOR_PAGES = ['/admin/mosques', '/admin/settings']
 const isEditor = computed(() => state.value === 'ready' && role.value === 'editor')
 
 const links = computed(() =>
-  allLinks.value.filter(({ to }) => !isEditor.value || EDITOR_PAGES.includes(to)),
+  state.value === 'forbidden'
+    ? []
+    : allLinks.value.filter(({ to }) => !isEditor.value || EDITOR_PAGES.includes(to)),
 )
 const allLinks = computed(() => [
   {
@@ -57,6 +59,17 @@ watch(
   { immediate: true },
 )
 
+/** On a phone the menu is one row wider than the screen. */
+const side = ref<HTMLElement | null>(null)
+watch(
+  [() => route.path, links, side],
+  () =>
+    side.value
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ inline: 'center', block: 'nearest' }),
+  { flush: 'post' },
+)
+
 function current(to: string) {
   return to === '/admin' ? route.path === '/admin' : route.path.startsWith(to)
 }
@@ -64,7 +77,7 @@ function current(to: string) {
 
 <template>
   <div class="shell">
-    <aside class="side">
+    <aside ref="side" class="side">
       <p class="brand">{{ t('admin.title') }}</p>
       <nav class="nav" :aria-label="t('admin.nav.label')">
         <NuxtLink

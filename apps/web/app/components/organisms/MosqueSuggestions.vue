@@ -11,6 +11,12 @@
           </span>
           <SuggestionNote v-if="item.note" :note="item.note" />
         </div>
+        <div v-if="item.request" class="what asks">
+          <strong>{{ t('admin.mosques.wantsToManage') }}</strong>
+          <span>{{ item.request.name }}</span>
+          <span class="hint"><bdi>{{ item.request.email }}</bdi></span>
+          <ProofLinks :proofs="item.request.proofs" :busy="busy" @open="$emit('open', item.request!.id, $event)" />
+        </div>
         <div class="actions">
           <button type="button" class="button" :disabled="busy" @click="$emit('review', item.id)">
             {{ t('admin.mosques.review') }}
@@ -29,9 +35,14 @@
 import { useI18n } from 'vue-i18n'
 import type { SuggestionRecord } from '@wsb/data/mosques'
 import SuggestionNote from '../atoms/SuggestionNote.vue'
+import ProofLinks from '../molecules/ProofLinks.vue'
 
-defineProps<{ items: SuggestionRecord[]; busy?: boolean }>()
-defineEmits<{ review: [id: string]; remove: [id: string] }>()
+/** `request`: whoever sent it asks to manage it, which is decided once it is added. */
+type Item = SuggestionRecord & {
+  request?: { id: string; name: string; email: string; proofs: string[] } | null
+}
+defineProps<{ items: Item[]; busy?: boolean }>()
+defineEmits<{ review: [id: string]; remove: [id: string]; open: [id: string, index: number] }>()
 
 const { t } = useI18n()
 </script>
@@ -61,5 +72,8 @@ li + li {
   flex-direction: column;
   gap: var(--space-1);
   overflow-wrap: anywhere;
+}
+.asks strong {
+  font-size: var(--text-sm);
 }
 </style>

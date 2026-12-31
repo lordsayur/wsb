@@ -26,6 +26,15 @@ describe('map', () => {
     expect(found('favourites')).toEqual(['a'])
     expect(sources.favourites).not.toHaveProperty('cluster')
   })
+  it('dims one that is not active', () => {
+    const { features } = mosquePoints([items[0]!, { ...items[0]!, id: 'c', active: false }])
+    expect(features.map(({ properties }) => properties.active)).toEqual([true, false])
+    for (const id of ['mosques', 'favourites']) {
+      expect(layer(mapStyle(dark, items, null), id).paint).toMatchObject({
+        'circle-opacity': ['case', ['get', 'active'], 1, 0.4],
+      })
+    }
+  })
   it('mixes colours', () => {
     expect(mix('#000000', '#ffffff', 0)).toBe('rgb(0,0,0)')
     expect(mix('#000000', '#ffffff', 0.5)).toBe('rgb(128,128,128)')

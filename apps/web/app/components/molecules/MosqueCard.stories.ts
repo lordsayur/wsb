@@ -13,6 +13,7 @@ const mosque = {
   photo: '',
   avatar: '',
   favourite: false,
+  active: true,
   position: { lat: 4.8877, lng: 114.9007 },
 }
 const meta: Meta<typeof MosqueCard> = {
@@ -32,6 +33,12 @@ export const Default: Story = {
     await expect(args.onClose).toHaveBeenCalled()
     await userEvent.click(canvas.getByRole('button', { name: `Kegemaran: ${mosque.name}` }))
     await expect(args.onFavourite).toHaveBeenCalled()
+  },
+}
+export const NotActive: Story = {
+  args: { mosque: { ...mosque, active: false, hours: '' } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText('Tidak aktif')).toBeVisible()
   },
 }
 export const WithPhoto: Story = { args: { mosque: { ...mosque, photo: '/patterns/lattice-light.webp', avatar: '/patterns/lattice-light.webp', favourite: true } } }

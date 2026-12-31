@@ -156,7 +156,7 @@ watch(
 )
 const mosquePage = computed(() => {
   const format = mosqueFormat.value
-  const { nearest, closer, own, others, away } = mosqueDigest({
+  const { nearest, nearby, own, others, away } = mosqueDigest({
     mosques: mosques.value,
     activities: activities.value,
     now: now.value,
@@ -169,11 +169,13 @@ const mosquePage = computed(() => {
   return {
     away,
     withFavourites: others.some((item) => liked(item.mosque)),
-    closer: closer && {
-      name: closer.mosque.name,
-      to: mosquePath(closer.mosque),
-      distance: formatDistance(closer.km, format),
-    },
+    nearby: nearby.map(({ mosque, km }) => ({
+      name: mosque.name,
+      to: mosquePath(mosque),
+      distance: formatDistance(km, format),
+      photo: mosque.photo,
+      avatar: mosque.avatar,
+    })),
     nearest: nearest && {
       name: nearest.mosque.name,
       to: mosquePath(nearest.mosque),
