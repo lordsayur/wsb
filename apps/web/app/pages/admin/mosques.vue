@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { MosqueExtras } from '~/components/organisms/MosqueForm.vue'
 import type { ActivityRow, MosqueRow } from '@wsb/data/mosques'
 import type { ImageChange } from '~/components/organisms/ActivityForm.vue'
 import ActivityEditor from '~/components/organisms/ActivityEditor.vue'
@@ -45,10 +46,28 @@ const suggestion = computed(() => {
   const id = queryValue(route.query.suggestion)
   return suggestions.value.find((item) => item.id === id) ?? null
 })
-const draft = computed<MosqueRow | null>(
-  () =>
-    mosque.value ??
-    (suggestion.value && { ...suggestion.value, lat: null, lng: null, hidden: false }),
+const draft = computed(() => suggestion.value && { ...suggestion.value, hidden: false })
+/** The link to its photo, which only an admin gets. */
+const suggestedPhoto = ref('')
+watch(
+  () => (suggestion.value?.photo_path ? suggestion.value.id : ''),
+  async (id) => {
+    suggestedPhoto.value = ''
+    const link = id && (await admin.suggestedPhoto(id))
+    if (link && id === suggestion.value?.id) suggestedPhoto.value = link
+  },
+  { immediate: true },
+)
+/** For the map to pin one on. */
+const others = computed(() =>
+  mosques.value
+    .filter(({ id }) => id !== mosque.value?.id)
+    .map(({ id, name, lat, lng, hidden }) => ({
+      id,
+      name,
+      active: !hidden,
+      position: lat === null || lng === null ? null : { lat, lng },
+    })),
 )
 
 // --- The list, and the way back to it as it was left ---
@@ -194,12 +213,12 @@ async function openProof(id: string, index: number) {
 function decline(id: string) {
   if (window.confirm(t('admin.mosques.declineConfirm'))) void admin.removeRequest(id)
 }
-async function saveMosque(row: MosqueRow) {
+async function saveMosque(row: MosqueRow, extras?: MosqueExtras) {
   const asks = !!suggestion.value?.request
   const id = await admin.saveMosque(row, {
     id: mosque.value?.id,
     suggestionId: suggestion.value?.id,
-  })
+  }, extras)
   // A new one takes the place of its empty form, so Back does not return to that.
   if (id && id !== mosque.value?.id) {
     allSaved()
@@ -308,7 +327,7 @@ useSeoMeta({ title: () => t('mosques.title'), robots: 'noindex' })
             />
             <section v-if="role === 'admin'" class="part">
               <h2>{{ t('admin.mosques.about') }}</h2>
-              <MosqueForm :mosque="mosque" :busy="busy" @save="saveMosque" />
+              <MosqueForm :mosque="mosque" :others="others" :busy="busy" @save="saveMosque" />
             </section>
           </div>
           <EditorRequests
@@ -336,7 +355,16 @@ useSeoMeta({ title: () => t('mosques.title'), robots: 'noindex' })
         </template>
         <template v-else-if="role === 'admin'">
           <SuggestionNote v-if="suggestion?.note" :note="suggestion.note" />
-          <MosqueForm :key="suggestion?.id ?? NEW" :mosque="draft" adding :busy="busy" @save="saveMosque" />
+          <MosqueForm
+            :key="suggestion?.id ?? NEW"
+            :mosque="draft"
+            :others="others"
+            adding
+            :with-photo="!!suggestion?.photo_path"
+            :photo="suggestedPhoto"
+            :busy="busy"
+            @save="saveMosque"
+          />
         </template>
       </template>
       <SaveNotice v-if="loaded" :message="message" :failed="failed" @close="admin.clearMessage" />

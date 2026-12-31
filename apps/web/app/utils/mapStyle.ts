@@ -20,6 +20,12 @@ export interface MapPoint {
   active?: boolean
 }
 
+/** What the map looks at. */
+export interface MapView {
+  at: Position
+  zoom: number
+}
+
 const TILES = 'https://tiles.openfreemap.org'
 /** West, south, east, north: Brunei with room around it. */
 export const MAP_BOUNDS: [number, number, number, number] = [113.4, 3.6, 116, 5.7]

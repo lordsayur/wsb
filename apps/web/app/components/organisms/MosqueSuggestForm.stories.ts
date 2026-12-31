@@ -22,8 +22,10 @@ export const Default: Story = {
     await userEvent.selectOptions(canvas.getByLabelText('Jenis'), 'surau')
     await userEvent.click(canvas.getByRole('button', { name: 'Hantar' }))
     await expect(args.onSend).toHaveBeenCalledWith(
-      { name: 'Surau Baru', kind: 'surau', district: 'bruneiMuara', address: '', note: '' },
+      { name: 'Surau Baru', kind: 'surau', district: 'bruneiMuara', address: '', lat: null, lng: null, opens: null, closes: null, privately_owned: false, note: '' },
       '',
+      undefined,
+      undefined,
     )
   },
 }
@@ -48,16 +50,49 @@ export const AndManage: Story = {
     )
     await expect(await canvas.findByText('geran.pdf')).toBeVisible()
     await userEvent.click(send)
-    const suggestion = { name: 'Surau Baru', kind: 'mosque', district: 'bruneiMuara', address: '', note: '' }
+    const suggestion = { name: 'Surau Baru', kind: 'mosque', district: 'bruneiMuara', address: '', lat: null, lng: null, opens: null, closes: null, privately_owned: false, note: '' }
     await expect(args.onSend).toHaveBeenLastCalledWith(
       { ...suggestion, editor: { name: 'Ali', email: 'ali@example.com', note: '' } },
       '',
       [expect.anything()],
+      undefined,
     )
     // Without the tick nothing of them is sent.
     await userEvent.click(manage)
     await userEvent.click(send)
-    await expect(args.onSend).toHaveBeenLastCalledWith(suggestion, '')
+    await expect(args.onSend).toHaveBeenLastCalledWith(suggestion, '', undefined, undefined)
+  },
+}
+export const AllDetails: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    const send = canvas.getByRole('button', { name: 'Hantar' })
+    await userEvent.type(canvas.getByLabelText('Nama'), 'Surau Baru')
+    await userEvent.type(canvas.getByLabelText('Buka'), '21:30')
+    await userEvent.click(send)
+    await expect(canvas.getByRole('alert')).toHaveTextContent('waktu buka dan waktu tutup')
+    await userEvent.type(canvas.getByLabelText('Tutup'), '04:30')
+    await userEvent.click(send)
+    await expect(canvas.getByRole('alert')).toHaveTextContent('selepas waktu buka')
+    await expect(args.onSend).not.toHaveBeenCalled()
+    await userEvent.clear(canvas.getByLabelText('Buka'))
+    await userEvent.type(canvas.getByLabelText('Buka'), '04:00')
+    await userEvent.click(canvas.getByRole('radio', { name: 'Persendirian' }))
+    const drawn = Object.assign(document.createElement('canvas'), { width: 40, height: 30 })
+    const png = await new Promise<Blob | null>((done) => drawn.toBlob(done))
+    await userEvent.upload(canvas.getByLabelText('Tambah gambar'), new File([png!], 'a.png', { type: 'image/png' }))
+    await expect(await canvas.findByRole('img', { name: 'Gambar' })).toBeVisible()
+    // The proof that fits the owner.
+    await userEvent.click(canvas.getByLabelText(/mahu menguruskan/))
+    await expect(canvas.getByText(/^Bukti pemilikan/)).toBeVisible()
+    await userEvent.click(canvas.getByLabelText(/mahu menguruskan/))
+    await userEvent.click(send)
+    await expect(args.onSend).toHaveBeenCalledWith(
+      expect.objectContaining({ opens: '04:00', closes: '04:30', privately_owned: true }),
+      '',
+      undefined,
+      { full: expect.anything(), small: expect.anything() },
+    )
   },
 }
 export const AlreadyListed: Story = {

@@ -104,7 +104,7 @@ assert.deepEqual(after.cancelled_dates, ['2027-01-08'])
 await status(editor.act('activity.cancel', { id: mine.id, date: '2027-01-08', cancelled: false }), 200, 'put back')
 
 // Everything else is for admins.
-const ADMIN_ONLY = ['import', 'list', 'update', 'sighting', 'publish', 'delete', 'mosque.save', 'suggestion.delete', 'request.delete', 'request.proof', 'nothing']
+const ADMIN_ONLY = ['import', 'list', 'update', 'sighting', 'publish', 'delete', 'mosque.save', 'suggestion.delete', 'suggestion.photo', 'request.delete', 'request.proof', 'nothing']
 for (const action of [...ADMIN_ONLY, 'editor.add', 'editor.remove']) {
   await status(editor.act(action, { month: '2027-01', mosqueId: own, email: stranger.email }), 403, `editor: ${action}`)
 }
@@ -257,23 +257,27 @@ await status(admin.act('mosque.save', { mosque: { name: 'Half', kind: 'surau', d
 
 // Suggestions: anyone adds, only admins see, and one leaves when it is added.
 const suggest = (body) => call(SUGGEST_URL, { body })
-const waiting = async () => (await rest('mosque_suggestions?select=id,name,note', { ...root, method: 'GET' })).data
+const waiting = async () => (await rest('mosque_suggestions?select=id,name,note,lat,lng', { ...root, method: 'GET' })).data
 const suggestion = { name: `Surau ${stamp}`, kind: 'surau', district: 'belait', address: '', note: 'x' }
 await rest('mosque_suggestions?id=not.is.null', { ...root, method: 'DELETE' })
 await refused(rest('mosque_suggestions', { method: 'GET' }), 'public reads suggestions')
 await refused(rest('mosque_suggestions', { body: suggestion }), 'public writes suggestions directly')
 await status(call(SUGGEST_URL, { method: 'GET' }), 405, 'suggest by GET')
 await status(suggest({ ...suggestion, name: '' }), 400, 'suggestion without a name')
+await status(suggest({ ...suggestion, lat: 4.58 }), 400, 'half a pin')
+await status(suggest({ ...suggestion, lat: 3.14, lng: 101.69 }), 400, 'a pin outside Brunei')
 await status(suggest({ ...suggestion, website: 'x' }), 200, 'a bot is told it worked')
 await status(suggest({ ...suggestion, note: 'x'.repeat(20_000) }), 413, 'a huge suggestion')
 assert.deepEqual(await waiting(), [])
-await status(suggest({ ...suggestion, id: own, hidden: false, action: 'mosque.save' }), 200, 'suggest')
+await status(suggest({ ...suggestion, id: own, hidden: false, action: 'mosque.save', lat: 4.58, lng: 114.23 }), 200, 'suggest')
 const [sent] = await waiting()
 assert.equal(sent.name, suggestion.name)
 assert.notEqual(sent.id, own)
+assert.deepEqual([sent.lat, sent.lng], [4.58, 114.23])
 assert.deepEqual((await rest(`mosques?name=eq.${encodeURIComponent(suggestion.name)}`, { ...root, method: 'GET' })).data, [])
 assert.deepEqual((await status(editor.act('mosques.list'), 200, 'editor lists')).suggestions, [])
-assert.equal((await status(admin.act('mosques.list'), 200, 'admin lists')).suggestions[0].id, sent.id)
+const [shown] = (await status(admin.act('mosques.list'), 200, 'admin lists')).suggestions
+assert.deepEqual([shown.id, shown.lat, shown.lng], [sent.id, 4.58, 114.23])
 const row = { ...suggestion, lat: null, lng: null, hidden: false }
 const { id: added } = await status(admin.act('mosque.save', { mosque: row, suggestionId: sent.id }), 200, 'add it')
 assert.deepEqual(await waiting(), [])
@@ -281,7 +285,9 @@ assert.equal((await rest(`mosques?id=eq.${added}`, { method: 'GET' })).data[0].l
 for (let i = 0; i < 30; i++) await status(suggest(suggestion), 200, `suggestion ${i}`)
 await status(suggest(suggestion), 429, 'the 31st in an hour')
 await status(admin.act('suggestion.delete', { id: (await waiting())[0].id }), 200, 'drop one')
-assert.equal((await waiting()).length, 29)
+const old = await waiting()
+assert.equal(old.length, 29)
+assert.deepEqual([old[0].lat, old[0].lng], [null, null])
 await rest('mosque_suggestions?id=not.is.null', { ...root, method: 'DELETE' })
 await rest(`mosques?id=in.(${added},${hidden[0].id})`, { ...root, method: 'DELETE' })
 
@@ -290,10 +296,11 @@ await rest(`mosques?id=in.(${added},${hidden[0].id})`, { ...root, method: 'DELET
 const asked = async () => (await rest('mosque_editor_requests?select=id,mosque_id,name,email,note,proof_paths&order=created_at', { ...root, method: 'GET' })).data
 const request = { mosque_id: own, name: 'Stranger', email: stranger.email, note: 'Bilal' }
 const pdf = new TextEncoder().encode('%PDF-1.4 proof')
-const ask = async (body, files = [pdf]) => {
+const ask = async (body, files = [pdf], photos = []) => {
   const form = new FormData()
   form.set('request', JSON.stringify(body))
   for (const file of files) form.append('proof', new Blob([file], { type: 'application/pdf' }), 'proof.pdf')
+  for (const photo of photos) form.append('photo', new Blob([photo], { type: 'image/jpeg' }), 'photo')
   const response = await fetch(SUGGEST_URL, { method: 'POST', headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }, body: form })
   return { status: response.status, data: await response.json() }
 }
@@ -470,6 +477,60 @@ await status(ask(wish), 429, 'too many suggestions wait')
 assert.deepEqual(await asked(), [])
 await rest('mosque_suggestions?id=not.is.null', { ...root, method: 'DELETE' })
 await rest(`mosques?id=eq.${theirs2}`, { ...root, method: 'DELETE' })
+
+// All the details with a suggestion, and a photo that is private until an admin adds it.
+const jpeg = Uint8Array.of(0xff, 0xd8, 0xff, 0xe0, 1, 2, 3)
+const details = { ...suggestion, name: `Full ${stamp}`, opens: '04:30', closes: '21:30', privately_owned: true, photo_path: 'x/y.jpg' }
+const suggested = async () => (await rest('mosque_suggestions?select=id,opens,closes,privately_owned,photo_path&order=created_at', { ...root, method: 'GET' })).data
+await status(suggest({ ...details, closes: null }), 400, 'half the hours')
+await status(suggest({ ...details, closes: '04:00' }), 400, 'closes before it opens')
+await status(ask(details, [], [jpeg]), 400, 'a photo without its small copy')
+await status(ask(details, [], [jpeg, jpeg, jpeg]), 400, 'three photos')
+await status(ask(details, [], [jpeg, new Uint8Array(png)]), 400, 'not a JPEG')
+await status(ask(details, [], [pdf, pdf]), 400, 'a disguised photo')
+const heavy = new Uint8Array(1024 * 1024)
+heavy.set(jpeg)
+await status(ask(details, [], [heavy, jpeg]), 400, 'a photo over 1 MB')
+await status(ask({ ...details, editor: wish.editor }, [], [jpeg, jpeg]), 400, 'a photo is no proof')
+assert.deepEqual(await suggested(), [], 'nothing was kept')
+await status(suggest(details), 200, 'details without a photo')
+assert.deepEqual((await suggested()).map((item) => [item.opens, item.closes, item.privately_owned, item.photo_path]), [['04:30:00', '21:30:00', true, '']], 'a path is not taken from the sender')
+await rest('mosque_suggestions?id=not.is.null', { ...root, method: 'DELETE' })
+for (const name of ['Full', 'Bare', 'Gone']) await status(ask({ ...details, name: `${name} ${stamp}` }, [], [jpeg, jpeg]), 200, 'with a photo')
+const [fullOne, bareOne, goneOne] = await suggested()
+const photosOf = ({ id }) => proofs(`${id}/photo`)
+assert.equal((await photosOf(fullOne)).length, 2)
+for (const token of [ANON_KEY, stranger.token, editor.token]) {
+  const at = `${API_URL}/storage/v1/object`
+  assert.ok((await call(`${at}/editor-proofs/${fullOne.photo_path}`, { token, method: 'GET' })).status >= 400, 'photo opened')
+  assert.ok((await call(`${at}/public/editor-proofs/${fullOne.photo_path}`, { token, method: 'GET' })).status >= 400, 'photo opened as public')
+  assert.deepEqual((await call(`${at}/list/editor-proofs`, { token, body: { prefix: `${fullOne.id}/photo` } })).data, [], 'photo listed')
+}
+await status(editor.act('suggestion.photo', { id: fullOne.id }), 403, 'editor opens the photo')
+const { url: photoLink } = await status(admin.act('suggestion.photo', { id: fullOne.id }), 200, 'admin opens the photo')
+assert.equal((await fetch(photoLink)).status, 200)
+await status(admin.act('suggestion.delete', { id: goneOne.id }), 200, 'drop one with a photo')
+assert.deepEqual(await photosOf(goneOne), [], 'its photo goes too')
+const readBack = async (id) => (await rest(`mosques?id=eq.${id}`, { method: 'GET' })).data[0]
+const named = { ...row, name: details.name }
+await status(admin.act('mosque.save', { mosque: named, suggestionId: fullOne.id, hours: { opens: '05:00', closes: '' } }), 400, 'bad hours')
+await status(admin.act('mosque.save', { mosque: named, suggestionId: fullOne.id, privatelyOwned: 'yes' }), 400, 'bad owner')
+// Not named, all of it is as suggested.
+const { id: fullId } = await status(admin.act('mosque.save', { mosque: named, suggestionId: fullOne.id }), 200, 'add it')
+const listed = await readBack(fullId)
+assert.deepEqual([listed.opens, listed.closes, listed.privately_owned], ['04:30:00', '21:30:00', true])
+for (const path of [listed.photo_path, listed.photo_path.replace('.jpg', '-s.jpg')]) {
+  assert.equal((await fetch(`${API_URL}/storage/v1/object/public/mosques/${path}`)).status, 200, 'the photo is public now')
+}
+assert.deepEqual(await photosOf(fullOne), [], 'no private copy stays')
+const { id: bareId } = await status(admin.act('mosque.save', { mosque: { ...named, name: `Bare ${stamp}` }, suggestionId: bareOne.id, hours: { opens: '', closes: '' }, privatelyOwned: false, photo: false }), 200, 'add it changed')
+const bare = await readBack(bareId)
+assert.deepEqual([bare.opens, bare.privately_owned, bare.photo_path], [null, false, ''])
+assert.deepEqual([await photosOf(bareOne), await suggested()], [[], []], 'an unwanted photo goes')
+// Saving the details of a listed one leaves the rest alone, whatever is sent along.
+await status(admin.act('mosque.save', { id: fullId, mosque: named, hours: { opens: '', closes: '' }, privatelyOwned: false, photo: false }), 200, 'save it again')
+assert.deepEqual({ ...(await readBack(fullId)), updated_at: 0 }, { ...listed, updated_at: 0 })
+await rest(`mosques?id=in.(${fullId},${bareId})`, { ...root, method: 'DELETE' })
 
 // An editor who is removed is out at once.
 await status(admin.act('editor.remove', { email: editor.email, mosqueId: own }), 200, 'remove editor')

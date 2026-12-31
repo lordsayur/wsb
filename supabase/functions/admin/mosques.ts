@@ -59,6 +59,24 @@ async function removePhoto(db: SupabaseClient, path: string) {
   if (path) await db.storage.from(PHOTO_BUCKET).remove([path, smallPhoto(path)])
 }
 
+/** What a new mosque takes over from a suggestion. The photo is made public here, by an admin. */
+async function publishPhoto(db: SupabaseClient, from: string, mosqueId: string): Promise<string> {
+  const path = `${mosqueId}/${crypto.randomUUID()}.jpg`
+  const copies = await Promise.all(
+    [[from, path], [smallPhoto(from), smallPhoto(path)]].map(([source, target]) =>
+      db.storage.from(PROOF_BUCKET).copy(source!, target!, { destinationBucket: PHOTO_BUCKET }),
+    ),
+  )
+  const failed = copies.find(({ error }) => error)
+  if (failed) {
+    await removePhoto(db, path)
+    throw new Error(failed.error!.message)
+  }
+  return path
+}
+/** The private photo of a suggestion, with its small copy. */
+const suggestedPhotos = (path: string) => (path ? [path, smallPhoto(path)] : [])
+
 /** How long the link to a document works. */
 const PROOF_SECONDS = 10 * 60
 
@@ -333,27 +351,51 @@ const ADMIN_ONLY: Record<string, Action> = {
     if (body.id === undefined) {
       const slug = toSlug(validated.value.name)
       if (!slug) return invalid('Invalid name')
+      const suggestion = suggestionId
+        ? unwrap(
+            await db
+              .from('mosque_suggestions')
+              .select('opens,closes,privately_owned,photo_path')
+              .eq('id', suggestionId)
+              .maybeSingle(),
+          )
+        : null
+      // Not named: as it was suggested.
+      const hours = validateHours(body.hours ?? suggestion)
+      if (!hours.ok) return invalid(hours.error)
+      const privatelyOwned = body.privatelyOwned ?? suggestion?.privately_owned ?? false
+      if (typeof privatelyOwned !== 'boolean') return invalid('Invalid owner')
       const taken = unwrap(await db.from('mosques').select('id').eq('slug', slug).maybeSingle())
       const unique = taken ? `${slug}-${crypto.randomUUID().slice(0, 4)}` : slug
-      const created = unwrap(
-        await db
-          .from('mosques')
-          .insert({ ...validated.value, slug: unique })
-          .select('id')
-          .single(),
-      )
+      const id = crypto.randomUUID()
+      const suggested: string = suggestion?.photo_path ?? ''
+      const photo = suggested && body.photo !== false ? await publishPhoto(db, suggested, id) : ''
+      const { error } = await db.from('mosques').insert({
+        ...validated.value,
+        ...hours.value,
+        id,
+        slug: unique,
+        privately_owned: privatelyOwned,
+        photo_path: photo,
+      })
+      if (error) {
+        await removePhoto(db, photo)
+        throw new Error(error.message)
+      }
       // Added, so it is no longer waiting.
       if (suggestionId) {
         // Who asked to manage it waits on, now for the mosque.
         unwrap(
           await db
             .from('mosque_editor_requests')
-            .update({ mosque_id: created!.id, suggestion_id: null })
+            .update({ mosque_id: id, suggestion_id: null })
             .eq('suggestion_id', suggestionId),
         )
         unwrap(await db.from('mosque_suggestions').delete().eq('id', suggestionId))
+        // The mosque is there, so a private copy that stays is not the caller's failure.
+        if (suggested) await db.storage.from(PROOF_BUCKET).remove(suggestedPhotos(suggested))
       }
-      return reply({ id: created!.id })
+      return reply({ id })
     }
     if (!isUuid(body.id)) return invalid('Invalid mosque')
     // The slug stays, so shared links keep working.
@@ -373,8 +415,25 @@ const ADMIN_ONLY: Record<string, Action> = {
       .select('id,proof_paths')
       .eq('suggestion_id', body.id)
     await removeRequests(db, unwrap(asked) ?? [])
+    const suggestions = db.from('mosque_suggestions')
+    const row = unwrap(await suggestions.select('photo_path').eq('id', body.id).maybeSingle())
+    const photos = suggestedPhotos(row?.photo_path ?? '')
+    if (photos.length) unwrap(await db.storage.from(PROOF_BUCKET).remove(photos))
     unwrap(await db.from('mosque_suggestions').delete().eq('id', body.id))
     return reply({ deleted: true })
+  },
+
+  /** A link to the photo of a suggestion, which works for a while. */
+  async 'suggestion.photo'(db, _caller, body) {
+    if (!isUuid(body.id)) return invalid('Invalid suggestion')
+    const row = unwrap(
+      await db.from('mosque_suggestions').select('photo_path').eq('id', body.id).maybeSingle(),
+    )
+    if (!row?.photo_path) return invalid('Invalid photo')
+    const signed = unwrap(
+      await db.storage.from(PROOF_BUCKET).createSignedUrl(row.photo_path, PROOF_SECONDS),
+    )
+    return reply({ url: signed!.signedUrl })
   },
 
   async 'request.delete'(db, _caller, body) {

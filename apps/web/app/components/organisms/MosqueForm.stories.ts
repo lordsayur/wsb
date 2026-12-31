@@ -37,16 +37,38 @@ export const PositionIsOptional: Story = {
     await userEvent.type(position, '4.7831, 114.7566')
     await userEvent.click(canvas.getByRole('button', { name: 'Simpan' }))
     await expect(args.onSave).toHaveBeenLastCalledWith({ ...mosque, lat: 4.7831, lng: 114.7566, hidden: false })
+    await expect(canvas.getByText('Lokasi telah ditanda')).toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Buang tanda' }))
+    await expect(position).toHaveValue('')
   },
 }
 export const FromASuggestion: Story = {
-  args: { adding: true },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('button', { name: 'Tambah masjid' })).toBeVisible()
+  args: {
+    adding: true,
+    mosque: { ...mosque, opens: '04:30:00', closes: '21:30:00', privately_owned: true },
+    withPhoto: true,
+    photo: '/patterns/lattice-light.webp',
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    const add = canvas.getByRole('button', { name: 'Tambah masjid' })
+    await expect(canvas.getByRole('radio', { name: 'Persendirian' })).toBeChecked()
+    await userEvent.clear(canvas.getByLabelText('Tutup'))
+    await userEvent.click(add)
+    await expect(canvas.getByRole('alert')).toHaveTextContent('waktu buka dan waktu tutup')
+    await expect(args.onSave).not.toHaveBeenCalled()
+    await userEvent.type(canvas.getByLabelText('Tutup'), '22:00')
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Guna gambar ini' }))
+    await userEvent.click(add)
+    await expect(args.onSave).toHaveBeenCalledWith(mosque, {
+      hours: { opens: '04:30', closes: '22:00' },
+      privatelyOwned: true,
+      photo: false,
+    })
   },
 }
 export const New: Story = {
-  args: { mosque: null },
+  args: { mosque: null, adding: true },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('checkbox', { name: 'Aktif' })).toBeChecked()
   },

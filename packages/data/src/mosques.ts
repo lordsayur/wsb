@@ -32,7 +32,7 @@ export const ACTIVITY_DETAILS_MAX = 1000
 export const NOTE_MAX = 500
 export const PERSON_MAX = 80
 export const REQUEST_COLUMNS = 'id,mosque_id,suggestion_id,name,email,note,proof_paths,created_at'
-export const SUGGESTION_COLUMNS = 'id,name,kind,district,address,note,created_at'
+export const SUGGESTION_COLUMNS = 'id,name,kind,district,address,lat,lng,opens,closes,privately_owned,photo_path,note,created_at'
 
 /** The box around Brunei that the table accepts too. */
 const BOUNDS = { lat: [4, 5.1], lng: [114, 115.4] } as const
@@ -62,13 +62,17 @@ export interface MosqueRow {
 }
 
 /** A mosque a reader misses, as sent and as kept until an admin decides. */
-export interface Suggestion extends Pick<MosqueRow, 'name' | 'kind' | 'district' | 'address'> {
+export interface Suggestion
+  extends Omit<MosqueRow, 'hidden'>,
+    Pick<MosqueRecord, 'opens' | 'closes' | 'privately_owned'> {
   /** A map link, or how to find it. */
   note: string
 }
 
 export interface SuggestionRecord extends Suggestion {
   id: string
+  /** In the private bucket; empty without one. */
+  photo_path: string
   created_at: string
 }
 
@@ -329,12 +333,15 @@ export function validateHours(value: unknown): Validation<HoursRow> {
 }
 
 export function validateSuggestion(value: unknown): Validation<Suggestion> {
-  const checked = validateMosque({ ...Object(value), lat: null, lng: null })
+  const checked = validateMosque(value)
   if (!checked.ok) return checked
-  const { name, kind, district, address } = checked.value
+  const hours = validateHours(value)
+  if (!hours.ok) return hours
+  const { hidden: _, ...mosque } = checked.value
+  const privately_owned = Object(value).privately_owned === true
   const note = text(Object(value).note)
   if (note.length > NOTE_MAX) return invalid('Invalid note')
-  return { ok: true, value: { name, kind, district, address, note } }
+  return { ok: true, value: { ...mosque, ...hours.value, privately_owned, note } }
 }
 
 /** Who asks to manage a mosque. */
@@ -371,6 +378,8 @@ export const PROOF_TYPES = {
   'application/pdf': 'pdf',
 } as const
 export type ProofType = keyof typeof PROOF_TYPES
+/** The photo of a suggested mosque and its small copy, together. */
+export const SUGGESTED_PHOTO_BYTES_MAX = 1024 * 1024
 
 /** What a file is by its first bytes, whatever it calls itself; null for anything else. */
 export function proofType(bytes: Uint8Array): ProofType | null {

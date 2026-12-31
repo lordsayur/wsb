@@ -26,10 +26,7 @@
       {{ t('mosques.map.missing', { count: formatNumber(missing, locale) }) }}
       <button type="button" class="link" @click="$emit('list')">{{ t('mosques.map.toList') }}</button>
     </p>
-    <p class="note credit">
-      {{ t('mosques.map.data') }}:
-      <a v-for="[name, url] in CREDITS" :key="url" :href="url" target="_blank" rel="noopener noreferrer">{{ name }}</a>
-    </p>
+    <MapCredit />
   </section>
 </template>
 
@@ -38,6 +35,7 @@
 import { computed, nextTick, onMounted, ref, shallowRef, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatNumber, type Position } from '@wsb/core'
+import MapCredit from '../atoms/MapCredit.vue'
 import MosqueCard from '../molecules/MosqueCard.vue'
 import type { MosqueItem } from '~/utils/mosques'
 
@@ -51,12 +49,6 @@ const props = withDefaults(
   { fetchCanvas: () => import('./MapCanvas.vue') },
 )
 defineEmits<{ list: []; favourite: [id: string] }>()
-
-const CREDITS = [
-  ['OpenFreeMap', 'https://openfreemap.org'],
-  ['© OpenMapTiles', 'https://www.openmaptiles.org/'],
-  ['© OpenStreetMap', 'https://www.openstreetmap.org/copyright'],
-] as const
 
 const { t, locale } = useI18n()
 const canvas = shallowRef<Component | null>(null)
@@ -159,14 +151,5 @@ onMounted(open)
   text-decoration: underline;
   text-underline-offset: 0.2em;
   cursor: pointer;
-}
-.credit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  font-size: var(--text-xs);
-}
-.credit a {
-  color: inherit;
 }
 </style>

@@ -21,14 +21,16 @@ import { LngLatBounds, Map as LibreMap, setWorkerUrl, type GeoJSONSource, type M
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Position } from '@wsb/core'
-import { BASE, MAP_BOUNDS, MOSQUES, TAPPABLE, mapStyle, type MapPoint } from '~/utils/mapStyle'
+import { BASE, MAP_BOUNDS, MOSQUES, TAPPABLE, mapStyle, type MapPoint, type MapView } from '~/utils/mapStyle'
 
 const props = defineProps<{
   items: MapPoint[]
   position: Position | null
-  selected: string
+  selected?: string
+  /** To choose a spot: where to look first. A tap then goes there, and `moved` tells the middle. */
+  start?: MapView
 }>()
-const emit = defineEmits<{ select: [id: string]; ready: []; failed: [] }>()
+const emit = defineEmits<{ select: [id: string]; ready: []; failed: []; moved: [view: MapView] }>()
 
 const { t } = useI18n()
 const box = ref<HTMLElement | null>(null)
@@ -60,7 +62,8 @@ function fit(animate = true) {
 const goTo = ({ lat, lng }: Position) => map.value?.easeTo({ center: [lng, lat], zoom: 13 })
 
 /** A finger is wider than a dot, so near is a hit. */
-async function tap({ point, target }: MapMouseEvent) {
+async function tap({ point, lngLat, target }: MapMouseEvent) {
+  if (props.start) return void target.easeTo({ center: lngLat })
   const around: [[number, number], [number, number]] = [
     [point.x - 12, point.y - 12],
     [point.x + 12, point.y + 12],
@@ -112,7 +115,14 @@ onMounted(() => {
   map.value.on('error', () => {
     if (!drawn) emit('failed')
   })
-  if (props.position && inside(props.position)) {
+  if (props.start) {
+    const { at, zoom } = props.start
+    map.value.on('moveend', ({ target }) => {
+      const { lat, lng } = target.getCenter()
+      emit('moved', { at: { lat, lng }, zoom: target.getZoom() })
+    })
+    map.value.jumpTo({ center: [at.lng, at.lat], zoom })
+  } else if (props.position && inside(props.position)) {
     map.value.jumpTo({ center: [props.position.lng, props.position.lat], zoom: 12 })
   } else fit(false)
 
@@ -132,7 +142,13 @@ watch(
 watch(
   () => props.position,
   (position, before) => {
-    if (position && !before && inside(position)) goTo(position)
+    if (position && !before && !props.start && inside(position)) goTo(position)
+  },
+)
+watch(
+  () => props.start,
+  (start) => {
+    if (start) map.value?.easeTo({ center: [start.at.lng, start.at.lat], zoom: start.zoom })
   },
 )
 </script>

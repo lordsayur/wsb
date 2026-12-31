@@ -198,15 +198,25 @@ describe('validateSuggestion', () => {
   const sent = { name: ' Surau Baru ', kind: 'surau', district: 'belait', address: '', note: '' }
 
   it('keeps what it asks for and nothing else', () => {
-    expect(validateSuggestion({ ...sent, lat: 4.88, hidden: false, email: 'a@b.c' })).toEqual({
+    expect(validateSuggestion({ ...sent, hidden: false, email: 'a@b.c' })).toEqual({
       ok: true,
-      value: { ...sent, name: 'Surau Baru' },
+      value: { ...sent, name: 'Surau Baru', lat: null, lng: null, opens: null, closes: null, privately_owned: false },
     })
+    const full = { ...sent, name: 'Surau Baru', lat: 4.58, lng: 114.23, opens: '04:30', closes: '21:30', privately_owned: true }
+    expect(validateSuggestion({ ...full, photo_path: 'x' })).toEqual({ ok: true, value: full })
   })
-  it.each([null, {}, { ...sent, name: '' }, { ...sent, kind: 'x' }, { ...sent, note: 'x'.repeat(501) }])(
-    'refuses %j',
-    (value) => expect(validateSuggestion(value).ok).toBe(false),
-  )
+  it.each([
+    null,
+    {},
+    { ...sent, name: '' },
+    { ...sent, kind: 'x' },
+    { ...sent, note: 'x'.repeat(501) },
+    { ...sent, lat: 4.58 },
+    { ...sent, opens: '04:30' },
+    { ...sent, opens: '21:30', closes: '04:30' },
+    { ...sent, lat: 4.58, lng: '114.23' },
+    { ...sent, lat: 3.14, lng: 101.69 },
+  ])('refuses %j', (value) => expect(validateSuggestion(value).ok).toBe(false))
 })
 
 describe('validateEditorRequest', () => {

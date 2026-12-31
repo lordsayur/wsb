@@ -1,6 +1,15 @@
 {
-  "version": "4.6.0",
+  "version": "4.7.0",
   "entries": [
+    {
+      "version": "4.7.0",
+      "date": "2026-12-31",
+      "changes": [
+        "Add a mosque: the form now also takes opening hours, who owns it and a photo",
+        "Pin the exact location of a mosque on a map",
+        "The link to add a mosque is now at the top of the Mosques page"
+      ]
+    },
     {
       "version": "4.6.0",
       "date": "2026-12-31",

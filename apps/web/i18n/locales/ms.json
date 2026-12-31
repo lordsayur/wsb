@@ -419,7 +419,9 @@
       "ownedBy": "Pemilikan",
       "ownerGovernment": "Kerajaan",
       "ownerPrivate": "Persendirian",
-      "ownerHint": "Ini menentukan bukti yang diminta dalam borang untuk menguruskan halaman. Pengguna tidak melihatnya."
+      "ownerHint": "Ini menentukan bukti yang diminta dalam borang untuk menguruskan halaman. Pengguna tidak melihatnya.",
+      "usePhoto": "Guna gambar ini",
+      "hasPhoto": "Ada gambar"
     }
   },
   "hijri": {
@@ -546,14 +548,14 @@
     "collectedEvent": "Peristiwa seperti menukar paparan atau tempoh.",
     "collectedDevice": "Jenis peranti (mudah alih, tablet, desktop) dan bahasa.",
     "collectedReferrer": "Hos laman web yang merujuk anda, jika ada.",
-    "collectedMosque": "Jika anda mencadangkan masjid: hanya apa yang anda tulis dalam borang itu. Kami bertanya siapa anda hanya jika anda mahu menguruskannya.",
+    "collectedMosque": "Jika anda mencadangkan masjid: hanya apa yang anda isi dalam borang itu, lokasi yang anda tanda pada peta dan gambar yang anda tambah. Gambar dihantar tanpa lokasi yang mungkin disimpan oleh kamera anda di dalamnya. Kami bertanya siapa anda hanya jika anda mahu menguruskannya.",
     "collectedEditor": "Jika anda memohon menguruskan halaman masjid: nama, e-mel, apa yang anda tulis dan dokumen yang anda tambah. Hanya pentadbir aplikasi melihatnya. Ia dipadam selepas diputuskan. Jika diluluskan, hanya e-mel anda disimpan.",
     "collectedAdded": "Jika anda penyunting masjid: e-mel anda. Pentadbir aplikasi dan penyunting utama masjid itu melihatnya.",
     "notCollected": "Apa yang tidak direkodkan",
     "notIdentity": "Tiada nama, e-mel, akaun atau pengecam pengguna, kecuali anda menguruskan halaman masjid.",
     "notCookies": "Tiada kuki iklan dan tiada penjejak pihak ketiga.",
     "notAddress": "Tiada alamat IP dan tiada URL penuh.",
-    "notPosition": "Bukan lokasi anda. Lokasi anda digunakan pada peranti anda untuk menyusun masjid dan mengesan apabila anda berada di daerah lain. Ia tidak disimpan atau dihantar kepada kami. Peranti anda hanya mengingati bahawa anda menggunakannya, dan daerah yang anda jawab “Bukan sekarang”. Arah ke sini membuka aplikasi peta pilihan anda, yang mempunyai dasar privasinya sendiri.",
+    "notPosition": "Bukan lokasi anda. Lokasi anda digunakan pada peranti anda untuk menyusun masjid dan mengesan apabila anda berada di daerah lain. Ia tidak disimpan atau dihantar kepada kami. Peranti anda hanya mengingati bahawa anda menggunakannya, dan daerah yang anda jawab “Bukan sekarang”. Arah ke sini membuka aplikasi peta pilihan anda, yang mempunyai dasar privasinya sendiri. Jika anda menanda masjid semasa berada di situ dan menghantarnya, lokasi itu dihantar sebagai lokasi masjid.",
     "retention": "Tempoh simpanan",
     "retentionBody": "Peristiwa mentah disimpan 90 hari. Selepas itu hanya jumlah harian kekal.",
     "session": "Sesi dikira dengan pengecam sementara dalam tab; ia hilang apabila tab ditutup.",
@@ -1121,7 +1123,12 @@
       "failed": "Tidak dapat dihantar. Semak sambungan anda dan cuba lagi.",
       "full": "Terlalu banyak dihantar buat masa ini. Cuba lagi kemudian.",
       "manage": "Saya menjaganya dan mahu menguruskan halamannya",
-      "sentAsk": "Terima kasih. Ia akan dipaparkan selepas disemak. Jika anda diluluskan untuk menguruskannya, kami akan memberitahu anda melalui e-mel."
+      "sentAsk": "Terima kasih. Ia akan dipaparkan selepas disemak. Jika anda diluluskan untuk menguruskannya, kami akan memberitahu anda melalui e-mel.",
+      "hours": "Waktu buka (pilihan)",
+      "hoursHint": "Sama setiap hari. Untuk sepanjang hari, guna 00:00 hingga 23:59.",
+      "photo": "Gambar (pilihan)",
+      "photoHint": "Guna gambar yang anda ambil sendiri atau dibenarkan. Pengguna melihatnya selepas masjid ditambah.",
+      "badPhoto": "Gambar ini tidak dapat dibaca. Cuba gambar lain."
     },
     "kind": {
       "mosque": "Masjid",
@@ -1159,6 +1166,18 @@
       "andDistrict": "Kegemaran anda dan {district}"
     },
     "inactive": "Tidak aktif",
-    "inactiveNow": "Tidak aktif buat masa ini"
+    "inactiveNow": "Tidak aktif buat masa ini",
+    "pin": {
+      "open": "Tanda pada peta (pilihan)",
+      "pinned": "Lokasi telah ditanda",
+      "change": "Ubah tanda",
+      "remove": "Buang tanda",
+      "title": "Tanda lokasi masjid",
+      "hint": "Gerakkan peta sehingga penanda berada di atas masjid. Hanya lokasi ini dihantar, sebagai lokasi masjid.",
+      "use": "Guna lokasi ini",
+      "closer": "Zum masuk sehingga bangunan kelihatan.",
+      "outside": "Lokasi ini bukan di Brunei.",
+      "failed": "Peta tidak dapat dimuatkan. Ia memerlukan sambungan. Anda boleh mengisi borang tanpanya."
+    }
   }
 }

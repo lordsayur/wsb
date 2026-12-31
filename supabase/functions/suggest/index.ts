@@ -7,13 +7,16 @@ import {
   PROOF_BUCKET,
   PROOF_BYTES_MAX,
   PROOF_TYPES,
+  SUGGESTED_PHOTO_BYTES_MAX,
   proofType,
+  smallPhoto,
   validateApplicant,
   validateEditorRequest,
   validateProofs,
   validateSuggestion,
   type Applicant,
   type ProofType,
+  type Suggestion,
 } from '@wsb/data/mosques.ts'
 
 // ponytail: one count for everyone, so a flood shuts the form for the hour it
@@ -46,15 +49,18 @@ async function readBody(req: Request, max: number): Promise<Uint8Array<ArrayBuff
   return all
 }
 
-/** A suggestion alone is JSON; with a request to manage a mosque it is a form, for the files. */
+/** A suggestion alone is JSON; with a photo or a request to manage a mosque it is a form, for
+    the files. */
 async function parse(type: string, raw: Uint8Array<ArrayBuffer>) {
   if (!type.startsWith('multipart/form-data')) {
-    return { body: Object(JSON.parse(new TextDecoder().decode(raw))), files: [] as File[] }
+    return { body: Object(JSON.parse(new TextDecoder().decode(raw))), files: [] as File[], photos: [] as File[] }
   }
   const form = await new Response(raw, { headers: { 'Content-Type': type } }).formData()
   return {
     body: Object(JSON.parse(String(form.get('request')))),
     files: form.getAll('proof').filter((item) => item instanceof File),
+    // The photo of the mosque, and its small copy.
+    photos: form.getAll('photo').filter((item) => item instanceof File),
   }
 }
 
@@ -80,6 +86,40 @@ async function addRequest(
   throw new Error(error.message)
 }
 
+/** Null when these are not a photo and its small copy, both JPEG, which is all the form sends. */
+async function readPhotos(files: File[]): Promise<Uint8Array<ArrayBuffer>[] | null> {
+  const photos = await Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer())))
+  const size = photos.reduce((sum, { length }) => sum + length, 0)
+  const good =
+    (photos.length === 0 || photos.length === 2) &&
+    size <= SUGGESTED_PHOTO_BYTES_MAX &&
+    photos.every((bytes) => proofType(bytes) === 'image/jpeg')
+  return good ? photos : null
+}
+
+/** Keeps a suggestion with its photo; the way to take both back. */
+async function addSuggestion(db: SupabaseClient, value: Suggestion, photos: Uint8Array<ArrayBuffer>[]) {
+  const id = crypto.randomUUID()
+  const bucket = db.storage.from(PROOF_BUCKET)
+  const path = photos.length ? `${id}/photo/${crypto.randomUUID()}.jpg` : ''
+  const paths = path ? [path, smallPhoto(path)] : []
+  const undo = async () => {
+    await db.from('mosque_suggestions').delete().eq('id', id)
+    if (path) await bucket.remove(paths)
+  }
+  const stored = await Promise.all(
+    photos.map((bytes, index) => bucket.upload(paths[index]!, bytes, { contentType: 'image/jpeg' })),
+  )
+  const error =
+    stored.find((result) => result.error)?.error ??
+    (await db.from('mosque_suggestions').insert({ ...value, id, photo_path: path })).error
+  if (error) {
+    await undo()
+    throw new Error(error.message)
+  }
+  return { id, undo }
+}
+
 export default {
   fetch: async (req: Request): Promise<Response> => {
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -87,12 +127,13 @@ export default {
 
     const type = req.headers.get('Content-Type') ?? ''
     const withFiles = type.startsWith('multipart/form-data')
-    const raw = await readBody(req, withFiles ? PROOF_BYTES_MAX + BODY_MAX : BODY_MAX)
+    const raw = await readBody(req, withFiles ? PROOF_BYTES_MAX + SUGGESTED_PHOTO_BYTES_MAX + BODY_MAX : BODY_MAX)
     if (!raw) return json({ error: 'Too long' }, 413)
     let body: Record<string, unknown>
     let files: File[]
+    let photoFiles: File[]
     try {
-      ;({ body, files } = await parse(type, raw))
+      ;({ body, files, photos: photoFiles } = await parse(type, raw))
     } catch {
       return json({ error: 'Invalid request' }, 400)
     }
@@ -106,6 +147,8 @@ export default {
     for (const checked of [suggestion, request]) {
       if (checked && !checked.ok) return json({ error: checked.error }, 400)
     }
+    const photos = await readPhotos(asks ? [] : photoFiles)
+    if (!photos) return json({ error: 'Invalid photo' }, 400)
     const proofs = await Promise.all(
       files.map(async (file) => {
         const bytes = new Uint8Array(await file.arrayBuffer())
@@ -152,15 +195,13 @@ export default {
         if (!data) return json({ error: 'Invalid mosque' }, 400)
         await addRequest(db, applicant, { mosque_id }, proofs)
       } else if (suggestion?.ok) {
-        const suggestions = db.from('mosque_suggestions')
-        const { data, error } = await suggestions.insert(suggestion.value).select('id').single()
-        if (error) throw new Error(error.message)
+        const { id, undo } = await addSuggestion(db, suggestion.value, photos)
         if (request?.ok) {
           try {
-            await addRequest(db, request.value, { suggestion_id: data.id }, proofs)
+            await addRequest(db, request.value, { suggestion_id: id }, proofs)
           } catch (cause) {
             // They are told it failed and send it again, so it is not to be here twice.
-            await suggestions.delete().eq('id', data.id)
+            await undo()
             throw cause
           }
         }

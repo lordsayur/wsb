@@ -86,6 +86,11 @@ useSeoMeta({ title: () => t('mosques.title'), description: () => t('mosques.intr
       @stop="forget"
     />
 
+    <NuxtLink to="/mosques/add" class="add">
+      <Icon name="lucide:plus" aria-hidden="true" />
+      {{ t('mosques.add.link') }}
+    </NuxtLink>
+
     <PageTabs v-model="view" :label="t('mosques.view.label')" :tabs="views" />
 
     <p v-if="saveFailed" class="none" role="alert">{{ t('data.error.save') }}</p>
@@ -94,10 +99,6 @@ useSeoMeta({ title: () => t('mosques.title'), description: () => t('mosques.intr
       <MosqueMap :items="items" :position="position" @list="view = 'list'" @favourite="toggle" />
     </template>
     <MosqueList v-else :state="state" :items="items" :stale="stale" @retry="load" @favourite="toggle" />
-    <NuxtLink to="/mosques/add" class="add">
-      <Icon name="lucide:plus" aria-hidden="true" />
-      {{ t('mosques.add.link') }}
-    </NuxtLink>
 
     <SourceNote
       v-if="view === 'list'"

@@ -4,6 +4,7 @@ import PageShell from '~/components/atoms/PageShell.vue'
 import MosqueSuggestForm from '~/components/organisms/MosqueSuggestForm.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
 import { useMosques } from '~/composables/useMosques'
+import { usePosition } from '~/composables/usePosition'
 import { useSuggest } from '~/composables/useSuggest'
 import { similarMosques } from '~/utils/mosques'
 
@@ -15,6 +16,7 @@ const { mosques, format } = useMosques()
 const name = ref('')
 const similar = computed(() => similarMosques(mosques.value, name.value, format.value))
 const { state, send } = useSuggest()
+const { position } = usePosition()
 
 useSeoMeta({ title: () => t('mosques.add.title'), description: () => t('mosques.add.intro') })
 </script>
@@ -25,6 +27,8 @@ useSeoMeta({ title: () => t('mosques.add.title'), description: () => t('mosques.
     <MosqueSuggestForm
       :state="state"
       :similar="similar"
+      :reader="position"
+      :others="mosques"
       @name="name = $event"
       @send="send"
       @again="state = 'idle'"

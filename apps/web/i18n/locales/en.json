@@ -419,7 +419,9 @@
       "ownedBy": "Owned by",
       "ownerGovernment": "Government",
       "ownerPrivate": "Private",
-      "ownerHint": "This decides which proof the form to manage the page asks for. Readers do not see it."
+      "ownerHint": "This decides which proof the form to manage the page asks for. Readers do not see it.",
+      "usePhoto": "Use this photo",
+      "hasPhoto": "Has a photo"
     }
   },
   "hijri": {
@@ -546,14 +548,14 @@
     "collectedEvent": "Events such as switching the view or the period.",
     "collectedDevice": "Device class (mobile, tablet, desktop) and language.",
     "collectedReferrer": "The host of the website that referred you, if any.",
-    "collectedMosque": "If you suggest a mosque: only what you type in that form. We ask who you are only if you want to manage it.",
+    "collectedMosque": "If you suggest a mosque: only what you fill in in that form, the spot you pin on the map and the photo you add. The photo is sent without the location your camera may have saved in it. We ask who you are only if you want to manage it.",
     "collectedEditor": "If you ask to manage a mosque's page: your name, your email, what you write and the documents you add. Only the app's admins see it. It is deleted once it is decided. If it is approved, only your email is kept.",
     "collectedAdded": "If you are an editor of a mosque: your email. The app's admins and the main editors of that mosque see it.",
     "notCollected": "What is not recorded",
     "notIdentity": "No name, email, account or user identifier, unless you manage a mosque's page.",
     "notCookies": "No advertising cookies and no third-party trackers.",
     "notAddress": "No IP address and no full URL.",
-    "notPosition": "Not where you are. Your location is used on your device to sort the mosques and to notice when you are in another district. It is not kept or sent to us. Your device remembers only that you use it, and which district you said “Not now” to. Directions opens the map app you choose, which has its own privacy policy.",
+    "notPosition": "Not where you are. Your location is used on your device to sort the mosques and to notice when you are in another district. It is not kept or sent to us. Your device remembers only that you use it, and which district you said “Not now” to. Directions opens the map app you choose, which has its own privacy policy. If you pin a mosque while you stand there and send it, that spot is sent as the mosque’s location.",
     "retention": "Retention",
     "retentionBody": "Raw events are kept for 90 days. After that only the daily totals remain.",
     "session": "Sessions are counted with a temporary identifier in the tab; it disappears when the tab closes.",
@@ -1121,7 +1123,12 @@
       "failed": "It could not be sent. Check your connection and try again.",
       "full": "Too many have been sent for now. Try again later.",
       "manage": "I look after it and want to manage its page",
-      "sentAsk": "Thank you. It will show once it has been checked. If you are approved to manage it, you will hear from us by email."
+      "sentAsk": "Thank you. It will show once it has been checked. If you are approved to manage it, you will hear from us by email.",
+      "hours": "Opening hours (optional)",
+      "hoursHint": "The same every day. For all day, use 00:00 to 23:59.",
+      "photo": "Photo (optional)",
+      "photoHint": "Use a photo you took or may use. Readers see it once the mosque has been added.",
+      "badPhoto": "This photo could not be read. Try another one."
     },
     "kind": {
       "mosque": "Mosque",
@@ -1159,6 +1166,18 @@
       "andDistrict": "Your favourites and {district}"
     },
     "inactive": "Not active",
-    "inactiveNow": "Not active for now"
+    "inactiveNow": "Not active for now",
+    "pin": {
+      "open": "Pin on the map (optional)",
+      "pinned": "Location pinned",
+      "change": "Change pin",
+      "remove": "Remove pin",
+      "title": "Pin the mosque",
+      "hint": "Move the map until the pin is on the mosque. Only this spot is sent, as the mosque's location.",
+      "use": "Use this spot",
+      "closer": "Zoom in until you see the buildings.",
+      "outside": "This spot is not in Brunei.",
+      "failed": "The map could not be loaded. It needs a connection. You can fill in the form without it."
+    }
   }
 }

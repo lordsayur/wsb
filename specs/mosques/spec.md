@@ -71,7 +71,7 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
 - A mosque without a position shows no distance and comes after the others, by name.
 - One that is not active says so and comes last in its part, whatever its distance. Its page
   says so in place of hours and activities, and nobody can ask to manage it.
-- It leads to `/mosques/add` for a mosque that is missing.
+- Above the list and the map, a link leads to `/mosques/add` for a mosque that is missing.
 - It credits OpenStreetMap, whose licence asks for it.
 - Tabs switch between **List** and **Map**; the choice is kept in the address (`view=map`).
 - `/mosques/<slug>` shows the photo, or a drawing of a mosque and that there is none yet, the type, the place, the
@@ -132,13 +132,24 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
 ### Suggestions
 
 - On `/mosques/add` anyone can suggest a mosque, without an account: its name, type and
-  district, and if they like its place and a map link or how to find it. Nothing about the
+  district, and if they like its place, a pin on the map, its opening hours, whose it is
+  (the government's unless they say so), a photo, and a map link or how to find it. Nothing about the
   sender is asked or kept, unless they tick that they look after it: then it carries a
   request to manage it, as below, and both are kept or neither.
+- **Pin on the map** opens a full-screen map with the pin fixed in its middle; the map moves
+  under it, and a tap moves there. It opens at the pin there is, else where the reader is when
+  the app knows, else at the chosen district. **Use my location** goes to where they stand.
+  Listed mosques are on it. A spot is taken only in Brunei and zoomed in until buildings show,
+  and is kept to about a metre. When the map cannot load, the form can still be sent.
+- The photo is drawn anew on the device (1280 px, with a small copy, 1 MB together), so that
+  it does not tell where it was taken. It waits where only admins can open it, through a link
+  that works for ten minutes, and is public only once an admin adds the mosque with it.
 - As the name is typed, up to three listed mosques that match are shown, so none is sent twice.
 - At most 30 are taken in an hour, and 200 may wait. After that the form says to try later.
-- Admins see them on `/admin/mosques`. **Review** opens the mosque form filled in, beside the
-  reader's own words; saving it adds the mosque and the suggestion goes. **Delete** drops it.
+- Admins see them on `/admin/mosques`. **Review** opens the mosque form filled in, with the pin,
+  the hours, the owner and the photo, beside the reader's own words. All of it can be changed,
+  and the photo left out. Saving it adds the mosque and the suggestion goes. **Delete** drops
+  it. Either way no private copy of the photo stays.
 - A request with a suggestion is shown beside it. Once the mosque is added it waits under its
   **Editors**, to be decided apart. Deleting the suggestion deletes it with its documents.
 
@@ -150,7 +161,8 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
 - Every mosque counts as the government's until one of its editors says that it is private,
   under **Details**. For one that counts as the government's the form asks for the letter, and
   adds that a private one needs proof of ownership instead; for a private one it asks for that
-  alone. Of a mosque that is only suggested nothing is known, so it names both.
+  alone. Of a mosque that is only suggested it goes by what they chose in the form.
+  With no mosque chosen it names both.
 - Readers are not told whose a mosque is, as it may only be assumed. Saying it gives no rights.
 - A mosque's page ends with a link for them. It opens `/mosques/request-editor` with that
   mosque chosen; another can be chosen there.
@@ -216,12 +228,13 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
 - Every save is answered at the bottom of the screen. A failure stays until it is closed.
 - Leaving a mosque or the page with unsaved changes asks first.
 - **I'm at the mosque** fills in the position the device gives, and says how exact it is.
-  Outside Brunei it is not used. Nothing is kept until it is saved.
+  Outside Brunei it is not used. **Pin on the map** is the same as for readers. Nothing is kept
+  until it is saved.
 - For their mosques, editors add, change and delete activities, call off or put back a day
   in the next 35, set or remove the photo, set or clear the opening hours, and say
   whether the mosque is the government's or private.
 - Admins do so for every mosque, and also add one, change its name, type, district, place and
-  position, make it active or not, and add or remove its editors by Google account email.
+  position, make it active or not, give a new one its hours and owner at once, and add or remove its editors by Google account email.
 - A mosque is active from the start. One that is not active is still listed, marked so;
   its activities are not shown to readers.
 - A position is optional. Half a position, or one outside Brunei, is refused.
@@ -235,14 +248,15 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
 
 - The reader's position is never stored, sent to us or recorded in analytics. The link to
   a map app carries the mosque alone. The map service sees which area is looked at, never
-  the position.
+  the position. The one exception is their own doing: a spot they pin and send is the mosque's,
+  also when they stand there.
 - The browser never writes to the tables. Every write goes through the `admin` function.
 - Deny by default: an editor or main editor reaches the mosque actions only. The mosque of an activity is
   read from its stored row, never taken from the request.
 - Who the editors are is never public. A main editor sees those of their own mosque.
 - Who is a main editor is read from the stored rows, never taken from the request.
-- The activities of a mosque that is not active are never public. Nor is a suggestion
-  or a request to be an editor.
+- The activities of a mosque that is not active are never public. Nor is a suggestion,
+  its photo, or a request to be an editor.
 - The `suggest` function is open to anyone and can only add a suggestion or a request.
 
 ## Acceptance criteria
@@ -283,7 +297,12 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
       beside the header while scrolling.
 - [ ] Home downloads no full-size photo that has a small copy.
 - [ ] The map leaves out mosques without a position and says how many there are.
-- [ ] Opening Home or the list downloads neither the map library nor map data.
+- [ ] The hours, the owner and the photo of a suggestion arrive in the admin's form and on the
+      mosque. The public and editors can never open the photo before that, and nothing of it is
+      left when it is refused, deleted or left out.
+- [ ] A pin arrives with the suggestion and fills in the admin's form. Half a pin, or one
+      outside Brunei, is refused; without one it is sent as before.
+- [ ] Opening Home, the list or a form downloads neither the map library nor map data.
 - [ ] A map that cannot load leads to the list.
 - [ ] On the admin page a mosque is found by part of its name or place; Back returns to the
       same search, filter and row.
@@ -326,4 +345,5 @@ See **Mosque**, **Activity** and **Mosque editor** in [`../glossary.md`](../glos
   about unsaved changes; an activity may have an image; people may ask to be an editor,
   with documents of proof; imams and owners ask, also for a mosque they suggest, and add
   their own editors, and lose at once what is no longer theirs; editors say whether a
-  mosque is private.
+  mosque is private; its spot is pinned on a map; a
+  suggestion holds all the details, with a photo.

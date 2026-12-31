@@ -9,6 +9,8 @@
             {{ t(`mosques.kind.${item.kind}`) }} ·
             {{ [item.address, t(`mosques.district.${item.district}`)].filter(Boolean).join(', ') }}
           </span>
+          <span v-if="item.lat !== null" class="hint">{{ t('mosques.pin.pinned') }}</span>
+          <span v-if="item.photo_path" class="hint">{{ t('admin.mosques.hasPhoto') }}</span>
           <SuggestionNote v-if="item.note" :note="item.note" />
         </div>
         <div v-if="item.request" class="what asks">

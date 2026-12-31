@@ -22,19 +22,16 @@ import {
   type SuggestionRecord,
 } from '@wsb/data/mosques'
 import type { ImageChange } from '~/components/organisms/ActivityForm.vue'
+import type { MosqueExtras } from '~/components/organisms/MosqueForm.vue'
 import type { EditorItem } from '~/components/organisms/ActivityEditor.vue'
 import { callAdmin, useAdminAuth } from '~/composables/useAdminAuth'
 import { useSettings } from '~/composables/useSettings'
-import { shrinkImage } from '~/utils/imageResize'
+import { PHOTO, SMALL, shrinkImage } from '~/utils/imageResize'
 import { activityTime } from '~/utils/mosques'
 import { supabaseClient } from '~/utils/supabase'
 
-/** A photo is seen on a phone, by readers who may pay for the data. */
-const PHOTO = { maxEdge: 1280, target: 250 * 1024 }
 /** A poster, whose small print must stay readable. */
 const POSTER = { maxEdge: 1600, target: 400 * 1024 }
-/** The small copy of either. */
-const SMALL = { maxEdge: 240, target: 20 * 1024 }
 /** How far ahead a day can be called off. */
 const CALL_OFF_DAYS = 35
 
@@ -211,13 +208,17 @@ export function useAdminMosques(selected: () => string) {
   async function saveMosque(
     row: MosqueRow,
     from: { id?: string; suggestionId?: string },
+    extras?: MosqueExtras,
   ): Promise<string | null> {
     let saved = ''
     const ok = await change(async () => {
-      saved = String((await ask('mosque.save', { ...from, mosque: row })).id)
+      saved = String((await ask('mosque.save', { ...from, ...extras, mosque: row })).id)
     })
     return ok ? saved : null
   }
+  /** A link to its photo that works for ten minutes; empty when there is none to be had. */
+  const suggestedPhoto = (id: string) =>
+    ask('suggestion.photo', { id }).then(({ url }) => String(url)).catch(() => '')
   const removeSuggestion = (id: string) =>
     change(async () => void (await ask('suggestion.delete', { id })))
   const addEditor = (email: string) =>
@@ -275,6 +276,7 @@ export function useAdminMosques(selected: () => string) {
     saveOwner,
     saveMosque,
     removeSuggestion,
+    suggestedPhoto,
     removeRequest,
     proofLink,
     addEditor,
