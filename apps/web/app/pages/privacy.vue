@@ -8,8 +8,8 @@ import PageHeader from '~/components/organisms/PageHeader.vue'
 // analytics migration, so the page is a rendering of them, not a promise.
 const { t } = useI18n()
 
-const collected = ['collectedPage', 'collectedEvent', 'collectedDevice', 'collectedReferrer']
-const notCollected = ['notIdentity', 'notCookies', 'notAddress', 'notFasting']
+const collected = ['collectedPage', 'collectedEvent', 'collectedDevice', 'collectedReferrer', 'collectedMosque']
+const notCollected = ['notIdentity', 'notCookies', 'notAddress', 'notPosition', 'notFasting']
 const sync = ['syncWhat', 'syncWhere', 'syncStop']
 
 useSeoMeta({
@@ -44,6 +44,11 @@ useSeoMeta({
       <ul class="list">
         <li v-for="key in sync" :key="key">{{ t(`privacy.${key}`) }}</li>
       </ul>
+    </section>
+
+    <section class="section">
+      <h2 class="heading">{{ t('privacy.map') }}</h2>
+      <p>{{ t('privacy.mapBody') }}</p>
     </section>
 
     <section class="section">

@@ -55,6 +55,10 @@
     "reload": "Muat semula",
     "later": "Kemudian"
   },
+  "districtPrompt": {
+    "message": "Anda nampaknya berada di {district}. Tunjukkan waktu sembahyang untuk {district}?",
+    "change": "Tukar"
+  },
   "install": {
     "message": "Pasang Waktu Sembahyang pada skrin utama untuk akses luar talian.",
     "action": "Pasang",
@@ -301,6 +305,77 @@
       "empty": "Tiada bulan yang menunggu penglihatan anak bulan.",
       "failed": "Jawapan tidak dapat disimpan. Cuba lagi.",
       "loadFailed": "Bulan tidak dapat dimuatkan."
+    },
+    "mosques": {
+      "intro": "Kemas kini aktiviti dan gambar. Pengguna melihat perubahan apabila mereka membuka aplikasi semula.",
+      "signInHint": "Masuk dengan akaun Google yang mengurus masjid anda.",
+      "choose": "Masjid",
+      "none": "Pilih masjid",
+      "newMosque": "Tambah masjid baharu…",
+      "noLocationName": "{name} (tiada lokasi)",
+      "saved": "Disimpan.",
+      "addActivity": "Tambah aktiviti",
+      "noActivities": "Tiada aktiviti akan datang.",
+      "activityTitle": "Tajuk",
+      "details": "Butiran (pilihan)",
+      "firstDate": "Tarikh pertama",
+      "until": "Tarikh akhir (pilihan)",
+      "starts": "Bermula",
+      "atTime": "Pada waktu tertentu",
+      "startTime": "Waktu mula",
+      "endTime": "Waktu tamat (pilihan)",
+      "weeklyFrom": "Setiap minggu mulai {date}",
+      "weeklyUntil": "Setiap minggu mulai {date} hingga {until}",
+      "callOff": "Ketik hari untuk membatalkannya, ketik lagi untuk mengembalikannya.",
+      "edit": "Ubah",
+      "delete": "Padam",
+      "close": "Batal",
+      "deleteConfirm": "Padam aktiviti ini?",
+      "hours": "Waktu buka",
+      "opens": "Buka",
+      "closes": "Tutup",
+      "hoursHint": "Sama setiap hari. Kosongkan kedua-duanya untuk membuangnya. Untuk sepanjang hari, guna 00:00 hingga 23:59.",
+      "saveHours": "Simpan waktu",
+      "photo": "Gambar",
+      "photoHint": "Guna gambar yang anda ambil sendiri atau dibenarkan. Ia dipaparkan kepada semua pengguna.",
+      "addPhoto": "Tambah gambar",
+      "replacePhoto": "Ganti gambar",
+      "removePhoto": "Buang gambar",
+      "removePhotoConfirm": "Buang gambar ini?",
+      "about": "Butiran masjid",
+      "name": "Nama",
+      "address": "Tempat",
+      "position": "Kedudukan pada peta",
+      "positionHint": "Latitud, longitud. Dalam Google Maps, tekan lama pada masjid untuk menyalinnya.",
+      "checkMap": "Semak pada peta",
+      "addMosque": "Tambah masjid",
+      "suggested": "Cadangan pengguna",
+      "review": "Semak",
+      "deleteSuggestion": "Padam cadangan ini?",
+      "editors": "Penyunting",
+      "editorsHint": "Akaun Google ini boleh mengubah aktiviti dan gambar masjid ini sahaja.",
+      "editorEmail": "E-mel akaun Google",
+      "addEditor": "Tambah penyunting",
+      "removeEditor": "Buang {email}",
+      "invalid": {
+        "title": "Tulis tajuk.",
+        "details": "Butiran terlalu panjang.",
+        "date": "Pilih tarikh.",
+        "until": "Tarikh akhir tidak boleh sebelum tarikh pertama.",
+        "start": "Pilih waktu bermula.",
+        "end": "Waktu tamat mesti selepas waktu mula.",
+        "name": "Tulis nama.",
+        "address": "Tempat terlalu panjang.",
+        "kind": "Pilih jenis.",
+        "district": "Pilih daerah.",
+        "position": "Beri kedudukan di Brunei sebagai latitud, longitud, atau biarkan kosong.",
+        "hours": "Beri kedua-dua waktu buka dan waktu tutup.",
+        "order": "Waktu tutup mesti selepas waktu buka."
+      },
+      "inactiveName": "{name} (tidak aktif)",
+      "isInactive": "Masjid ini tidak aktif, jadi pengguna tidak melihatnya.",
+      "active": "Aktif",
+      "activeHint": "Pengguna melihat masjid dan aktivitinya hanya semasa ia aktif."
     }
   },
   "hijri": {
@@ -427,18 +502,22 @@
     "collectedEvent": "Peristiwa seperti menukar paparan atau tempoh.",
     "collectedDevice": "Jenis peranti (mudah alih, tablet, desktop) dan bahasa.",
     "collectedReferrer": "Hos laman web yang merujuk anda, jika ada.",
+    "collectedMosque": "Jika anda mencadangkan masjid: hanya apa yang anda tulis dalam borang itu. Kami tidak bertanya siapa anda.",
     "notCollected": "Apa yang tidak direkodkan",
     "notIdentity": "Tiada nama, e-mel, akaun atau pengecam pengguna.",
     "notCookies": "Tiada kuki iklan dan tiada penjejak pihak ketiga.",
     "notAddress": "Tiada alamat IP dan tiada URL penuh.",
+    "notPosition": "Bukan lokasi anda. Lokasi anda digunakan pada peranti anda untuk menyusun masjid dan mengesan apabila anda berada di daerah lain. Ia tidak disimpan atau dihantar kepada kami. Peranti anda hanya mengingati bahawa anda menggunakannya, dan daerah yang anda jawab “Bukan sekarang”. Arah ke sini membuka aplikasi peta pilihan anda, yang mempunyai dasar privasinya sendiri.",
     "retention": "Tempoh simpanan",
     "retentionBody": "Peristiwa mentah disimpan 90 hari. Selepas itu hanya jumlah harian kekal.",
     "session": "Sesi dikira dengan pengecam sementara dalam tab; ia hilang apabila tab ditutup.",
     "notFasting": "Tiada puasa yang tertinggal, hari ganti puasa atau zikir. Semuanya kekal pada peranti anda, kecuali anda menyambungkan storan awan anda sendiri. Data itu dihantar terus ke sana, bukan kepada kami.",
     "sync": "Penyelarasan dengan awan anda sendiri",
-    "syncWhat": "Penyelarasan dimatikan sehingga anda menyambungkan Google Drive. Selepas itu, puasa yang tertinggal, hari ganti puasa dan zikir anda disimpan dalam folder tersembunyi yang hanya boleh dibuka oleh aplikasi ini.",
+    "syncWhat": "Penyelarasan dimatikan sehingga anda menyambungkan Google Drive. Selepas itu, puasa yang tertinggal, hari ganti puasa, zikir dan masjid kegemaran anda disimpan dalam folder tersembunyi yang hanya boleh dibuka oleh aplikasi ini.",
     "syncWhere": "Data ini bergerak terus antara peranti anda dengan Google Drive. Pelayan kami hanya mengurus log masuk, dan tidak menyimpan data atau log masuk anda.",
-    "syncStop": "Anda boleh berhenti pada bila-bila masa di Data anda. Putuskan sambungan mengekalkan salinan dalam Google Drive; Padam salinan dalam talian membuangnya."
+    "syncStop": "Anda boleh berhenti pada bila-bila masa di Data anda. Putuskan sambungan mengekalkan salinan dalam Google Drive; Padam salinan dalam talian membuangnya.",
+    "map": "Peta masjid",
+    "mapBody": "Peta datang daripada OpenFreeMap. Apabila anda membukanya, perkhidmatan itu melihat alamat IP anda dan kawasan yang anda lihat. Lokasi anda tidak dihantar kepadanya."
   },
   "prayerTimes": {
     "title": "Waktu sembahyang",
@@ -740,7 +819,8 @@
     "open": "Lihat",
     "news": {
       "fasts": "Kira puasa Ramadan yang tertinggal dan rancang hari untuk menggantikannya. Ia ada dalam Qadha puasa.",
-      "sync": "Selaraskan puasa yang tertinggal dan zikir antara peranti. Ia ada dalam Data anda."
+      "sync": "Selaraskan puasa yang tertinggal dan zikir antara peranti. Ia ada dalam Data anda.",
+      "mosques": "Cari masjid berdekatan dan aktivitinya. Ia ada dalam Masjid."
     },
     "steps": {
       "home": {
@@ -786,6 +866,10 @@
         "kept": "Inilah apa yang anda catat dalam aplikasi.",
         "backup": "Simpan fail sandaran supaya data anda selamat atau untuk dipindahkan ke peranti lain.",
         "sync": "Guna awan anda sendiri supaya semua peranti anda selaras."
+      },
+      "mosques": {
+        "near": "Benarkan lokasi supaya masjid terdekat disenaraikan dahulu. Lokasi anda kekal pada peranti anda.",
+        "find": "Cari mengikut nama atau tempat, atau pilih daerah."
       }
     }
   },
@@ -803,7 +887,8 @@
       "tasbih": "Kira zikir anda",
       "quran": "Uji diri dengan ayat rawak",
       "zikir": "Tetapkan zikir dengan had",
-      "data": "Pastikan catatan anda selamat"
+      "data": "Pastikan catatan anda selamat",
+      "mosques": "Masjid berdekatan, arah ke sana dan aktivitinya."
     }
   },
   "data": {
@@ -832,7 +917,8 @@
       "saved": "Sandaran disimpan. Cari di folder muat turun anda.",
       "restored": "Sudah dipulihkan"
     },
-    "zikir": "Zikir: {count}"
+    "zikir": "Zikir: {count}",
+    "mosques": "Kegemaran: {count}"
   },
   "cloud": {
     "title": "Segerakkan peranti anda",
@@ -905,5 +991,94 @@
     "save": "Simpan",
     "invalid": "Beri nama kepada zikir ini. Setiap had memerlukan nombor dari 1 hingga {max}, dan nama jika ada lebih daripada satu had.",
     "saved": "Disimpan"
+  },
+  "mosques": {
+    "title": "Masjid",
+    "intro": "Masjid, surau dan balai ibadat di Brunei, serta aktivitinya.",
+    "homeIntro": "Aktiviti hari ini dan 3 hari akan datang",
+    "nearest": "Masjid terdekat",
+    "closeBy": "Juga berdekatan",
+    "inDistrict": "Di {district}",
+    "noneHere": "Tiada aktiviti di sini hari ini dan 3 hari akan datang.",
+    "noneSoon": "Tiada aktiviti hari ini dan 3 hari akan datang.",
+    "noneMonth": "Tiada aktiviti dalam 30 hari akan datang.",
+    "unavailable": "Senarai masjid tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
+    "missing": "Masjid ini tiada dalam senarai.",
+    "all": "Semua masjid",
+    "locate": "Guna lokasi saya",
+    "locating": "Mencari lokasi…",
+    "stopLocating": "Berhenti guna lokasi saya",
+    "denied": "Lokasi dimatikan untuk aplikasi ini. Benarkan dalam tetapan pelayar, kemudian cuba lagi.",
+    "failed": "Lokasi anda tidak dapat dikesan. Cuba lagi.",
+    "away": "Anda nampaknya berada di luar Brunei, jadi ini mengikut daerah pilihan anda.",
+    "directions": "Arah ke sini",
+    "directionsWith": "Buka arah dengan",
+    "otherApp": "Aplikasi lain",
+    "activities": "Aktiviti",
+    "after": "Selepas {prayer}",
+    "weekly": "Setiap minggu",
+    "km": "{value} km",
+    "metres": "{value} m",
+    "search": "Cari nama atau tempat",
+    "count": "{count} dijumpai",
+    "noMatch": "Tiada masjid sepadan. Cuba nama atau daerah lain.",
+    "type": "Jenis",
+    "location": "Lokasi",
+    "distance": "Jarak",
+    "hours": "Waktu buka",
+    "openNow": "Buka sekarang",
+    "closedNow": "Tutup sekarang",
+    "noPhoto": "Belum ada gambar",
+    "noLocation": "Lokasi belum ditambah",
+    "photoOf": "Gambar {name}",
+    "positions": "Lokasi",
+    "add": {
+      "link": "Masjid tiada dalam senarai? Tambahkannya",
+      "title": "Tambah masjid",
+      "intro": "Beritahu kami tentang masjid, surau atau balai ibadat yang tiada dalam senarai. Ia akan dipaparkan selepas disemak.",
+      "place": "Kampong atau tempat (pilihan)",
+      "note": "Pautan peta atau cara mencarinya (pilihan)",
+      "similar": "Sudah ada dalam senarai. Adakah salah satu daripada ini?",
+      "send": "Hantar",
+      "sent": "Terima kasih. Ia akan dipaparkan selepas disemak.",
+      "again": "Tambah lagi",
+      "failed": "Tidak dapat dihantar. Semak sambungan anda dan cuba lagi.",
+      "full": "Terlalu banyak dihantar buat masa ini. Cuba lagi kemudian."
+    },
+    "kind": {
+      "mosque": "Masjid",
+      "surau": "Surau",
+      "hall": "Balai ibadat"
+    },
+    "district": {
+      "all": "Semua daerah",
+      "bruneiMuara": "Brunei-Muara",
+      "tutong": "Tutong",
+      "belait": "Belait",
+      "temburong": "Temburong"
+    },
+    "photoBy": "Gambar:",
+    "view": {
+      "label": "Papar sebagai",
+      "list": "Senarai",
+      "map": "Peta"
+    },
+    "map": {
+      "label": "Peta masjid",
+      "failed": "Peta tidak dapat dimuatkan. Ia memerlukan sambungan. Senarai mempunyai masjid yang sama.",
+      "toList": "Papar senarai",
+      "missing": "Tiada lokasi, jadi tiada pada peta: {count}.",
+      "zoomIn": "Zum masuk",
+      "zoomOut": "Zum keluar",
+      "data": "Data peta"
+    },
+    "favourite": {
+      "label": "Kegemaran",
+      "name": "Kegemaran: {name}",
+      "title": "Kegemaran",
+      "rest": "Masjid lain",
+      "nearest": "Kegemaran anda yang terdekat",
+      "andDistrict": "Kegemaran anda dan {district}"
+    }
   }
 }

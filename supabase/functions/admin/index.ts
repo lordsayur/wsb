@@ -16,6 +16,7 @@ import {
 import { MORA_PAGE_URL, fetchMoraItems, normalizeMoraItems } from '@wsb/data/mora.ts'
 import { isMonth, validateRecordEdit, type AdminRecord } from '@wsb/data/admin.ts'
 import { validateAnnouncement } from '@wsb/data/notifications.ts'
+import { findCaller, mosqueAction } from './mosques.ts'
 
 interface AdminRow {
   prayer_date: string
@@ -45,16 +46,6 @@ async function callerEmail(req: Request): Promise<string | null> {
   )
   const { data, error } = await anon.auth.getUser(token)
   return error ? null : (data.user?.email?.toLowerCase() ?? null)
-}
-
-async function isAllowed(email: string): Promise<boolean> {
-  const { data, error } = await adminClient()
-    .from('admin_allowlist')
-    .select('email')
-    .eq('email', email)
-    .maybeSingle()
-  if (error) throw new Error(error.message)
-  return Boolean(data)
 }
 
 async function loadHijriMonths(): Promise<HijriMonth[]> {
@@ -170,9 +161,12 @@ export default {
 
     const email = await callerEmail(req)
     if (!email) return json({ error: 'Unauthorized' }, 401)
-    if (!(await isAllowed(email))) return json({ error: 'Forbidden' }, 403)
 
     try {
+      const db = adminClient()
+      const caller = await findCaller(db, email)
+      if (!caller) return json({ error: 'Forbidden' }, 403)
+
       const body = (await req.json().catch(() => ({}))) as {
         action?: unknown
         month?: unknown
@@ -187,8 +181,13 @@ export default {
       }
 
       if (body.action === 'me') {
-        return json({ email })
+        return json({ email, role: caller.role })
       }
+
+      const mosque = await mosqueAction(db, caller, body)
+      if (mosque) return json(mosque.body, mosque.status)
+      // specs/mosques/spec.md — everything below is for admins only.
+      if (caller.role !== 'admin') return json({ error: 'Forbidden' }, 403)
 
       if (body.action === 'import') {
         const target = isMonth(body.month) ? body.month : monthOf(bruneiNow().date)

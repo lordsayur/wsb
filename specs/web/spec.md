@@ -219,10 +219,13 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   eve it says Ramadan starts tomorrow, or may start tomorrow while the moon sighting
   is not recorded. The rest of the year, on a phone on its side, and with no known
   Hijri months, there is nothing.
-- **Two or three pages.** The summary turns up and down too: page one is the
-  dashboard and the last page is **Special days**, this month's important dates. In
+- **Three or four pages.** The summary turns up and down too: page one is the
+  dashboard, the last page is **Special days**, this month's important dates, and before it
+  stands **Mosques**, the nearest one and what is on (see
+  [`../mosques/spec.md`](../mosques/spec.md)). In
   Ramadan, and from three days before a day planned to repay a missed fast, the **fasting page** stands
-  between them while it has something to ask or show. The rules below for page two then hold for each page in turn. A swipe up, the
+  right after the dashboard while it has something to ask or show. The rules below for page
+  two hold for each later page in turn. A swipe up, the
   wheel, the down arrow or Page Down opens page two; the opposite goes back. The
   pages loop: going on from the end of page two brings page one in from below, as
   often as the reader likes. The wheel and the keys loop backwards too; a downward
@@ -244,7 +247,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   asks, also after a reload or when it was answered on `/missed-fasts`. Repayments
   planned for the next three days are listed under it, or alone when there is no
   question; with neither the page is not there. When it comes or goes while Home is
-  open, a reader on the dates stays there and any other returns to page one. The
+  open, a reader on another page stays there and one on the fasting page returns to page one. The
   rules are in [`../fasting/spec.md`](../fasting/spec.md).
 - **This month's dates** are headed by the Gregorian month, and hold every
   important date that touches it, in date order: also a run that began earlier
@@ -269,9 +272,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   `elapsedShare`). It renders on every pattern, on the aurora
   and with the scene absent. The Today slide keeps the full list for readers
   who prefer the simpler look, and its district selector stays in the footer,
-  within thumb reach. The slide is a surface for future additions
-  (for example the nearest mosque); the simplified view leaves that room
-  without adding them yet.
+  within thumb reach. The slide is a surface for future additions;
+  the simplified view leaves that room without adding them yet.
 - **Summary backdrop.** It belongs to the deck, stands still behind the slides,
   and fades with a drag: full on the summary, gone on the others. Its light holds
   still while it is hidden or a slide is moving, and it is not built until the
@@ -747,15 +749,19 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 ### Admin pages
 
-- The admin surface is split into five separate, non-indexed pages, none
+- The admin surface is split into six separate, non-indexed pages, none
   linked from the app UI:
   - `/admin` — prayer times, the default page.
   - `/admin/moon-sighting` — record moon sightings.
   - `/admin/analytics` — the analytics dashboard.
   - `/admin/settings` — appearance, time format and language preferences.
   - `/admin/notifications` — publish and delete announcements.
+  - `/admin/mosques` — mosques and their activities (see
+    [`../mosques/spec.md`](../mosques/spec.md)).
+- A mosque editor is offered only `/admin/mosques` and `/admin/settings`; every other page
+  shows them the "not authorized" state, and the function refuses them.
 - All pages share one shell (`layouts/admin.vue`): a left menu listing every
-  admin page (prayer times, moon sighting, analytics, settings, notifications)
+  admin page (prayer times, moon sighting, mosques, analytics, settings, notifications)
   plus a link
   back to the app, and the signed-in account's email with **Sign out** at the
   top right. The menu marks the current page and gains an entry per new admin
@@ -767,7 +773,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   nothing else. The OAuth redirect returns to the page that started it.
 - Authorization belongs to the `admin` Edge Function (Data context): a
   signed-in account whose email is not in `admin_allowlist` sees a
-  "not authorized" state and no data.
+  "not authorized" state and no data, unless it is a mosque editor.
 - All strings are translation keys, including result messages and all entry
   names.
 
@@ -842,7 +848,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   `keepalive` so a page unload does not lose it.
 - `/privacy` is a localized page linked from the footer menu (Settings) that
   states what is collected, what is not, and the 90-day retention. It names the cloud a
-  reader can sync through, what is kept there, and how to stop or delete it.
+  reader can sync through, what is kept there, and how to stop or delete it. It says that
+  the map service sees the reader's IP address and the area looked at.
 - The footer's Settings panel ends with the privacy entry, after the reload
   actions, behind a divider.
 
@@ -886,6 +893,13 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The displayed times always reflect the current selection.
 - Brunei & Muara covers Temburong; a legacy Temburong selection renders the
   Brunei & Muara times.
+- **District prompt.** When the reader's position is known (specs/mosques/spec.md,
+  Position) and is in another district than the selected one, Home asks in a banner
+  whether to change. It never asks for the position and never changes by itself.
+  - **Change** selects that district as the selector does.
+  - **Not now** is remembered on the device for that district, until another district is
+    selected. Selecting one on Home while elsewhere counts as "Not now" for where they are.
+  - One banner at a time: it waits for a guide, the update and the install prompt.
 
 ### Offline
 
@@ -1261,6 +1275,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Reload data refetches from the source; reload app reloads the page.
 - [ ] The data source link renders at the top of the page, small and muted.
 - [ ] The chosen district survives a reload.
+- [ ] In another district than the chosen one, Home offers to change it; "Not now"
+      survives a reload; nothing is offered between Temburong and Brunei & Muara.
 - [ ] The chosen locale survives a reload.
 - [ ] Exactly one entry leads on each slide, and the summary and Today always name
       the same one.
@@ -1586,4 +1602,5 @@ None published. Consumes core and the Data port.
   service worker (`netlify/wsb-next/`).
 - 2026-12-29 — add `/missed-fasts`, and a fasting page on Home in Ramadan and on
   planned repayment days.
+- 2026-12-30 — add `/mosques`, a mosque page on Home and `/admin/mosques`.
 - 2026-12-31 — the summary's floating dock becomes a bottom sheet: district and menu lowest, a swipe down closes it, no close button.

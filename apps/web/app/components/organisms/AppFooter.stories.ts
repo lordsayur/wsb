@@ -55,6 +55,7 @@ const meta: Meta<typeof AppFooter> = {
     prayerTimesLabel: 'Waktu sembahyang',
     importantDatesLabel: 'Hari istimewa',
     missedFastsLabel: 'Qadha puasa',
+    mosquesLabel: 'Masjid',
     notificationsLabel: 'Notifikasi',
     helpLabel: 'Bantuan',
     aboutLabel: 'Perihal',
@@ -376,6 +377,8 @@ export const KeyboardArrowOpensMenu: Story = {
     await expect(
       canvas.getByRole('menuitem', { name: 'Qadha puasa' }),
     ).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect(canvas.getByRole('menuitem', { name: 'Masjid' })).toHaveFocus()
     await userEvent.keyboard('{ArrowDown}')
     await expect(
       canvas.getByRole('menuitem', { name: 'Notifikasi' }),

@@ -118,6 +118,8 @@ export const TellsWhatIsNew: Story = {
     await expect(box().getByText('Baharu')).toBeVisible()
     press('Seterusnya')
     await says(/Selaraskan puasa/)
+    press('Seterusnya')
+    await says(/Cari masjid berdekatan/)
     press('Selesai')
     await waitFor(() => expect(document.querySelector('.guide-box')).toBeNull())
     await expect(open).not.toHaveBeenCalled()

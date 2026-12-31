@@ -5,6 +5,7 @@ import {
   ZIKIR_SAMPLES,
   cleanEntries,
   fastingData,
+  favouriteMosques,
   listZikir,
   parseEntries,
   parseFastingLog,
@@ -55,8 +56,20 @@ export const tasbihStore: PersonalStore<ZikirBook> = {
   legacy: { keys: [], read: () => ({}) },
 }
 
+export const favouriteStore: PersonalStore<string[]> = {
+  data: favouriteMosques,
+  icon: 'lucide:star',
+  name: 'mosques.title',
+  detail: (ids) => ({ key: 'data.mosques', numbers: { count: ids.length } }),
+  legacy: { keys: [], read: () => [] },
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const PERSONAL_STORES: readonly PersonalStore<any>[] = [fastingStore, tasbihStore]
+export const PERSONAL_STORES: readonly PersonalStore<any>[] = [
+  fastingStore,
+  tasbihStore,
+  favouriteStore,
+]
 
 export const storageKey = (id: string) => `wsb.data.${id}`
 

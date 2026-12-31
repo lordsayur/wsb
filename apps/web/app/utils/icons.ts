@@ -25,9 +25,11 @@ export const ICONS = [
   'lucide:external-link',
   'lucide:hash',
   'lucide:house',
+  'lucide:image',
   'lucide:image-plus',
   'lucide:info',
   'lucide:layers',
+  'lucide:map-pin',
   'lucide:menu',
   'lucide:message-square',
   'lucide:minus',
@@ -49,5 +51,6 @@ export const ICONS = [
   'lucide:sun',
   'lucide:sun-dim',
   'lucide:trash-2',
+  'lucide:star',
   'lucide:x',
 ] as const

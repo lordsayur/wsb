@@ -4,7 +4,7 @@
 - **Context:** supporting domain
 - **Code:** `packages/core/src/personalData.ts` (rules), `packages/data/src/cloud.ts` (the
   reader's cloud), `apps/web` (device storage, `/your-data`, `server/api/cloud`)
-- **Depends on:** Fasting and Tasbih, which describe their own data
+- **Depends on:** Fasting, Tasbih and Mosques, which describe their own data
 
 ## Purpose
 
@@ -15,7 +15,8 @@ gets saving, backup and sync with it.
 
 ## Ubiquitous language
 
-- **Personal data** — what a reader records in a mini app: missed fasts, the zikir they set up.
+- **Personal data** — what a reader records in a mini app: missed fasts, the zikir they set
+  up, their favourite mosques.
   Settings such as the theme and the district are not personal data.
 - **Entry** — the smallest part that changes by itself, such as one logged day. It has a
   value and the time it last changed. A removed entry is kept, without its value, as
@@ -128,4 +129,5 @@ gets saving, backup and sync with it.
 
 ## Changelog
 
+- 2026-12-31 — favourite mosques.
 - 2026-12-29 — initial spec: entries, merging, and a backup file, and sync through the reader's own cloud.

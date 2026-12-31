@@ -14,7 +14,7 @@ import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
 definePageMeta({ layout: 'admin' })
 
 const { t, locale, locales, setLocale } = useI18n()
-const { state, email, signIn, signOut } = useAdminAuth()
+const { state, email, signIn, signOut } = useAdminAuth({ editors: true })
 const { theme, setMode, setPalette, setCustom } = useTheme()
 const { timeFormat, setTimeFormat } = useSettings()
 

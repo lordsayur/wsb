@@ -3,10 +3,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseClient } from '~/utils/supabase'
 
+/** specs/mosques/spec.md — an editor looks after mosques and nothing else. */
+export type AdminRole = 'admin' | 'editor'
 export type AdminState = 'loading' | 'signed-out' | 'forbidden' | 'ready'
 
 export interface AdminResponse {
   email?: string
+  role?: AdminRole
   records?: unknown[]
   imported?: number
   month?: string
@@ -28,13 +31,20 @@ export async function callAdmin(
   return (data ?? {}) as AdminResponse
 }
 
-export function useAdminAuth() {
+/** Only a page that says so is open to editors; every other one refuses them. */
+export function useAdminAuth(options: { editors?: boolean } = {}) {
   const route = useRoute()
   const client = supabaseClient()
   // Shared across the admin pages, so switching pages keeps the session.
   const booted = useState<boolean>('admin-auth-booted', () => false)
   const state = useState<AdminState>('admin-auth-state', () => 'loading')
   const email = useState<string>('admin-auth-email', () => '')
+  const role = useState<AdminRole>('admin-auth-role', () => 'admin')
+  const allowed = computed<AdminState>(() =>
+    state.value === 'ready' && role.value === 'editor' && !options.editors
+      ? 'forbidden'
+      : state.value,
+  )
 
   async function refresh() {
     if (!client) {
@@ -54,6 +64,7 @@ export function useAdminAuth() {
       return
     }
     email.value = result.email ?? data.session.user.email ?? ''
+    role.value = result.role === 'editor' ? 'editor' : 'admin'
     state.value = 'ready'
   }
 
@@ -86,5 +97,5 @@ export function useAdminAuth() {
     })
   })
 
-  return { state, email, refresh, signIn, signOut }
+  return { state: allowed, email, role, refresh, signIn, signOut }
 }

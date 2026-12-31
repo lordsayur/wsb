@@ -22,6 +22,24 @@
   </div>
 
   <div class="page">
+    <HomeMosques
+      v-bind="mosquePage"
+      :state="mosquesState"
+      :stale="mosquesStale"
+      :position="positionState"
+      :district-label="summary.districtLabel"
+      :background="background"
+      @retry="loadMosques"
+      @locate="locate"
+    >
+      <NuxtLink class="all" to="/mosques">
+        {{ t('mosques.all') }}
+        <Icon name="lucide:chevron-right" class="chevron" aria-hidden="true" />
+      </NuxtLink>
+    </HomeMosques>
+  </div>
+
+  <div class="page">
     <HomeDates
       :state="datesState"
       :stale="datesStale"
@@ -46,22 +64,29 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — the summary slide (`/`), fed by the deck: the dashboard,
-// then fasting on the days it matters, then this month's important dates. The layout's slide scrolls them.
+// then fasting on the days it matters, the mosques close by, and this month's important
+// dates. The layout's slide scrolls them.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { districtAt, mosqueDigest, type District } from '@wsb/core'
 import FastingToday from '~/components/organisms/FastingToday.vue'
 import HomeDates from '~/components/organisms/HomeDates.vue'
+import HomeMosques from '~/components/organisms/HomeMosques.vue'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
 import { useFasting } from '~/composables/useFasting'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useImportantDates } from '~/composables/useImportantDates'
+import { useFavouriteMosques } from '~/composables/useFavouriteMosques'
+import { useMosques } from '~/composables/useMosques'
+import { usePosition } from '~/composables/usePosition'
 import { useSettings } from '~/composables/useSettings'
+import { formatDistance, hoursText, mosquePath, placeOf, toActivityDays } from '~/utils/mosques'
 
 const props = defineProps<{
   /** The fasting page is on show, or a page is still turning. */
   fastingOpen: boolean
 }>()
-const emit = defineEmits<{ fasting: [shown: boolean] }>()
+const emit = defineEmits<{ fasting: [shown: boolean]; place: [district: District | null] }>()
 
 const { t } = useI18n()
 const { background, timeFormat } = useSettings()
@@ -108,6 +133,62 @@ const summary = computed(() => ({
   headingNote: ramadanNote.value,
   districtLabel: t(`district.${district.value}`),
 }))
+
+// --- Mosques: the nearest, and what is on for four days ---
+
+const {
+  mosques,
+  activities,
+  state: mosquesState,
+  stale: mosquesStale,
+  now,
+  format: mosqueFormat,
+  prayerMinutes,
+  load: loadMosques,
+} = useMosques()
+const { position, state: positionState, locate } = usePosition()
+const { favourites } = useFavouriteMosques()
+// specs/web/spec.md — the deck offers this district when another is chosen.
+watch(
+  () => position.value && districtAt(mosques.value, position.value),
+  (place) => emit('place', place),
+  { immediate: true },
+)
+const mosquePage = computed(() => {
+  const format = mosqueFormat.value
+  const { nearest, closer, own, others, away } = mosqueDigest({
+    mosques: mosques.value,
+    activities: activities.value,
+    now: now.value,
+    position: position.value,
+    district: district.value,
+    favourites: favourites.value,
+    prayerMinutes,
+  })
+  const liked = (mosque: { id: string }) => favourites.value.includes(mosque.id)
+  return {
+    away,
+    withFavourites: others.some((item) => liked(item.mosque)),
+    closer: closer && {
+      name: closer.mosque.name,
+      to: mosquePath(closer.mosque),
+      distance: formatDistance(closer.km, format),
+    },
+    nearest: nearest && {
+      name: nearest.mosque.name,
+      to: mosquePath(nearest.mosque),
+      distance: formatDistance(nearest.km, format),
+      place: placeOf(nearest.mosque, format),
+      hours: hoursText(nearest.mosque, now.value.minutes, format),
+      photo: nearest.mosque.photo,
+      avatar: nearest.mosque.avatar,
+      favourite: liked(nearest.mosque),
+      directions: { name: nearest.mosque.name, ...nearest.position },
+    },
+    own: toActivityDays(own, now.value.date, format),
+    others: toActivityDays(others, now.value.date, format),
+  }
+})
 
 // --- Fasting: in Ramadan, on a day planned to repay one, and just before ---
 

@@ -230,3 +230,27 @@ One message a reader submits from `/feedback`: a **kind** (bug, idea or
 other), a title, a body and the context it was written in.
 Feedback becomes a GitHub **issue**, filed by the server, so sending one needs
 no GitHub account.
+
+## Mosque
+
+A place of congregational prayer in Brunei that the app lists: a **mosque**, a **surau** or a
+**prayer hall** (balai ibadat). It has one of the four districts (Temburong
+counts by itself here), a position and
+**opening hours** (the same every day) once someone has added them, and at most one photo. A **hidden** mosque is seen by admins and its
+editors only.
+
+## Activity
+
+Something on at a mosque: on one day, or **weekly** from a first day. It starts at a time or
+**after a prayer**. One activity on one day is an **occurrence**. Its text is the editor's own
+and is never translated.
+
+## Mosque editor
+
+A signed-in Google account that may change the activities and photo of the mosques it was
+given, and nothing else. Not an **Admin**.
+
+## Suggestion
+
+A mosque a reader misses and has sent in. It is not a **Mosque** until an **Admin** has checked
+and saved it; until then only admins see it.

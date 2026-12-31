@@ -55,6 +55,10 @@
     "reload": "Reload",
     "later": "Later"
   },
+  "districtPrompt": {
+    "message": "You seem to be in {district}. Show prayer times for {district}?",
+    "change": "Change"
+  },
   "install": {
     "message": "Install Waktu Sembahyang on your home screen for offline access.",
     "action": "Install",
@@ -301,6 +305,77 @@
       "empty": "No month is waiting for a moon sighting.",
       "failed": "The answer could not be saved. Try again.",
       "loadFailed": "The months could not be loaded."
+    },
+    "mosques": {
+      "intro": "Keep activities and photos up to date. Readers see a change the next time they open the app.",
+      "signInHint": "Sign in with the Google account that looks after your mosque.",
+      "choose": "Mosque",
+      "none": "Choose a mosque",
+      "newMosque": "Add a new mosque…",
+      "noLocationName": "{name} (no location)",
+      "saved": "Saved.",
+      "addActivity": "Add activity",
+      "noActivities": "No activities to come.",
+      "activityTitle": "Title",
+      "details": "Details (optional)",
+      "firstDate": "First date",
+      "until": "Last date (optional)",
+      "starts": "Starts",
+      "atTime": "At a set time",
+      "startTime": "Start time",
+      "endTime": "End time (optional)",
+      "weeklyFrom": "Every week from {date}",
+      "weeklyUntil": "Every week from {date} to {until}",
+      "callOff": "Tap a day to cancel it, tap again to put it back.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "close": "Cancel",
+      "deleteConfirm": "Delete this activity?",
+      "hours": "Opening hours",
+      "opens": "Opens",
+      "closes": "Closes",
+      "hoursHint": "The same every day. Empty both to remove them. For all day, use 00:00 to 23:59.",
+      "saveHours": "Save hours",
+      "photo": "Photo",
+      "photoHint": "Use a photo you took or may use. It is shown to every reader.",
+      "addPhoto": "Add photo",
+      "replacePhoto": "Replace photo",
+      "removePhoto": "Remove photo",
+      "removePhotoConfirm": "Remove this photo?",
+      "about": "Mosque details",
+      "name": "Name",
+      "address": "Place",
+      "position": "Position on the map",
+      "positionHint": "Latitude, longitude. In Google Maps, press and hold the mosque to copy them.",
+      "checkMap": "Check on the map",
+      "addMosque": "Add mosque",
+      "suggested": "Suggested by readers",
+      "review": "Review",
+      "deleteSuggestion": "Delete this suggestion?",
+      "editors": "Editors",
+      "editorsHint": "These Google accounts can change the activities and photo of this mosque, and nothing else.",
+      "editorEmail": "Google account email",
+      "addEditor": "Add editor",
+      "removeEditor": "Remove {email}",
+      "invalid": {
+        "title": "Write a title.",
+        "details": "The details are too long.",
+        "date": "Choose a date.",
+        "until": "The last date must not be before the first.",
+        "start": "Choose when it starts.",
+        "end": "The end must be after the start.",
+        "name": "Write a name.",
+        "address": "The place is too long.",
+        "kind": "Choose a type.",
+        "district": "Choose a district.",
+        "position": "Give a position in Brunei as latitude, longitude, or leave it empty.",
+        "hours": "Give both an opening and a closing time.",
+        "order": "The closing time must be after the opening time."
+      },
+      "inactiveName": "{name} (not active)",
+      "isInactive": "This mosque is not active, so readers do not see it.",
+      "active": "Active",
+      "activeHint": "Readers see a mosque and its activities only while it is active."
     }
   },
   "hijri": {
@@ -427,18 +502,22 @@
     "collectedEvent": "Events such as switching the view or the period.",
     "collectedDevice": "Device class (mobile, tablet, desktop) and language.",
     "collectedReferrer": "The host of the website that referred you, if any.",
+    "collectedMosque": "If you suggest a mosque: only what you type in that form. We do not ask who you are.",
     "notCollected": "What is not recorded",
     "notIdentity": "No name, email, account or user identifier.",
     "notCookies": "No advertising cookies and no third-party trackers.",
     "notAddress": "No IP address and no full URL.",
+    "notPosition": "Not where you are. Your location is used on your device to sort the mosques and to notice when you are in another district. It is not kept or sent to us. Your device remembers only that you use it, and which district you said “Not now” to. Directions opens the map app you choose, which has its own privacy policy.",
     "retention": "Retention",
     "retentionBody": "Raw events are kept for 90 days. After that only the daily totals remain.",
     "session": "Sessions are counted with a temporary identifier in the tab; it disappears when the tab closes.",
     "notFasting": "No missed fasts, repayment days or zikir. They stay on your device, unless you connect your own cloud storage. Then they go there directly, not to us.",
     "sync": "Sync with your own cloud",
-    "syncWhat": "Sync is off until you connect Google Drive. It then keeps your missed fasts, repayment days and zikir in a hidden folder that only this app can open.",
+    "syncWhat": "Sync is off until you connect Google Drive. It then keeps your missed fasts, repayment days, zikir and favourite mosques in a hidden folder that only this app can open.",
     "syncWhere": "This data goes straight between your device and Google Drive. Our server only handles the sign-in, and stores neither your data nor your sign-in.",
-    "syncStop": "You can stop at any time in Your data. Disconnect leaves the copy in Google Drive; Delete online copy removes it."
+    "syncStop": "You can stop at any time in Your data. Disconnect leaves the copy in Google Drive; Delete online copy removes it.",
+    "map": "Map of the mosques",
+    "mapBody": "The map comes from OpenFreeMap. When you open it, that service sees your IP address and the area you look at. Your location is not sent to it."
   },
   "prayerTimes": {
     "title": "Prayer times",
@@ -740,7 +819,8 @@
     "open": "Show me",
     "news": {
       "fasts": "Keep count of the Ramadan fasts you missed and plan when to repay them. It is in Missed fasts.",
-      "sync": "Sync your missed fasts and zikir between devices. It is in Your data."
+      "sync": "Sync your missed fasts and zikir between devices. It is in Your data.",
+      "mosques": "Find the mosques near you and what is on there. It is in Mosques."
     },
     "steps": {
       "home": {
@@ -786,6 +866,10 @@
         "kept": "This is what you have recorded in the app.",
         "backup": "Save a backup file to keep it safe or move it to another device.",
         "sync": "Use your own cloud to keep your devices in step."
+      },
+      "mosques": {
+        "near": "Let the app use your location to put the nearest mosque first. Your location stays on your device.",
+        "find": "Search by name or place, or choose a district."
       }
     }
   },
@@ -803,7 +887,8 @@
       "tasbih": "Count your zikir",
       "quran": "Test yourself on a random verse",
       "zikir": "Set up zikir with limits",
-      "data": "Keep your records safe"
+      "data": "Keep your records safe",
+      "mosques": "Mosques near you, how to get there and what is on."
     }
   },
   "data": {
@@ -832,7 +917,8 @@
       "saved": "Backup saved. Look for it in your downloads.",
       "restored": "Restored"
     },
-    "zikir": "Zikir: {count}"
+    "zikir": "Zikir: {count}",
+    "mosques": "Favourites: {count}"
   },
   "cloud": {
     "title": "Sync your devices",
@@ -905,5 +991,94 @@
     "save": "Save",
     "invalid": "Give the zikir a name. Each limit needs a number from 1 to {max}, and a name when there is more than one.",
     "saved": "Saved"
+  },
+  "mosques": {
+    "title": "Mosques",
+    "intro": "Mosques, suraus and prayer halls in Brunei, and what is on there.",
+    "homeIntro": "What is on today and in the next 3 days",
+    "nearest": "Nearest mosque",
+    "closeBy": "Also close by",
+    "inDistrict": "In {district}",
+    "noneHere": "No activities here today or in the next 3 days.",
+    "noneSoon": "No activities today or in the next 3 days.",
+    "noneMonth": "No activities in the next 30 days.",
+    "unavailable": "The mosques could not be loaded. Check your connection and try again.",
+    "missing": "This mosque is not in the list.",
+    "all": "All mosques",
+    "locate": "Use my location",
+    "locating": "Finding you…",
+    "stopLocating": "Stop using my location",
+    "denied": "Location is turned off for this app. Allow it in your browser settings, then try again.",
+    "failed": "Your location could not be found. Try again.",
+    "away": "You seem to be outside Brunei, so this goes by your chosen district.",
+    "directions": "Directions",
+    "directionsWith": "Open directions with",
+    "otherApp": "Other app",
+    "activities": "Activities",
+    "after": "After {prayer}",
+    "weekly": "Every week",
+    "km": "{value} km",
+    "metres": "{value} m",
+    "search": "Search by name or place",
+    "count": "{count} found",
+    "noMatch": "No mosque matches. Try another name or district.",
+    "type": "Type",
+    "location": "Location",
+    "distance": "Distance",
+    "hours": "Hours",
+    "openNow": "Open now",
+    "closedNow": "Closed now",
+    "noPhoto": "No photo yet",
+    "noLocation": "Location not added yet",
+    "photoOf": "Photo of {name}",
+    "positions": "Locations",
+    "add": {
+      "link": "Mosque not listed? Add it",
+      "title": "Add a mosque",
+      "intro": "Tell us about a mosque, surau or prayer hall that is missing. It will show once it has been checked.",
+      "place": "Kampong or place (optional)",
+      "note": "Map link or how to find it (optional)",
+      "similar": "Already in the list. Is it one of these?",
+      "send": "Send",
+      "sent": "Thank you. It will show once it has been checked.",
+      "again": "Add another",
+      "failed": "It could not be sent. Check your connection and try again.",
+      "full": "Too many have been sent for now. Try again later."
+    },
+    "kind": {
+      "mosque": "Mosque",
+      "surau": "Surau",
+      "hall": "Prayer hall"
+    },
+    "district": {
+      "all": "All districts",
+      "bruneiMuara": "Brunei-Muara",
+      "tutong": "Tutong",
+      "belait": "Belait",
+      "temburong": "Temburong"
+    },
+    "photoBy": "Photo:",
+    "view": {
+      "label": "Show as",
+      "list": "List",
+      "map": "Map"
+    },
+    "map": {
+      "label": "Map of the mosques",
+      "failed": "The map could not be loaded. It needs a connection. The list has the same mosques.",
+      "toList": "Show the list",
+      "missing": "Without a location, so not on the map: {count}.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "data": "Map data"
+    },
+    "favourite": {
+      "label": "Favourite",
+      "name": "Favourite: {name}",
+      "title": "Favourites",
+      "rest": "Other mosques",
+      "nearest": "Your nearest favourite",
+      "andDistrict": "Your favourites and {district}"
+    }
   }
 }

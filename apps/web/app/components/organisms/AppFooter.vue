@@ -69,6 +69,10 @@
                 <Icon name="lucide:calendar-check" aria-hidden="true" />
                 {{ missedFastsLabel }}
               </button>
+              <button type="button" role="menuitem" @click="openMosques">
+                <Icon name="lucide:map-pin" aria-hidden="true" />
+                {{ mosquesLabel }}
+              </button>
               <button type="button" role="menuitem" @click="openNotifications">
                 <Icon name="lucide:bell" aria-hidden="true" />
                 <span class="notify-label">{{ notificationsLabel }}</span>
@@ -260,6 +264,7 @@ defineProps<{
   prayerTimesLabel: string
   importantDatesLabel: string
   missedFastsLabel: string
+  mosquesLabel: string
   notificationsLabel: string
   helpLabel: string
   aboutLabel: string
@@ -296,6 +301,7 @@ const emit = defineEmits<{
   prayerTimes: []
   importantDates: []
   missedFasts: []
+  mosques: []
   notifications: []
   help: []
   about: []
@@ -359,6 +365,11 @@ function openImportantDates() {
 
 function openMissedFasts() {
   emit('missedFasts')
+  close()
+}
+
+function openMosques() {
+  emit('mosques')
   close()
 }
 

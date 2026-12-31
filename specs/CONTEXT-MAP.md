@@ -112,6 +112,17 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
 - **Invariant:** counts stay on the device; only the list of zikir is personal data.
 - **Depends on:** Personal data (how the list is kept).
 
+## Mosques — core domain
+
+- **Owns:** mosques, their activities (one-time and weekly), which come first for a
+  reader, and who may edit them.
+- **Published language:** `Mosque`, `MosqueActivity`, `Occurrence`, `MosqueDigest`. See
+  [`mosques/spec.md`](./mosques/spec.md).
+- **Invariant:** the reader's position never leaves the device. The browser only reads;
+  every write goes through the `admin` Edge Function, which decides who may.
+- **Depends on:** Prayer Times (prayer times and districts), Data (same Supabase project,
+  same allowlist).
+
 ## Personal data — supporting domain
 
 - **Owns:** entries, how two copies merge, the backup file, and sync through the reader's

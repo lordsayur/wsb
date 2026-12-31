@@ -18,7 +18,8 @@
     "./analytics": "./src/analytics.ts",
     "./notifications": "./src/notifications.ts",
     "./feedback": "./src/feedback.ts",
-    "./cloud": "./src/cloud.ts"
+    "./cloud": "./src/cloud.ts",
+    "./mosques": "./src/mosques.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

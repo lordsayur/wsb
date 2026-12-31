@@ -19,6 +19,7 @@ import {
   formatNumber,
   formatTime,
   formatWeekday,
+  type District,
 } from '@wsb/core'
 import BasmalahText from '~/components/atoms/BasmalahText.vue'
 import BottomSheet from '~/components/molecules/BottomSheet.vue'
@@ -28,8 +29,10 @@ import SummarySlide from '~/components/slides/SummarySlide.vue'
 import TodaySlide from '~/components/slides/TodaySlide.vue'
 import WeekSlide from '~/components/slides/WeekSlide.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
+import Banner from '~/components/molecules/Banner.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
-import { useGuide } from '~/composables/useGuide'
+import { useDistrictPrompt } from '~/composables/useDistrictPrompt'
+import { useGuide, useGuideRunning } from '~/composables/useGuide'
 import { provideHomeDeck, type HomeEntry, type HomeStripStop } from '~/composables/useHomeDeck'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePrayerNotifications } from '~/composables/usePrayerNotifications'
@@ -168,6 +171,19 @@ function syncUrl() {
 
 watch(district, syncUrl)
 
+// specs/web/spec.md — district prompt: one banner at a time, so it waits its turn.
+const place = ref<District | null>(null)
+const { offer, dismiss: declineOffer } = useDistrictPrompt(place, district)
+const guideRunning = useGuideRunning()
+const offerShown = computed(
+  () => !!offer.value && !guideRunning.value && !needRefresh.value && !install.showBanner.value,
+)
+/** Kept while the banner fades out. */
+const offerName = ref('')
+watch(offer, (next) => {
+  if (next) offerName.value = next
+})
+
 watch(
   () => route.query.district,
   (value) => {
@@ -277,7 +293,7 @@ onMounted(() => {
   }
 })
 
-// --- The summary's pages: the dashboard, fasting on its days, this month's dates ---
+// --- The summary's pages: the dashboard, fasting on its days, mosques, this month's dates ---
 
 const turnEl = ref<HTMLButtonElement | null>(null)
 const pageNavEl = ref<HTMLElement | null>(null)
@@ -345,6 +361,7 @@ onBeforeUnmount(() => clearTimeout(pageRest))
 const summaryPages = computed(() => [
   { id: 'summary', label: t('home.summaryTitle') },
   ...(hasFasting.value ? [{ id: 'fasting', label: t('fasting.title') }] : []),
+  { id: 'mosques', label: t('mosques.title') },
   { id: 'dates', label: t('dates.title') },
 ])
 /** Where the foot's button goes: the next page, and from the last back to one. */
@@ -356,14 +373,15 @@ const nextPage = computed(
 const fastingOpen = computed(
   () =>
     slide.value === 'summary' &&
-    (pageMoving.value || (hasFasting.value && summaryPage.value === 1)),
+    (pageMoving.value || summaryPages.value[summaryPage.value]?.id === 'fasting'),
 )
 
-// The pages move under the reader: one on the dates stays there, any other
-// starts again at the dashboard.
-watch(hasFasting, (has) => {
-  const dates = has ? 1 : 2
-  const page = summaryPage.value === dates ? (has ? 2 : 1) : 0
+// The pages move under the reader: one on a page that stays keeps it, one on the
+// fasting page that goes starts again at the dashboard.
+watch(summaryPages, (pages, before) => {
+  const id = before[summaryPage.value]?.id
+  const page = Math.max(0, pages.findIndex((entry) => entry.id === id))
+  if (pages.length === before.length) return
   void nextTick(() => {
     const el = summaryEl()
     if (!el) return
@@ -698,6 +716,7 @@ const footerProps = computed(() => ({
   prayerTimesLabel: t('action.prayerTimes'),
   importantDatesLabel: t('action.importantDates'),
   missedFastsLabel: t('action.missedFasts'),
+  mosquesLabel: t('mosques.title'),
   notificationsLabel: t('action.notifications'),
   helpLabel: t('action.help'),
   aboutLabel: t('action.about'),
@@ -739,6 +758,7 @@ const footerHandlers = {
   prayerTimes: openPrayerTimes,
   importantDates: openImportantDates,
   missedFasts: openMissedFasts,
+  mosques: () => void navigateTo('/mosques'),
   notifications: openNotifications,
   help: openHelp,
   about: openAbout,
@@ -871,6 +891,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   v-if="page.id === 'summary'"
                   :fasting-open="fastingOpen"
                   @fasting="hasFasting = $event"
+                  @place="place = $event"
                 />
                 <TodaySlide v-else-if="page.id === 'today'" />
                 <WeekSlide v-else />
@@ -997,6 +1018,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
         :dismiss-label="t('update.later')"
         @update="reload"
         @dismiss="dismiss"
+      />
+      <Banner
+        raised
+        :show="offerShown"
+        :message="offerName && t('districtPrompt.message', { district: t(`district.${offerName}`) })"
+        :action-label="t('districtPrompt.change')"
+        :dismiss-label="t('install.notNow')"
+        @action="offer && selectDistrict(offer)"
+        @dismiss="declineOffer"
       />
     </div>
   </div>

@@ -3,6 +3,15 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.5.0 — 2026-12-31
+
+- New Mosques page, in the menu: the mosques, suraus and prayer halls of Brunei, as a list or on a map, with photos, opening hours, activities and directions in the map app you choose
+- Home has a new page with the mosque nearest to you, and what is on today and the next three days
+- Mark your favourite mosques with a star. They come first in the list, on the map and on Home
+- Suggest a mosque that is missing
+- The app remembers that you use your location, never where you are. You can stop it on the Mosques page
+- Home offers to change district when you seem to be in another one
+
 ## 4.4.1 — 2026-12-30
 
 - Home's menu now slides up from the bottom, with the district and menu buttons within reach of your thumb. Swipe it down or tap outside to close it

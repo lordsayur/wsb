@@ -143,6 +143,7 @@ const items = computed(() => [
   { to: '/prayer-times', icon: 'lucide:chart-line', label: t('action.prayerTimes') },
   { to: '/important-dates', icon: 'lucide:calendar-days', label: t('action.importantDates') },
   { to: '/missed-fasts', icon: 'lucide:calendar-check', label: t('action.missedFasts') },
+  { to: '/mosques', icon: 'lucide:map-pin', label: t('mosques.title') },
   { to: '/notifications', icon: 'lucide:bell', label: t('action.notifications') },
   { to: '/tasbih', icon: 'lucide:circle-dot-dashed', label: t('action.tasbih') },
   { to: '/quran-verse-challenge', icon: 'lucide:book-open', label: t('action.ayat') },

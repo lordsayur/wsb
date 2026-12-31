@@ -1,6 +1,18 @@
 {
-  "version": "4.4.1",
+  "version": "4.5.0",
   "entries": [
+    {
+      "version": "4.5.0",
+      "date": "2026-12-31",
+      "changes": [
+        "New Mosques page, in the menu: the mosques, suraus and prayer halls of Brunei, as a list or on a map, with photos, opening hours, activities and directions in the map app you choose",
+        "Home has a new page with the mosque nearest to you, and what is on today and the next three days",
+        "Mark your favourite mosques with a star. They come first in the list, on the map and on Home",
+        "Suggest a mosque that is missing",
+        "The app remembers that you use your location, never where you are. You can stop it on the Mosques page",
+        "Home offers to change district when you seem to be in another one"
+      ]
+    },
     {
       "version": "4.4.1",
       "date": "2026-12-30",

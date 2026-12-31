@@ -18,11 +18,12 @@ export default defineNuxtConfig({
     // specs/web/spec.md — Nuxt prefetches every layout, so each deck page also
     // idled-in the admin layout and, through it, `supabase-js` (about 200 KB).
     // Only the admin needs that; it loads when an admin opens it.
-    // The guides' library waits the same way, for a guide to start.
+    // The guides' library waits the same way, for a guide to start, and the map's for
+    // the map to be opened.
     "build:manifest": (manifest) => {
       for (const [key, file] of Object.entries(manifest)) {
         const text = `${key} ${file.src ?? ""} ${file.file ?? ""} ${file.name ?? ""}`;
-        if (/admin|supabase|guideTour|driver\.js/i.test(text)) {
+        if (/admin|supabase|guideTour|driver\.js|MapCanvas|maplibre/i.test(text)) {
           file.prefetch = false;
           file.preload = false;
         }
@@ -90,6 +91,9 @@ export default defineNuxtConfig({
     },
     workbox: {
       globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
+      // specs/mosques/spec.md — the map needs a connection anyway, so its 1.5 MB is
+      // not downloaded for readers who never open it.
+      globIgnores: ["**/node_modules/**/*", "**/MapCanvas*", "**/maplibre*"],
       // specs/web/spec.md — Offline: the shell fallback lives in
       // public/sw-offline.js, so the blanket navigateFallback ("/", which was
       // never precached and made every offline navigation fail) is off.
@@ -110,6 +114,17 @@ export default defineNuxtConfig({
           options: {
             cacheName: "lazy-assets",
             expiration: { maxEntries: 60 },
+          },
+        },
+        {
+          // specs/mosques/spec.md — a new photo has a new address, so cache first
+          // is safe.
+          urlPattern: /\/storage\/v1\/object\/public\/mosques\//,
+          handler: "CacheFirst",
+          options: {
+            cacheName: "mosque-photos",
+            expiration: { maxEntries: 20 },
+            cacheableResponse: { statuses: [0, 200] },
           },
         },
       ],
@@ -161,8 +176,18 @@ export default defineNuxtConfig({
     },
   },
   vite: {
+    $client: {
+      build: {
+        rollupOptions: {
+          output: {
+            // Named, so that the precache above can leave it out.
+            chunkFileNames: ({ name }) => `_nuxt/${name === "MapCanvas" ? "MapCanvas-" : ""}[hash].js`,
+          },
+        },
+      },
+    },
     // Loaded only when a guide starts; found late, it would reload the dev page.
-    optimizeDeps: { include: ["driver.js"] },
+    optimizeDeps: { include: ["driver.js", "maplibre-gl"] },
     plugins: [
       {
         // Dev only. The tunnel's CDN caches `*.css` by extension for hours, but

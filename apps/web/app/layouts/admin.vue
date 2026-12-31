@@ -6,9 +6,16 @@ import { useAdminAuth } from '~/composables/useAdminAuth'
 
 const { t } = useI18n()
 const route = useRoute()
-const { state, email, signOut } = useAdminAuth()
+const { state, email, role, signOut } = useAdminAuth({ editors: true })
 
-const links = computed(() => [
+/** What an editor may open; the `admin` function refuses them the rest. */
+const EDITOR_PAGES = ['/admin/mosques', '/admin/settings']
+const isEditor = computed(() => state.value === 'ready' && role.value === 'editor')
+
+const links = computed(() =>
+  allLinks.value.filter(({ to }) => !isEditor.value || EDITOR_PAGES.includes(to)),
+)
+const allLinks = computed(() => [
   {
     to: '/admin',
     icon: 'lucide:clock',
@@ -18,6 +25,11 @@ const links = computed(() => [
     to: '/admin/moon-sighting',
     icon: 'lucide:moon',
     label: t('admin.nav.moon'),
+  },
+  {
+    to: '/admin/mosques',
+    icon: 'lucide:map-pin',
+    label: t('mosques.title'),
   },
   {
     to: '/admin/analytics',
@@ -35,6 +47,15 @@ const links = computed(() => [
     label: t('admin.nav.notifications'),
   },
 ])
+
+// Signing in may land an editor on a page that is not theirs.
+watch(
+  () => isEditor.value && !EDITOR_PAGES.includes(route.path),
+  (lost) => {
+    if (lost) void navigateTo('/admin/mosques', { replace: true })
+  },
+  { immediate: true },
+)
 
 function current(to: string) {
   return to === '/admin' ? route.path === '/admin' : route.path.startsWith(to)

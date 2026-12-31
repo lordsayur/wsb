@@ -23,7 +23,7 @@
     <div ref="body" class="body">
       <slot />
     </div>
-    <div class="base">
+    <div v-if="$slots.base" class="base">
       <slot name="base" />
     </div>
   </div>

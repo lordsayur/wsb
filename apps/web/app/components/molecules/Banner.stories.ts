@@ -66,3 +66,19 @@ export const Hidden: Story = {
     await expect(canvasElement.querySelector('aside')).toBeNull()
   },
 }
+
+/** The district prompt, the longest text a banner has. */
+export const LongText: Story = {
+  args: {
+    show: true,
+    message:
+      'Anda nampaknya berada di Brunei dan Muara. Tunjukkan waktu sembahyang untuk Brunei dan Muara?',
+    actionLabel: 'Tukar',
+    dismissLabel: 'Bukan sekarang',
+  },
+  play: async ({ canvasElement }) => {
+    const banner = canvasElement.querySelector('aside')!
+    await expect(banner.scrollWidth).toBeLessThanOrEqual(banner.clientWidth)
+    await expect(within(canvasElement).getByRole('button', { name: 'Tukar' })).toBeVisible()
+  },
+}

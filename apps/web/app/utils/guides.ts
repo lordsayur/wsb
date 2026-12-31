@@ -37,6 +37,10 @@ export const GUIDES = {
     { id: 'filter', target: 'dates-filter' },
     { id: 'moon', target: 'dates-moon' },
   ],
+  mosques: [
+    { id: 'near', target: 'mosques-near' },
+    { id: 'find', target: 'mosques-find' },
+  ],
   tasbih: [
     { id: 'count', target: 'tasbih-count' },
     { id: 'zikir', target: 'tasbih-zikir' },
@@ -69,6 +73,7 @@ export const NEWS: readonly (GuideStep & {
 })[] = [
   { id: 'fasts', target: 'home-menu', to: '/missed-fasts', shownBy: 'fasts' },
   { id: 'sync', target: 'home-menu', to: '/your-data', shownBy: 'data.sync' },
+  { id: 'mosques', target: 'home-menu', to: '/mosques', shownBy: 'mosques' },
 ]
 
 /** What the device keeps once a new step or a piece of news was shown. */
@@ -111,6 +116,7 @@ export const GUIDE_PAGES: Record<GuideId, { path: string; icon: string; name: st
     name: 'prayerTimes.graphTitle',
   },
   dates: { path: '/important-dates', icon: 'lucide:calendar-days', name: 'dates.title' },
+  mosques: { path: '/mosques', icon: 'lucide:map-pin', name: 'mosques.title' },
   tasbih: { path: '/tasbih', icon: 'lucide:circle-dot-dashed', name: 'tasbih.title' },
   zikir: { path: '/my-zikir', icon: 'lucide:pencil', name: 'zikir.title' },
   quran: { path: '/quran-verse-challenge', icon: 'lucide:book-open', name: 'ayat.title' },
