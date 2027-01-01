@@ -522,7 +522,9 @@
       "more": "Pilihan lain",
       "addBelow": "Tambah blok di bawah",
       "addBlock": "Tambah blok",
-      "pickNumber": "Untuk seluruh ayat, ketik nombornya."
+      "pickNumber": "Untuk seluruh ayat, ketik nombornya.",
+      "heading": "Tajuk utama",
+      "headingHint": "Ia disenaraikan di bahagian atas halaman supaya pembaca boleh terus ke situ."
     },
     "menu": {
       "title": "Menu",
@@ -1607,15 +1609,22 @@
     "deleteConfirm": "Padam {name}? Ia tidak boleh dikembalikan.",
     "onDevice": "Disimpan pada peranti ini sahaja.",
     "share": "Kongsi",
-    "copied": "Pautan disalin.",
+    "copied": "Disalin. Tampal dalam mana-mana sembang.",
     "saved": "Disimpan sebagai fail untuk dihantar. Penerima membukanya dari Bacaan.",
     "shareFailed": "Tidak dapat dikongsi. Kemas kini pelayar anda dan cuba lagi.",
-    "openFile": "Buka fail yang dikongsi",
-    "wrongFile": "Tiada bacaan dalam fail ini.",
+    "openFile": "Atau pilih fail",
     "sharedTitle": "Bacaan yang dikongsi",
     "unchecked": "Bacaan ini dikongsi oleh seseorang. Kami belum menyemak teksnya.",
     "keep": "Simpan dalam bacaan anda",
     "alreadyKept": "Buka bacaan anda",
-    "wrongLink": "Pautan ini tidak lengkap. Minta sekali lagi."
+    "wrongLink": "Pautan ini tidak lengkap. Minta sekali lagi.",
+    "import": "Import",
+    "importLabel": "Tampal apa yang anda terima",
+    "importHint": "Salin seluruh mesej dan tampal di sini. Pautannya sahaja pun boleh.",
+    "add": "Buka",
+    "wrongText": "Tiada bacaan dalam teks ini. Salin seluruh mesej dan cuba lagi.",
+    "copyText": "Salin sebagai teks",
+    "message": "Untuk menambahnya dalam aplikasi: salin seluruh mesej ini, kemudian tampal di Bacaan > Import.",
+    "inApp": "Guna aplikasi yang dipasang? Salin ini, kemudian tampal di sana, di Bacaan > Import."
   }
 }

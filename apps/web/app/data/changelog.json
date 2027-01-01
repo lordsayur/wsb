@@ -1,6 +1,16 @@
 {
-  "version": "4.11.0",
+  "version": "4.12.0",
   "entries": [
+    {
+      "version": "4.12.0",
+      "date": "2027-01-01",
+      "changes": [
+        "New: headings in your recitations. They are listed at the top of the page, so you can jump to any of them",
+        "Import a recitation by pasting the message you were sent. This also works in the installed app",
+        "Copy a recitation as text, to paste in any chat",
+        "For admins: doa can have headings too"
+      ]
+    },
     {
       "version": "4.11.0",
       "date": "2027-01-01",

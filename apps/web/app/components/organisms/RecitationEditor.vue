@@ -48,6 +48,7 @@
             :problem="problem?.block === block.id ? problem.error : undefined"
             :verses="versesIn(block)"
             :personal="personal"
+            :headings="kind !== 'part'"
             @toggle="open = open === block.id ? '' : block.id"
             @update:block="text.blocks[index] = $event"
             @move="move(index, $event)"

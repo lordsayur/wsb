@@ -28,6 +28,7 @@ const counted = computed(() => reader.counted(blocks.value))
 
 const current = ref<RecitationPartId>('yasin')
 const parts = RECITATION.map(({ id }) => id)
+const outline = computed(() => parts.map((id) => ({ id, label: t(`recitation.parts.${id}`) })))
 let box: HTMLElement | null = null
 let sections: HTMLElement[] = []
 
@@ -38,16 +39,13 @@ function onScroll() {
   frame = requestAnimationFrame(() => {
     frame = 0
     const place = reader.placeNow()
-    const atEnd = box && box.scrollTop + box.clientHeight >= box.scrollHeight - 2
-    const line = reader.readingLine()
-    const begun = sections.filter((section) => section.getBoundingClientRect().top <= line)
-    current.value = parts[atEnd ? parts.length - 1 : Math.max(0, begun.length - 1)]!
+    current.value = parts[Math.max(0, reader.sectionNow(sections))]!
     clearTimeout(saving)
     saving = setTimeout(() => reader.update({ place: place?.dataset.place ?? '' }), 400)
   })
 }
 
-function jump(id: RecitationPartId) {
+function jump(id: string) {
   const title = document.getElementById(`part-${id}`)
   if (!title) return
   if (id === parts[0]) box?.scrollTo({ top: 0 })
@@ -114,7 +112,7 @@ useSeoMeta({
     @look="reader.setLook"
   >
     <template #actions><GuideButton @click="startGuide" /></template>
-    <template #outline><RecitationOutline :parts="parts" :current="current" @jump="jump" /></template>
+    <template #outline><RecitationOutline :items="outline" :current="current" @jump="jump" /></template>
 
     <div v-if="resumeName" class="resume">
       <button type="button" class="go" @click="goOn">

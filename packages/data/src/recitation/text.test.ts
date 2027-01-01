@@ -106,6 +106,18 @@ describe('a block of one\'s own', () => {
     }
     expect(mine({ text, repeat: 3, repeats: [at(1, 1)] })).toMatchObject({ error: 'repeat' })
   })
+  it('keeps a heading as one line of text and nothing else, but not inside a booklet part', () => {
+    const heading = { text: ' Doa \n pagi ', section: true }
+    expect(mine({ ...heading, title: 'T', repeat: 3, joined: true })).toMatchObject({
+      value: { blocks: [{ id: 'a', text: 'Doa pagi', section: true }] },
+    })
+    const kept = mine(heading)
+    expect(kept.ok && Object.keys(kept.value.blocks[0]!)).toEqual(['id', 'text', 'section'])
+    expect(mine({ ...heading, text: ' ' })).toMatchObject({ error: 'empty' })
+    expect(mine({ ...heading, text: 'x'.repeat(121) })).toMatchObject({ error: 'titleLong' })
+    expect(check([{ id: 'a', ...heading }], 'doa', {})).toMatchObject({ ok: true })
+    expect(check([{ id: 'a', ...heading }], 'part', {})).toMatchObject({ error: 'shape' })
+  })
   it('splits into pieces of one paragraph without losing a word or a line', () => {
     const pieces = toBlocks([{ id: 'a', title: 'T', text: 'a b\nc d\ne', repeats: [at(3, 3, 7), at(4, 4)] }], bundledAyah)!
     expect(pieces.map(({ id, text, repeat, joined, title }) => [id, text, repeat, joined, title])).toEqual([

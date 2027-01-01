@@ -5,6 +5,7 @@
       <span class="what">
         <strong v-if="block.title" class="name">{{ block.title }}</strong>
         <span v-if="block.passage" :class="block.title ? 'hint' : 'name'">{{ name }}</span>
+        <span v-else-if="block.section && block.text" class="section" dir="auto">{{ block.text }}</span>
         <span v-else-if="!block.text" class="hint">{{ t('admin.texts.emptyPiece') }}</span>
         <span v-if="shown" class="sample" dir="auto">{{ shown }}</span>
       </span>
@@ -13,7 +14,7 @@
     </button>
 
     <div v-if="open" class="form">
-      <label class="field">
+      <label v-if="!block.section" class="field">
         <span>{{ t('admin.texts.blockTitle') }}</span>
         <input type="text" dir="auto" :maxlength="TITLE_MAX" :value="block.title" @input="set({ title: valueOf($event) || undefined })" />
       </label>
@@ -44,6 +45,13 @@
           </div>
           <p v-if="mode !== 'words'" class="whole" dir="rtl" lang="ar">{{ sample || '…' }}</p>
         </template>
+        <template v-else-if="block.section">
+          <label class="field">
+            <span>{{ t('admin.texts.heading') }}</span>
+            <input type="text" dir="auto" :maxlength="TITLE_MAX" :value="block.text" @input="set({ text: valueOf($event) })" />
+          </label>
+          <p class="hint">{{ t('admin.texts.headingHint') }}</p>
+        </template>
         <label v-else class="field">
           <span>{{ t('admin.texts.words') }}</span>
           <textarea
@@ -58,7 +66,7 @@
         </label>
       </template>
 
-      <SegmentChoice :label="t('admin.texts.repeats')" :model-value="mode" :options="modes" @update:model-value="setMode" />
+      <SegmentChoice v-if="!block.section" :label="t('admin.texts.repeats')" :model-value="mode" :options="modes" @update:model-value="setMode" />
       <label v-if="mode === 'block'" class="field times-field">
         <span>{{ t('admin.texts.repeat') }}</span>
         <input type="number" inputmode="numeric" min="1" :max="REPEAT_MAX" :value="block.repeat" @change="set({ repeat: numberOf($event) })" />
@@ -75,7 +83,7 @@
 
       <p v-if="problem" class="error" role="alert">{{ t(`admin.texts.invalid.${problem}`) }}</p>
 
-      <details>
+      <details v-if="!block.section">
         <summary>{{ t('admin.texts.more') }}</summary>
         <div class="checks">
           <label v-if="block.passage" class="check">
@@ -160,6 +168,8 @@ const props = defineProps<{
   verses?: readonly RecitationVerse[]
   /** A reader's own, without what only the booklet needs. */
   personal?: boolean
+  /** May be a heading; the booklet's parts have an outline of their own. */
+  headings?: boolean
 }>()
 const emit = defineEmits<{
   toggle: []
@@ -172,7 +182,7 @@ const emit = defineEmits<{
 const { t, locale } = useI18n()
 const SURAS = QURAN_INDEX.suras
 const sample = computed(() => props.verses?.map(({ text }) => text).join(' ۞ ') ?? '')
-const shown = computed(() => (props.open ? '' : (props.block.text ?? sample.value)))
+const shown = computed(() => (props.open || props.block.section ? '' : (props.block.text ?? sample.value)))
 const last = computed(() => lastOf(props.block.passage?.surah ?? 1))
 const lastOf = (surah: number) => SURAS[surah - 1]!.ayahs
 const partial = computed(() => !!(props.block.passage?.firstWord ?? props.block.passage?.lastWord))
@@ -189,30 +199,44 @@ const rows = computed(() => {
 
 /** An undefined value takes the field away, as it is never kept. */
 function set(change: Partial<TextBlock>) {
-  const block = { ...props.block, ...change }
-  for (const key of Object.keys(change) as (keyof TextBlock)[]) if (block[key] === undefined) delete block[key]
+  put({ ...props.block, ...change })
+}
+function put(block: TextBlock) {
+  for (const key of Object.keys(block) as (keyof TextBlock)[]) if (block[key] === undefined) delete block[key]
   emit('update:block', block)
 }
 const valueOf = (event: Event) => (event.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value
 const isOn = (event: Event) => (event.target as HTMLInputElement).checked || undefined
 const numberOf = (event: Event) => Math.trunc(Number(valueOf(event)))
 
-// --- Quran or free text ---
+// --- Quran, free text or a heading ---
 
-const type = computed(() => (props.block.passage ? 'quran' : 'text'))
+type Type = 'quran' | 'text' | 'heading'
+const typeOf = ({ passage, section }: TextBlock): Type => (passage ? 'quran' : section ? 'heading' : 'text')
+const type = computed(() => typeOf(props.block))
 const types = computed(() => [
   { value: 'quran' as const, label: t('admin.texts.quran') },
   { value: 'text' as const, label: t('admin.texts.freeText') },
+  ...(props.headings ? [{ value: 'heading' as const, label: t('admin.texts.heading') }] : []),
 ])
-/** What the other type held, so that a look at it loses nothing. */
-let left: Partial<TextBlock> = {}
-function setType(to: 'quran' | 'text') {
-  const { text, passage, titled, basmalah, marks, repeats } = props.block
-  const back = left
-  left = { text, passage, titled, basmalah, marks, repeats }
-  const empty = { text: undefined, passage: undefined, titled: undefined, basmalah: undefined, marks: undefined, repeats: undefined }
-  const fresh = to === 'text' ? { text: '' } : { passage: { surah: 1, from: 1, to: lastOf(1) }, titled: true as const }
-  set({ ...empty, ...(to === 'text' ? back.text !== undefined : back.passage) ? back : fresh })
+/** What the other types held, so that a look at them loses nothing. */
+const held: Partial<Record<Type, TextBlock>> = {}
+/** What Quran and free text have in common. */
+let shared: Partial<TextBlock> = {}
+function setType(to: Type) {
+  const { block } = props
+  const { id, title, repeat, joined, note } = block
+  held[type.value] = block
+  if (type.value !== 'heading') shared = { title, repeat, joined, note }
+  const fresh: Record<Type, TextBlock> = {
+    quran: { id, passage: { surah: 1, from: 1, to: lastOf(1) }, titled: true },
+    text: { id, text: '' },
+    heading: { id, text: title ?? '', section: true },
+  }
+  const next: TextBlock = { ...(held[to] ?? fresh[to]), ...(to === 'heading' ? {} : shared) }
+  // Its repeated words came back, and a block has one or the other.
+  if (next.repeats) delete next.repeat
+  put(next)
 }
 
 function setText(text: string) {
@@ -326,6 +350,12 @@ const words = computed(() => {
 .name {
   font-size: var(--text-sm);
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* Stands out among the blocks it heads. */
+.section {
+  font-size: var(--text-lg);
+  font-weight: 800;
   overflow-wrap: anywhere;
 }
 .sample {

@@ -9,6 +9,7 @@ const content: TextContent = {
   title: { ms: 'Wirid pagi' },
   hidden: false,
   blocks: [
+    { id: 'h', text: 'Pagi', section: true },
     { id: 'a', title: 'Pembuka', passage: { surah: 1, from: 1, to: 7 }, titled: true },
     { id: 'b', text: 'سُبْحَانَ ٱللَّهِ\nMaha Suci Allah', repeats: [{ from: 1, to: 2, repeat: 33 }] },
   ],
@@ -40,7 +41,7 @@ describe('a recitation in a link', () => {
     const back = (await unpackRecitation(code, NOW))!
     expect(sameRecitation(back, content)).toBe(true)
     expect(back.blocks.map(({ id }) => id)).not.toContain('a')
-    expect(new Set(back.blocks.map(({ id }) => id)).size).toBe(2)
+    expect(new Set(back.blocks.map(({ id }) => id)).size).toBe(3)
   })
   it('stays short for ayahs, and takes the whole of Yasin', async () => {
     expect((await packRecitation({ ...content, blocks: content.blocks.slice(0, 1) })).length).toBeLessThan(160)

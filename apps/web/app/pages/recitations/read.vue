@@ -2,14 +2,16 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { QURAN_ATTRIBUTION } from '@wsb/data/quran'
+import RecitationOutline from '~/components/molecules/RecitationOutline.vue'
 import SaveNotice from '~/components/molecules/SaveNotice.vue'
 import ReaderPage from '~/components/organisms/ReaderPage.vue'
 import RecitationText from '~/components/organisms/RecitationText.vue'
 import { useOwnRecitations } from '~/composables/useOwnRecitations'
+import { useOutline } from '~/composables/useOutline'
 import { useReader } from '~/composables/useReader'
 import { useTextBlocks } from '~/composables/useTextBlocks'
 import { queryValue } from '~/utils/query'
-import { shareRecitation } from '~/utils/recitationShare'
+import { copyRecitation, shareRecitation } from '~/utils/recitationShare'
 
 // specs/recitations/spec.md — `/recitations/read?id=`: one of the reader's own, read like
 // Yasin and tahlil. The id is in the query, so analytics never has it.
@@ -29,12 +31,15 @@ watch([ready, item], () => {
   if (ready.value && !item.value) void navigateTo('/recitations', { replace: true })
 })
 watch(blocks, reader.findPlaces, { flush: 'post' })
+const { items: outline, current, jump } = useOutline(reader, () => blocks.value)
 
 const message = ref('')
 const failed = ref(false)
-async function share() {
+async function share(asText: boolean) {
   try {
-    const how = await shareRecitation(item.value!.content)
+    const { content } = item.value!
+    const hint = t('recitations.message')
+    const how = asText ? (await copyRecitation(content, hint), 'copied') : await shareRecitation(content, hint)
     failed.value = false
     message.value = how === 'copied' || how === 'saved' ? t(`recitations.${how}`) : ''
   } catch {
@@ -58,10 +63,17 @@ useSeoMeta({ title, robots: 'noindex' })
     @resize="reader.resize"
     @look="reader.setLook"
   >
+    <template v-if="outline.length" #outline>
+      <RecitationOutline :items="outline" :current="current" @jump="jump" />
+    </template>
     <div v-if="item" class="actions">
-      <button type="button" class="button" @click="share">
+      <button type="button" class="button" @click="share(false)">
         <Icon name="lucide:share-2" aria-hidden="true" />
         {{ t('recitations.share') }}
+      </button>
+      <button type="button" class="button" @click="share(true)">
+        <Icon name="lucide:copy" aria-hidden="true" />
+        {{ t('recitations.copyText') }}
       </button>
       <NuxtLink :to="`/recitations/edit?id=${id}`" class="button">
         <Icon name="lucide:pencil" aria-hidden="true" />
@@ -92,6 +104,9 @@ useSeoMeta({ title, robots: 'noindex' })
 
 <style scoped src="../../assets/css/form.css" />
 <style scoped>
+.actions {
+  gap: var(--space-3);
+}
 .button {
   text-decoration: none;
 }

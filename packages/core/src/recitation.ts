@@ -26,6 +26,8 @@ export interface RecitationBlock {
   /** What follows each ayah in place of its number: a star, or nothing. */
   marks?: 'star' | 'none'
   text?: string
+  /** Its text is the heading of what follows, and a place in the outline. */
+  section?: true
   /** Who this wording is for, where the booklet has one in place of another. */
   note?: 'man' | 'woman' | 'otherNeed'
   /** Carries on in the paragraph of the block before it, as the booklet prints it. */
@@ -87,7 +89,7 @@ export function paragraphs(blocks: readonly RecitationBlock[]): RecitationBlock[
   const all: RecitationBlock[][] = []
   for (const block of blocks) {
     const last = all.at(-1)
-    if (block.joined && last) last.push(block)
+    if (block.joined && last && !last[0]!.section) last.push(block)
     else all.push([block])
   }
   return all

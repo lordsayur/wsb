@@ -9,8 +9,17 @@ export const SHARED_PATH = '/recitations/shared'
 const LINK_MAX = 3500
 
 export const sharedLink = (origin: string, code: string) => `${origin}${SHARED_PATH}#${code}`
-/** The code in what someone was sent: a link, or a file with one in it. */
-export const codeIn = (text: string) => /#([\w-]+)/.exec(text)?.[1] ?? null
+/** The code in what someone was sent: a whole message, a link, a file, or the code alone. */
+export const codeIn = (text: string) =>
+  /\/recitations\/shared#([\w-]+)/.exec(text)?.[1] ?? /^\s*([\w-]{40,})\s*$/.exec(text)?.[1] ?? null
+
+/**
+ * To tap, and to copy: a link opens in the browser, which on an iPhone shares nothing with
+ * the installed app, so the message says how to paste it there.
+ */
+export const messageFor = (title: string, link: string, hint: string) => `${title}\n${link}\n\n${hint}`
+export const copyRecitation = async (content: TextContent, hint: string) =>
+  copyText(messageFor(content.title.ms ?? '', sharedLink(window.location.origin, await packRecitation(content)), hint))
 
 const fileName = (name: string) =>
   `${name.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 60) || 'wsb'}.txt`
@@ -18,11 +27,12 @@ const fileName = (name: string) =>
 export type Shared = 'shared' | 'copied' | 'saved' | 'closed'
 
 /** Through the phone's share sheet where there is one, else the clipboard or a download. */
-export async function shareRecitation(content: TextContent): Promise<Shared> {
+export async function shareRecitation(content: TextContent, hint: string): Promise<Shared> {
   const title = content.title.ms ?? ''
   const link = sharedLink(window.location.origin, await packRecitation(content))
-  const file = link.length > LINK_MAX ? new File([link], fileName(title), { type: 'text/plain' }) : null
-  const message: ShareData = file ? { files: [file] } : { title, url: link }
+  const text = messageFor(title, link, hint)
+  const file = link.length > LINK_MAX ? new File([text], fileName(title), { type: 'text/plain' }) : null
+  const message: ShareData = file ? { files: [file] } : { title, text }
   if (navigator.canShare?.(message)) {
     try {
       await navigator.share(message)
@@ -33,7 +43,7 @@ export async function shareRecitation(content: TextContent): Promise<Shared> {
     }
   }
   if (!file) {
-    await copyText(link)
+    await copyText(text)
     return 'copied'
   }
   const save = document.createElement('a')

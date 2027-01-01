@@ -522,7 +522,9 @@
       "more": "More options",
       "addBelow": "Add block below",
       "addBlock": "Add block",
-      "pickNumber": "To repeat a whole verse, tap its number."
+      "pickNumber": "To repeat a whole verse, tap its number.",
+      "heading": "Heading",
+      "headingHint": "It is listed at the top of the page, so readers can jump to it."
     },
     "menu": {
       "title": "Menu",
@@ -1607,15 +1609,22 @@
     "deleteConfirm": "Delete {name}? It cannot be brought back.",
     "onDevice": "Kept on this device only.",
     "share": "Share",
-    "copied": "Link copied.",
+    "copied": "Copied. Paste it in any chat.",
     "saved": "Saved as a file you can send. They open it from Recitations.",
     "shareFailed": "It could not be shared. Update your browser and try again.",
-    "openFile": "Open a shared file",
-    "wrongFile": "There is no recitation in this file.",
+    "openFile": "Or choose a file",
     "sharedTitle": "Shared recitation",
     "unchecked": "Someone shared this with you. We have not checked its text.",
     "keep": "Save to your recitations",
     "alreadyKept": "Open yours",
-    "wrongLink": "This link is not complete. Ask for it again."
+    "wrongLink": "This link is not complete. Ask for it again.",
+    "import": "Import",
+    "importLabel": "Paste what you were sent",
+    "importHint": "Copy the whole message and paste it here. The link alone also works.",
+    "add": "Open",
+    "wrongText": "There is no recitation in this text. Copy the whole message and try again.",
+    "copyText": "Copy as text",
+    "message": "To add it in the app: copy this whole message, then paste it under Recitations > Import.",
+    "inApp": "Using the installed app? Copy this, then paste it there under Recitations > Import."
   }
 }

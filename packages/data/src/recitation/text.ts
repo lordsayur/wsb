@@ -46,6 +46,11 @@ export interface TextBlock {
   id: string
   title?: string
   text?: string
+  /**
+   * The text is a heading that the outline lists. It is kept as text so that an app from
+   * before headings shows it as words instead of refusing the whole recitation.
+   */
+  section?: true
   passage?: Passage
   /** The passage has its surah and ayahs above it. */
   titled?: true
@@ -280,6 +285,15 @@ export function validateText(value: unknown, kind: TextKind, index: QuranIndex):
     }
     seen.add(id)
     const fail = (error: TextProblem) => ({ ok: false, error, block: id }) as const
+    if (raw.section === true) {
+      // The booklet's four parts are an outline already.
+      if (kind === 'part' || raw.passage !== undefined) return fail('shape')
+      const text = typeof raw.text === 'string' ? tidyText(raw.text).replace(/\n/g, ' ') : ''
+      if (!text) return fail('empty')
+      if (text.length > TITLE_MAX) return fail('titleLong')
+      blocks.push({ id, text, section: true })
+      continue
+    }
     const block: TextBlock = { id }
     if (raw.passage !== undefined) {
       if (raw.text !== undefined) return fail('shape')

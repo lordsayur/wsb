@@ -3,6 +3,13 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.12.0 — 2027-01-01
+
+- New: headings in your recitations. They are listed at the top of the page, so you can jump to any of them
+- Import a recitation by pasting the message you were sent. This also works in the installed app
+- Copy a recitation as text, to paste in any chat
+- For admins: doa can have headings too
+
 ## 4.11.0 — 2027-01-01
 
 - New: Recitations. Make your own from Quran verses and free text, in as many blocks as you like, each with its own title

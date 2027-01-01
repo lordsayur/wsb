@@ -4,12 +4,13 @@ import { useI18n } from 'vue-i18n'
 import PageShell from '~/components/atoms/PageShell.vue'
 import SyncStatus from '~/components/molecules/SyncStatus.vue'
 import PageHeader from '~/components/organisms/PageHeader.vue'
+import RecitationImport from '~/components/organisms/RecitationImport.vue'
 import RecitationList from '~/components/organisms/RecitationList.vue'
 import { useCloud } from '~/composables/useCloud'
 import { useOwnRecitations } from '~/composables/useOwnRecitations'
 import { useRecitationTexts } from '~/composables/useRecitationTexts'
 import { doaName } from '~/utils/recitation'
-import { SHARED_PATH, codeIn } from '~/utils/recitationShare'
+import { SHARED_PATH } from '~/utils/recitationShare'
 
 // specs/recitations/spec.md — `/recitations`: the reader's own, then the app's.
 const { t, locale } = useI18n()
@@ -25,17 +26,8 @@ const app = computed(() => [
   ...doa.value.map((item) => ({ to: `/doa/${item.id}`, name: doaName(item, locale.value, t) })),
 ])
 
-/** A long recitation is shared as a small file with its link in it. */
-const wrongFile = ref(false)
-async function openFile(event: Event) {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  const code = file.size < 2_000_000 ? codeIn(await file.text()) : null
-  wrongFile.value = !code
-  if (code) await navigateTo(`${SHARED_PATH}#${code}`)
-}
+const importing = ref(false)
+const openShared = (code: string) => navigateTo(`${SHARED_PATH}#${code}`)
 
 useSeoMeta({ title: () => t('recitations.title'), description: () => t('recitations.intro') })
 </script>
@@ -59,12 +51,11 @@ useSeoMeta({ title: () => t('recitations.title'), description: () => t('recitati
           <Icon name="lucide:plus" aria-hidden="true" />
           {{ t('recitations.new') }}
         </NuxtLink>
-        <label class="button pick">
-          <input type="file" class="visually-hidden" accept=".txt,text/plain" @change="openFile" />
-          {{ t('recitations.openFile') }}
-        </label>
+        <button type="button" class="button" :aria-expanded="importing" @click="importing = !importing">
+          {{ t('recitations.import') }}
+        </button>
       </div>
-      <p v-if="wrongFile" class="error" role="alert">{{ t('recitations.wrongFile') }}</p>
+      <RecitationImport v-if="importing" @open="openShared" />
       <p v-if="cloudReady && !status" class="hint">
         {{ t('recitations.onDevice') }}
         <NuxtLink to="/your-data">{{ t('cloud.title') }}</NuxtLink>
@@ -85,10 +76,6 @@ useSeoMeta({ title: () => t('recitations.title'), description: () => t('recitati
 }
 .button {
   text-decoration: none;
-}
-.pick:focus-within {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
 }
 .hint a {
   color: var(--accent-text);

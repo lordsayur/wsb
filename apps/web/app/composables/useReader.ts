@@ -83,6 +83,15 @@ export function useReader() {
     if (box) box.scrollTop += element.getBoundingClientRect().top - readingLine() - margin
   }
 
+  /** Which of these headings the reader is under, by its index; -1 before the first. */
+  function sectionNow(headings: readonly HTMLElement[]): number {
+    const box = scroller()
+    // The last ones may be too short to ever reach the top.
+    if (box && box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2) return headings.length - 1
+    const line = readingLine() + LINE
+    return headings.filter((heading) => heading.getBoundingClientRect().top <= line).length - 1
+  }
+
   /** The line being read stays where it is while everything above it grows. */
   async function resize(to: number) {
     const box = scroller()
@@ -126,8 +135,7 @@ export function useReader() {
     /** Once the text has moved, it must not change under the reader. */
     begun: () => (scroller()?.scrollTop ?? 0) > 0,
     placeNow,
-    /** With the slack that `placeNow` allows. */
-    readingLine: () => readingLine() + LINE,
+    sectionNow,
     scrollTo,
   }
 }

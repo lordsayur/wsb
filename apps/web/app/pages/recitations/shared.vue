@@ -4,11 +4,16 @@ import { useI18n } from 'vue-i18n'
 import { QURAN_ATTRIBUTION } from '@wsb/data/quran'
 import { sameRecitation, unpackRecitation } from '@wsb/data/recitation/own'
 import type { TextContent } from '@wsb/data/recitation/text'
+import RecitationOutline from '~/components/molecules/RecitationOutline.vue'
+import SaveNotice from '~/components/molecules/SaveNotice.vue'
 import ReaderPage from '~/components/organisms/ReaderPage.vue'
 import RecitationText from '~/components/organisms/RecitationText.vue'
 import { useOwnRecitations } from '~/composables/useOwnRecitations'
+import { useOutline } from '~/composables/useOutline'
 import { useReader } from '~/composables/useReader'
 import { useTextBlocks } from '~/composables/useTextBlocks'
+import { isStandaloneDisplay } from '~/utils/pwaInstall'
+import { copyRecitation } from '~/utils/recitationShare'
 
 // specs/recitations/spec.md (Sharing) — `/recitations/shared#…`: what someone sent, to read
 // and to keep. All of it is in the address, so the server has nothing to show.
@@ -24,11 +29,32 @@ async function open() {
   content.value = await unpackRecitation(route.hash.slice(1), Date.now())
   opened.value = true
 }
+/** What is kept in the browser is not in the installed app, on an iPhone at least. */
+const inBrowser = ref(false)
+onMounted(() => {
+  inBrowser.value = !isStandaloneDisplay(
+    (query) => window.matchMedia(query).matches,
+    (navigator as Navigator & { standalone?: boolean }).standalone,
+  )
+})
+const copied = ref('')
+const copyFailed = ref(false)
+async function copy() {
+  try {
+    await copyRecitation(content.value!, t('recitations.message'))
+    copyFailed.value = false
+    copied.value = t('recitations.copied')
+  } catch {
+    copyFailed.value = true
+    copied.value = t('recitations.shareFailed')
+  }
+}
 onMounted(() => watch(() => route.hash, open, { immediate: true }))
 
 const title = computed(() => content.value?.title.ms ?? t('recitations.sharedTitle'))
 const { blocks, state, load } = useTextBlocks(() => content.value)
 watch(blocks, reader.findPlaces, { flush: 'post' })
+const { items: outline, current, jump } = useOutline(reader, () => blocks.value)
 const quran = computed(() => content.value?.blocks.some(({ passage }) => passage))
 
 const kept = computed(() => content.value && all.value.find((item) => sameRecitation(item.content, content.value!)))
@@ -51,6 +77,9 @@ useSeoMeta({ title, robots: 'noindex' })
     @resize="reader.resize"
     @look="reader.setLook"
   >
+    <template v-if="outline.length" #outline>
+      <RecitationOutline :items="outline" :current="current" @jump="jump" />
+    </template>
     <p v-if="!opened" role="status">{{ t('state.loading') }}</p>
     <p v-else-if="!content" role="alert">{{ t('recitations.wrongLink') }}</p>
     <template v-else>
@@ -58,6 +87,13 @@ useSeoMeta({ title, robots: 'noindex' })
         <p class="hint">{{ t('recitations.unchecked') }}</p>
         <NuxtLink v-if="kept" :to="`/recitations/read?id=${kept.id}`" class="button">{{ t('recitations.alreadyKept') }}</NuxtLink>
         <button v-else type="button" class="button main" :disabled="!ready" @click="save">{{ t('recitations.keep') }}</button>
+        <template v-if="inBrowser && !kept">
+          <p class="hint">{{ t('recitations.inApp') }}</p>
+          <button type="button" class="button" @click="copy">
+            <Icon name="lucide:copy" aria-hidden="true" />
+            {{ t('recitations.copyText') }}
+          </button>
+        </template>
         <p v-if="saveFailed" class="error" role="alert">{{ t('data.error.save') }}</p>
       </div>
       <RecitationText
@@ -74,6 +110,7 @@ useSeoMeta({ title, robots: 'noindex' })
       <p v-else-if="state === 'ready'" role="alert">{{ t('recitations.wrongLink') }}</p>
       <p v-else role="status">{{ t('state.loading') }}</p>
     </template>
+    <SaveNotice :message="copied" :failed="copyFailed" @close="copied = ''" />
     <template #end><NuxtLink to="/recitations" class="button">{{ t('admin.texts.all') }}</NuxtLink></template>
     <template v-if="quran" #sources>
       {{ t('recitation.quran') }}:

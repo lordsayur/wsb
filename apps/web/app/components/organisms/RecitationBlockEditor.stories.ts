@@ -85,6 +85,22 @@ export const ToQuran: Story = {
     await expect(canvas.getByLabelText('Teks')).toHaveValue('Niat')
   },
 }
+/** Only its words are kept, and what the block was comes back. */
+export const ToHeading: Story = {
+  ...ToQuran,
+  args: { block: { id: 'a', title: 'Pagi', text: 'Niat', repeat: 3, joined: true }, headings: true },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('radio', { name: 'Tajuk utama' }))
+    await expect(args['onUpdate:block']).toHaveBeenLastCalledWith({ id: 'a', text: 'Pagi', section: true })
+    await expect(canvas.queryByRole('radio', { name: 'Tidak diulang' })).toBeNull()
+    await userEvent.type(canvas.getByRole('textbox'), ' ini')
+    await expect(args['onUpdate:block']).toHaveBeenLastCalledWith({ id: 'a', text: 'Pagi ini', section: true })
+    await userEvent.click(canvas.getByRole('radio', { name: 'Teks bebas' }))
+    await expect(args['onUpdate:block']).toHaveBeenLastCalledWith({ id: 'a', title: 'Pagi', text: 'Niat', repeat: 3, joined: true })
+  },
+}
+export const ClosedHeading: Story = { args: { block: { id: 'a', text: 'Doa pagi', section: true }, open: false, headings: true } }
 /** Ayahs are chosen by number; the only box to type in is the title. */
 export const Verses: Story = {
   args: {

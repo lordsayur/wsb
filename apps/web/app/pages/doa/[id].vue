@@ -2,8 +2,10 @@
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isTextId, kindOf } from '@wsb/data/recitation/text'
+import RecitationOutline from '~/components/molecules/RecitationOutline.vue'
 import ReaderPage from '~/components/organisms/ReaderPage.vue'
 import RecitationText from '~/components/organisms/RecitationText.vue'
+import { useOutline } from '~/composables/useOutline'
 import { useReader } from '~/composables/useReader'
 import { useRecitationTexts } from '~/composables/useRecitationTexts'
 import { doaName } from '~/utils/recitation'
@@ -28,6 +30,7 @@ watch([doa, settled], () => {
   if (settled.value && !doa.value) void toList()
 })
 watch(doa, reader.findPlaces, { flush: 'post' })
+const { items: outline, current, jump } = useOutline(reader, () => doa.value?.blocks)
 
 useSeoMeta({ title, description: () => t('doa.intro') })
 </script>
@@ -44,6 +47,9 @@ useSeoMeta({ title, description: () => t('doa.intro') })
     @resize="reader.resize"
     @look="reader.setLook"
   >
+    <template v-if="outline.length" #outline>
+      <RecitationOutline :items="outline" :current="current" @jump="jump" />
+    </template>
     <RecitationText
       v-if="doa"
       :blocks="doa.blocks"

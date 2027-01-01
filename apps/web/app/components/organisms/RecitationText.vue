@@ -1,50 +1,53 @@
 <template>
   <div class="recitation-text">
     <div v-for="group in paragraphs(blocks)" :key="group[0]!.id" class="paragraph">
-      <h3 v-if="nameOf(group[0]!)" dir="auto">{{ nameOf(group[0]!) }}</h3>
-      <p v-if="group[0]!.heading" class="which">{{ passageNote(group[0]!.heading, locale, t, !!group[0]!.title) }}</p>
-      <p v-if="group[0]!.note" class="for">{{ t(`recitation.${group[0]!.note}`) }}</p>
-      <div :class="{ repeated: isPassage(group), passage: isPassage(group) }" v-on="isPassage(group) ? taps(group[0]!) : {}">
-        <AyahText v-if="group[0]!.basmalah" class="ruled centred" :text="basmalah" />
-        <AyahText class="ruled" :class="{ centred: alone(group) }" :script="scriptOf(group)">
-          <template v-for="block in group" :key="block.id">
-            <!-- Each `data-place` is somewhere the reader can come back to. -->
-            <span
-              :class="{ repeated: block.repeat && !isPassage(group) }"
-              v-on="block.repeat && !isPassage(group) ? taps(block) : {}"
-            >
-              <template v-if="block.verses">
-                <template v-for="verse in block.verses" :key="verse.ayah">
-                  <span :data-place="`${block.id}:${verse.ayah}`">{{ verse.text }}</span
-                  ><span v-if="verse.ends && !block.marks" class="mark">&nbsp;﴿{{ arabic(verse.ayah) }}﴾</span
-                  >{{ block.marks === 'star' ? ' ۞ ' : ' ' }}
+      <h2 v-if="group[0]!.section" :data-section="group[0]!.id" tabindex="-1" dir="auto">{{ group[0]!.text }}</h2>
+      <template v-else>
+        <h3 v-if="nameOf(group[0]!)" dir="auto">{{ nameOf(group[0]!) }}</h3>
+        <p v-if="group[0]!.heading" class="which">{{ passageNote(group[0]!.heading, locale, t, !!group[0]!.title) }}</p>
+        <p v-if="group[0]!.note" class="for">{{ t(`recitation.${group[0]!.note}`) }}</p>
+        <div :class="{ repeated: isPassage(group), passage: isPassage(group) }" v-on="isPassage(group) ? taps(group[0]!) : {}">
+          <AyahText v-if="group[0]!.basmalah" class="ruled centred" :text="basmalah" />
+          <AyahText class="ruled" :class="{ centred: alone(group) }" :script="scriptOf(group)">
+            <template v-for="block in group" :key="block.id">
+              <!-- Each `data-place` is somewhere the reader can come back to. -->
+              <span
+                :class="{ repeated: block.repeat && !isPassage(group) }"
+                v-on="block.repeat && !isPassage(group) ? taps(block) : {}"
+              >
+                <template v-if="block.verses">
+                  <template v-for="verse in block.verses" :key="verse.ayah">
+                    <span :data-place="`${block.id}:${verse.ayah}`">{{ verse.text }}</span
+                    ><span v-if="verse.ends && !block.marks" class="mark">&nbsp;﴿{{ arabic(verse.ayah) }}﴾</span
+                    >{{ block.marks === 'star' ? ' ۞ ' : ' ' }}
+                  </template>
                 </template>
-              </template>
-              <span v-else :data-place="block.id"
-                ><template v-for="(line, i) in linesOf(block.text, scriptOf(group) === 'mixed')" :key="i"
-                  ><span :class="{ translation: line.other }">{{ line.text }}</span></template
+                <span v-else :data-place="block.id"
+                  ><template v-for="(line, i) in linesOf(block.text, scriptOf(group) === 'mixed')" :key="i"
+                    ><span :class="{ translation: line.other }">{{ line.text }}</span></template
+                  ></span
                 ></span
-              ></span
-            ><template v-if="block.repeat && !isPassage(group)"
-              >&nbsp;<InlineTasbih
-                :target="block.repeat!"
-                :count="countOf(block)"
-                @step="emit('step', block, $event)"
-                @reset="emit('reset', block)"
-            /></template>
-            {{ ' ' }}
-          </template>
-        </AyahText>
-      </div>
+              ><template v-if="block.repeat && !isPassage(group)"
+                >&nbsp;<InlineTasbih
+                  :target="block.repeat!"
+                  :count="countOf(block)"
+                  @step="emit('step', block, $event)"
+                  @reset="emit('reset', block)"
+              /></template>
+              {{ ' ' }}
+            </template>
+          </AyahText>
+        </div>
 
-      <p v-for="block in isPassage(group) ? group : []" :key="block.id" class="after">
-        <InlineTasbih
-          :target="block.repeat!"
-          :count="countOf(block)"
-          @step="emit('step', block, $event)"
-          @reset="emit('reset', block)"
-        />
-      </p>
+        <p v-for="block in isPassage(group) ? group : []" :key="block.id" class="after">
+          <InlineTasbih
+            :target="block.repeat!"
+            :count="countOf(block)"
+            @step="emit('step', block, $event)"
+            @reset="emit('reset', block)"
+          />
+        </p>
+      </template>
     </div>
   </div>
 </template>
@@ -137,6 +140,20 @@ function flash(element: HTMLElement) {
 .paragraph {
   display: flex;
   flex-direction: column;
+}
+h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+h2:focus {
+  outline: none;
+}
+.paragraph + .paragraph:has(> h2) {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--border);
 }
 h3,
 .for {

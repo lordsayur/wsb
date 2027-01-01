@@ -93,6 +93,20 @@ export const OwnRecitation: Story = {
     await expect(canvasElement.querySelector('.ayah-text.other')).toHaveAttribute('dir', 'auto')
   },
 }
+/** A heading stands by itself, also before a block that carries on a paragraph. */
+export const Headings: Story = {
+  args: {
+    blocks: toBlocks(
+      [{ id: 'h', text: 'Pagi', section: true }, { ...mine[1]!, joined: true }, { id: 'i', text: 'دعاء', section: true }, mine[2]!],
+      bundledAyah,
+    )!,
+  },
+  play: async ({ canvasElement }) => {
+    const headings = within(canvasElement).getAllByRole('heading', { level: 2 })
+    await expect(headings.map((item) => item.textContent)).toEqual(['Pagi', 'دعاء'])
+    await expect(canvasElement.querySelectorAll('.paragraph')).toHaveLength(4)
+  },
+}
 export const OnePhrasePerLine: Story = { args: { blocks: DOA[0]!.blocks } }
 export const SomeoneElsesNeed: Story = {
   args: { blocks: DOA[6]!.blocks },
