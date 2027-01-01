@@ -151,7 +151,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Every page outside the home deck (`/about`, `/changelog`, `/download`,
   `/important-dates`, `/missed-fasts`, `/my-zikir`, `/help`, `/your-data`,
   `/privacy`, `/notifications`, `/feedback`, `/tasbih`,
-  `/quran-verse-challenge`, `/yasin-tahlil`, `/doa`, `/prayer-times` and `/prayer-times/graph`) shares
+  `/quran-verse-challenge`, `/yasin-tahlil`, `/doa`, `/recitations`, `/prayer-times` and `/prayer-times/graph`) shares
   one header organism. Its top nav row holds a menu button and the basmalah;
   below it come the page title, an optional intro, and an optional row of tabs.
   The menu is the same everywhere and offers **Settings** (theme, palette, time
@@ -159,7 +159,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   **Privacy**. Settings therefore live on every page, not only in the deck's
   footer. Home opens `/`, the summary, with the reader's saved district. The header is flat and solid — the page colour with a single bottom rule, no
   card, no pill and no blur — and sticks to the top of the page, with no gap
-  above it. On `/yasin-tahlil` and `/doa/<id>` only its nav row and tabs stick; the
+  above it. On `/yasin-tahlil`, `/doa/<id>` and a recitation being read only its nav row and tabs stick; the
   title is part of the text.
 - The deck's top bar carries the basmalah, centred, and the page dots under it,
   with no back link (the deck is home) and no rule. It is drawn once, above the
@@ -691,7 +691,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
   **Special days**, **Missed fasts**, **Mosques**, **Notifications**, **Tasbih**, **Yasin and
-  tahlil**, **Selected doa**, **Quran verse challenge**, **Other platforms**, **Your data**, **Help** and
+  tahlil**, **Selected doa**, **Recitations**, **Quran verse challenge**, **Other platforms**, **Your data**, **Help** and
   **About**; it closes on Escape, on a tap outside it, or after choosing an
   action. Below 40rem (a phone) the menu, in the footer and in the page header
   alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
@@ -814,7 +814,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 ### Admin menu
 
 - `/admin/menu` has a switch for each mini app: prayer times, special days, missed fasts,
-  mosques, moon sighting, eclipses, tasbih, Yasin and tahlil, selected doa and the Quran verse challenge. A switch saves
+  mosques, moon sighting, eclipses, tasbih, Yasin and tahlil, selected doa, recitations and the Quran verse challenge. A switch saves
   at once; when that fails it goes back and says so. Admins only.
 - A hidden mini app is in neither menu, its guides are not on `/help`, and news of it is not
   told, nor counted as seen, until it is back. Its pages still open by address, and links
@@ -1653,4 +1653,5 @@ None published. Consumes core and the Data port.
 - 2027-01-01 — add `/yasin-tahlil` and `/doa`; Home's news of missed fasts makes room for it.
 - 2027-01-01 — add `/moon-sighting` and a moon page on Home; Home's news of syncing makes
   room for it.
+- 2027-01-01 — add `/recitations`.
 - 2027-01-01 — add `/eclipses`; Home's news of mosques makes room for it.

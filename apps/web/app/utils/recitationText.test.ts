@@ -77,10 +77,10 @@ describe('recitation text', () => {
   })
 
   it('joins only what the booklet prints as one paragraph', () => {
-    const joined = RECITATION.flatMap(({ blocks }) => blocks.filter((block) => block.joined).map(({ id }) => id))
+    const joined = RECITATION.flatMap(({ blocks }) => blocks.filter((block) => block.joined).map(({ id }) => id.split('.')[0]!))
     expect(joined).toEqual([
-      ...['doaYasin-3', 'doaYasin-4', 'doaYasin-5', 'doaYasin-6'],
-      ...['tahlil-17', 'tahlil-18', 'doaTahlil-8', 'doaTahlil-9', 'doaTahlil-11'],
+      ...['doaYasin-2', 'doaYasin-2', 'doaYasin-2', 'doaYasin-2'],
+      ...['tahlil-16', 'tahlil-16', 'doaTahlil-7', 'doaTahlil-7', 'doaTahlil-11'],
     ])
   })
 })

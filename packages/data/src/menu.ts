@@ -10,6 +10,7 @@ export const MINI_APP_IDS = [
   'tasbih',
   'recitation',
   'doa',
+  'recitations',
   'ayat',
 ] as const
 export type MiniAppId = (typeof MINI_APP_IDS)[number]

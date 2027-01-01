@@ -63,6 +63,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-3);
   min-block-size: 2.75rem;
   padding: 0 var(--space-5);
   border: 1px solid var(--border);
@@ -89,8 +90,9 @@
 /* The Save of a long form stays in reach. */
 .actions.stay {
   position: sticky;
-  /* The admin shell pads its scroller by as much; this reaches the screen's edge. */
-  bottom: -3rem;
+  /* The admin shell pads its scroller by as much; this reaches the screen's edge. Another
+     shell sets its own. */
+  bottom: var(--stay, -3rem);
   z-index: 1;
   padding-block: var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
   border-block-start: 1px solid var(--border);

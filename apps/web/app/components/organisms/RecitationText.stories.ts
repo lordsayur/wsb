@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import { expect, fireEvent, fn, userEvent, within } from '@storybook/test'
-import { RECITATION } from '@wsb/data/recitation'
+import { RECITATION, bundledAyah } from '@wsb/data/recitation'
 import { DOA } from '@wsb/data/recitation/doa'
+import { toBlocks, type TextBlock } from '@wsb/data/recitation/text'
 import RecitationText from './RecitationText.vue'
 import { PAPER_IDS, paperStyle, type PaperChoice } from '~/utils/paper'
 
@@ -42,12 +43,12 @@ export const Passage: Story = {
 }
 const textsOf = (canvasElement: HTMLElement) => canvasElement.querySelectorAll<HTMLElement>('.repeated')
 export const TapTheWords: Story = {
-  args: { counts: { 'doaYasin-5': 3 } },
+  args: { counts: { 'doaYasin-2.205': 3 } },
   play: async ({ canvasElement, args }) => {
     const [first, full] = textsOf(canvasElement)
     await userEvent.click(first!)
     await expect(args.onStep).toHaveBeenCalledTimes(1)
-    await expect(args.onStep).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'doaYasin-3' }), 1)
+    await expect(args.onStep).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'doaYasin-2.133' }), 1)
     // At its target, and words that do not repeat.
     await userEvent.click(full!)
     await userEvent.click(canvasElement.querySelector('[data-place="doaYasin-1"]')!)
@@ -68,6 +69,28 @@ export const TapThePassage: Story = {
   play: async ({ canvasElement, args }) => {
     for (const line of canvasElement.querySelectorAll('.passage .ayah-text')) await userEvent.click(line)
     await expect(args.onStep).toHaveBeenCalledTimes(2)
+  },
+}
+// specs/recitations/spec.md — what a reader put together.
+const mine: TextBlock[] = [
+  { id: 'a', title: 'Pembuka', passage: { surah: 112, from: 1, to: 4 }, titled: true, basmalah: true, repeats: [{ from: 5, to: 6, repeat: 3 }] },
+  { id: 'b', title: 'Niat', text: 'Sengaja aku membaca wirid ini kerana Allah Taala.', repeat: 3 },
+  { id: 'c', text: 'سُبْحَانَ ٱللَّهِ\nٱلْحَمْدُ لِلَّهِ\nMaha Suci Allah', repeats: [{ from: 3, to: 4, repeat: 33 }] },
+]
+export const OwnRecitation: Story = {
+  args: { blocks: toBlocks(mine, bundledAyah)! },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByRole('heading', { name: 'Pembuka' })).toBeVisible()
+    await expect(canvas.getByText('Surah Al-Ikhlas · ayat 1–4')).toBeVisible()
+    // Inside the surah the counter stands after its words; a titled block has it below.
+    const [verse, , line] = textsOf(canvasElement)
+    await expect(canvasElement.querySelectorAll('.after')).toHaveLength(1)
+    await userEvent.click(verse!)
+    await expect(args.onStep).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'a.5', repeat: 3 }), 1)
+    await userEvent.click(line!.querySelector('[data-place]')!)
+    await expect(args.onStep).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'c.3', repeat: 33 }), 1)
+    await expect(canvasElement.querySelector('.ayah-text.other')).toHaveAttribute('dir', 'auto')
   },
 }
 export const OnePhrasePerLine: Story = { args: { blocks: DOA[0]!.blocks } }
@@ -91,5 +114,5 @@ export const Papers: Story = {
     }),
     template: '<div v-for="(style, i) in styles" :key="i" :style="style"><RecitationText v-bind="args" /></div>',
   }),
-  args: { blocks: doaYasin.slice(2, 3), counts: { 'doaYasin-3': 2 } },
+  args: { blocks: doaYasin.slice(2, 3), counts: { 'doaYasin-2.133': 2 } },
 }

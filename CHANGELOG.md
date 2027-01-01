@@ -3,6 +3,14 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.11.0 — 2027-01-01
+
+- New: Recitations. Make your own from Quran verses and free text, in as many blocks as you like, each with its own title
+- Repeat a whole block or only some of its words, with a counter for each
+- Share a recitation with a link. Yours stay on your device, and in your own cloud if you connect it
+- Yasin and tahlil now show which verses each surah passage has
+- For admins: every text uses the same new block editor
+
 ## 4.10.0 — 2027-01-01
 
 - New: Moon sighting. See where the new crescent will stand over Brunei, whether it can be seen, and when any Islamic month may start

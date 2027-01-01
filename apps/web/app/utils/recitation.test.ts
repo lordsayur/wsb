@@ -13,8 +13,8 @@ describe('recitation places', () => {
   })
   it('finds an ayah and a text again, and nothing that is gone', () => {
     expect(findPlace(RECITATION, 'yasin-4:45')).toEqual({ part: 'yasin', verse: { surah: 36, ayah: 45 } })
-    expect(findPlace(RECITATION, 'doaYasin-3')).toEqual({ part: 'doaYasin' })
-    for (const gone of ['', 'yasin-4', 'yasin-4:99', 'doaYasin-3:1', 'x-1'])
+    expect(findPlace(RECITATION, 'doaYasin-2.133')).toEqual({ part: 'doaYasin' })
+    for (const gone of ['', 'yasin-4', 'yasin-4:99', 'doaYasin-3', 'doaYasin-2:1', 'x-1'])
       expect(findPlace(RECITATION, gone)).toBeNull()
   })
 })

@@ -6,8 +6,12 @@
     </div>
 
     <template v-else>
+      <label v-if="personal" class="field">
+        <span>{{ t('recitations.name') }}</span>
+        <input v-model="text.title.ms" type="text" dir="auto" :maxlength="TITLE_MAX" />
+      </label>
       <!-- The booklet's names are seldom what is changed, so the text comes first. -->
-      <details v-if="kind !== 'part'" :open="kind === 'own' || content.hidden">
+      <details v-else-if="kind !== 'part'" :open="kind === 'own' || content.hidden">
         <summary>{{ t('admin.texts.names') }}</summary>
         <div class="names">
           <p class="hint">{{ t(kind === 'own' ? 'admin.texts.nameHint' : 'admin.texts.bookletNameHint') }}</p>
@@ -42,17 +46,20 @@
             :total="text.blocks.length"
             :open="open === block.id"
             :problem="problem?.block === block.id ? problem.error : undefined"
-            :sample="sampleOf(block)"
+            :verses="versesIn(block)"
+            :personal="personal"
             @toggle="open = open === block.id ? '' : block.id"
             @update:block="text.blocks[index] = $event"
             @move="move(index, $event)"
             @remove="remove(index)"
-            @add="add(index + 1, $event)"
+            @add="add(index + 1)"
           />
         </ol>
         <div class="actions">
-          <button type="button" class="button" @click="add(text.blocks.length, 'text')">{{ t('admin.texts.addWords') }}</button>
-          <button type="button" class="button" @click="add(text.blocks.length, 'passage')">{{ t('admin.texts.addVerses') }}</button>
+          <button type="button" class="button" @click="add(text.blocks.length)">
+            <Icon name="lucide:plus" aria-hidden="true" />
+            {{ t('admin.texts.addBlock') }}
+          </button>
         </div>
       </section>
 
@@ -64,20 +71,20 @@
           {{ t('admin.texts.discard') }}
         </button>
         <button v-if="removable" type="button" class="button danger" :disabled="busy" @click="emit('remove')">
-          {{ t('admin.texts.delete') }}
+          {{ t(personal ? 'recitations.delete' : 'admin.texts.delete') }}
         </button>
       </div>
     </template>
 
-    <p v-if="problem && !problem.block" class="error" role="alert">{{ t(`admin.texts.invalid.${problem.error}`) }}</p>
+    <p v-if="problem && !problem.block" class="error" role="alert">{{ t(personal && problem.error === 'title' ? 'recitations.nameNeeded' : `admin.texts.invalid.${problem.error}`) }}</p>
     <div class="actions stay">
       <button type="button" class="button" :aria-pressed="previewing" @click="togglePreview">
         {{ t(previewing ? 'admin.texts.edit' : 'admin.texts.preview') }}
       </button>
-      <button type="button" class="button" :disabled="busy || !dirty" @click="send('save')">
-        {{ t('admin.texts.save') }}
+      <button type="button" class="button" :class="{ main: personal }" :disabled="busy || !dirty" @click="send('save')">
+        {{ t(personal ? 'recitations.save' : 'admin.texts.save') }}
       </button>
-      <button type="button" class="button main" :disabled="busy || (!dirty && !hasDraft)" @click="send('publish')">
+      <button v-if="!personal" type="button" class="button main" :disabled="busy || (!dirty && !hasDraft)" @click="send('publish')">
         {{ t(saving ? 'admin.mosques.saving' : 'admin.texts.publish') }}
       </button>
     </div>
@@ -85,12 +92,14 @@
 </template>
 
 <script setup lang="ts">
-// specs/yasin-tahlil/spec.md (Editing) — organism: one text as a list of pieces, to change,
-// look at as a reader will, keep as a draft and publish.
+// specs/recitations/spec.md (Blocks) — organism: one recitation as a list of blocks, to
+// change and to look at as it will be read. An admin keeps a draft and publishes it
+// (specs/yasin-tahlil/spec.md, Editing); a reader simply saves.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { QURAN_INDEX } from '@wsb/data/quran/index'
 import { bundledAyah } from '@wsb/data/recitation'
+import { newBlockId } from '@wsb/data/recitation/own'
 import {
   TEXT_LOCALES,
   TITLE_MAX,
@@ -116,6 +125,8 @@ const props = defineProps<{
   /** An admin's own doa that is already kept. */
   removable?: boolean
   busy?: boolean
+  /** A reader's own: one name, and no draft. */
+  personal?: boolean
   /** The ayahs that the bundle lacks, by `"surah:ayah"`. */
   loadAyahs: (blocks: readonly TextBlock[]) => Promise<Record<string, string>>
 }>()
@@ -157,14 +168,11 @@ async function show(id: string) {
   await nextTick()
   const piece = list.value?.querySelector<HTMLElement>(`[data-piece="${id}"]`)
   piece?.scrollIntoView({ block: 'nearest' })
-  piece?.querySelector<HTMLElement>('textarea, select')?.focus({ preventScroll: true })
+  piece?.querySelector<HTMLElement>('textarea, select, .form input')?.focus({ preventScroll: true })
 }
-function add(at: number, kind: 'text' | 'passage') {
-  // Counts of every text are kept together, so an id is not used twice anywhere.
-  const id = `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
-  const piece: TextBlock =
-    kind === 'text' ? { id, text: '' } : { id, passage: { surah: 1, from: 1, to: 7 }, titled: true }
-  text.value.blocks.splice(at, 0, piece)
+function add(at: number) {
+  const id = newBlockId(Date.now())
+  text.value.blocks.splice(at, 0, { id, passage: { surah: 1, from: 1, to: 7 }, titled: true })
   void show(id)
 }
 function move(index: number, by: 1 | -1) {
@@ -204,10 +212,8 @@ watch(
   },
   { immediate: true },
 )
-const sampleOf = (block: TextBlock) =>
-  block.passage
-    ? toBlocks([block], lookup)?.[0]?.verses?.map((verse) => verse.text).join(' ۞ ')
-    : undefined
+const versesIn = (block: TextBlock) =>
+  block.passage && toBlocks([{ id: block.id, passage: block.passage }], lookup)?.[0]?.verses
 
 // --- As a reader will see it, and out it goes ---
 

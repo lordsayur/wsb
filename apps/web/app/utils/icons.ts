@@ -38,6 +38,7 @@ export const ICONS = [
   'lucide:message-square',
   'lucide:minimize-2',
   'lucide:minus',
+  'lucide:notebook-text',
   'lucide:pause',
   'lucide:pencil',
   'lucide:play',

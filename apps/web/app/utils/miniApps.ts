@@ -23,6 +23,7 @@ export const MINI_APPS: readonly MiniApp[] = [
   { id: 'tasbih', path: '/tasbih', icon: 'lucide:circle-dot-dashed', name: 'action.tasbih', group: 'worship', also: '/my-zikir' },
   { id: 'recitation', path: '/yasin-tahlil', icon: 'lucide:scroll-text', name: 'action.recitation', group: 'worship' },
   { id: 'doa', path: '/doa', icon: 'lucide:book-heart', name: 'doa.title', group: 'worship' },
+  { id: 'recitations', path: '/recitations', icon: 'lucide:notebook-text', name: 'recitations.title', group: 'worship' },
   { id: 'ayat', path: '/quran-verse-challenge', icon: 'lucide:book-open', name: 'action.ayat', group: 'worship' },
 ]
 

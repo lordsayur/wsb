@@ -47,7 +47,8 @@ and count each repetition without leaving the text.
 - The paper colours the whole page with its header and menus, and no other page. Size and
   paper are kept in a cookie (`wsb.reading`), so the first paint has them.
 - A faint rule runs under every line of Arabic text and follows its size.
-- A text that the booklet prints as one paragraph is one paragraph, repetitions included.
+- A text that the booklet prints as one paragraph is one paragraph, repetitions included, and
+  one block in the editor unless it goes from free text to ayahs.
 - The place is remembered. The next visit opens at the top and offers to continue from
   it; nothing scrolls unless asked.
 - The booklet's text is part of the page's own bundle, so it is there at once and offline.
@@ -78,9 +79,9 @@ and count each repetition without leaving the text.
 - `/admin/recitations` lists the four parts, the twelve doa and the doa admins added, each
   with how it stands: as in the booklet, edited, hidden, or with a draft. Admins only; a
   mosque editor is refused.
-- A text is a list of blocks. An admin may change a block's Arabic text, its count, its label
-  and whether it goes on in the paragraph above; add, move and delete blocks; and name or
-  hide a doa. The four parts are always shown.
+- A text is a list of blocks, changed in the editor that readers have for their own; see
+  [Blocks](../recitations/spec.md#blocks). Admins also set a block's label and what follows an
+  ayah, and name or hide a doa. The four parts are always shown.
 - An ayah is chosen by surah and number. What is stored is the reference, never its words;
   the function refuses a block that has both.
 - What the booklet quotes in the corpus' own spelling is such a reference (Doa Yasin:
@@ -91,7 +92,7 @@ and count each repetition without leaving the text.
   text** fills the editor with the original, to be saved and published like any change.
 - A change made from an older version than the one stored is refused, so one admin never
   overwrites another unseen.
-- Text is Arabic script only, up to 12,000 letters to a block and 300 blocks to a text; a
+- The booklet's texts are Arabic script only; an admin's own doa takes any writing. Up to 12,000 letters to a block and 300 blocks to a text; a
   count is 1 to 1000. Invisible characters and doubled spaces are taken out.
 - A reader gets the bundle's text first, then the device's copy of what is published, then a
   refresh. Once the page has been scrolled a refresh waits for the next visit, so the text
@@ -142,4 +143,5 @@ and count each repetition without leaving the text.
 - 2027-01-01 — initial spec.
 - 2027-01-01 — add Editing: every text can be changed from `/admin/recitations`.
 - 2027-01-01 — a tap on the repeated words counts, and repeated passages are tinted too.
+- 2027-01-01 — a surah's ayahs stand under its name; the editor is shared with readers.
 - 2027-01-01 — reset all counts from the header; the paper follows Home until one is picked.

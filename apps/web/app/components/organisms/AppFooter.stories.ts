@@ -3,7 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from '@storybook/test'
 import AppFooter from './AppFooter.vue'
 import { MINI_APPS } from '~/utils/miniApps'
 
-const NAMES = ['Waktu sembahyang', 'Hari istimewa', 'Qadha puasa', 'Masjid', 'Anak bulan', 'Gerhana', 'Tasbih', 'Yasin dan tahlil', 'Doa pilihan', 'Cabaran Ayat Al-Quran']
+const NAMES = ['Waktu sembahyang', 'Hari istimewa', 'Qadha puasa', 'Masjid', 'Anak bulan', 'Gerhana', 'Tasbih', 'Yasin dan tahlil', 'Doa pilihan', 'Bacaan', 'Cabaran Ayat Al-Quran']
 
 // specs/web/spec.md — organism: district + menu controls.
 const meta: Meta<typeof AppFooter> = {

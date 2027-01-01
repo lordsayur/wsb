@@ -16,6 +16,7 @@ import {
   type PersonalData,
   type ZikirBook,
 } from '@wsb/core'
+import { recitationData, type OwnRecitation } from '@wsb/data/recitation/own'
 
 export interface PersonalStore<T> {
   data: PersonalData<T>
@@ -64,11 +65,20 @@ export const favouriteStore: PersonalStore<string[]> = {
   legacy: { keys: [], read: () => [] },
 }
 
+export const recitationStore: PersonalStore<OwnRecitation[]> = {
+  data: recitationData,
+  icon: 'lucide:notebook-text',
+  name: 'recitations.title',
+  detail: (all) => ({ key: 'data.recitations', numbers: { count: all.length } }),
+  legacy: { keys: [], read: () => [] },
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const PERSONAL_STORES: readonly PersonalStore<any>[] = [
   fastingStore,
   tasbihStore,
   favouriteStore,
+  recitationStore,
 ]
 
 export const storageKey = (id: string) => `wsb.data.${id}`

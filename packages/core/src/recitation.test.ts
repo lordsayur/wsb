@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { paragraphs, repeatDone, stepRepeat } from './recitation.ts'
+import { addRepeat, moveRepeats, paragraphs, repeatDone, stepRepeat } from './recitation.ts'
 
 // specs/yasin-tahlil/spec.md — counting a repetition.
 describe('stepRepeat', () => {
@@ -17,6 +17,29 @@ describe('stepRepeat', () => {
   it('mends a count that makes no sense', () => {
     expect(stepRepeat(3, Number.NaN, 1)).toBe(0)
     expect(stepRepeat(3, 900, -1)).toBe(3)
+  })
+})
+
+// specs/recitations/spec.md — repeating some of the words.
+describe('repeated words', () => {
+  const at = (from: number, to: number, repeat = 3) => ({ from, to, repeat })
+  it('stay in order, and a new one takes the place of what it overlaps', () => {
+    expect(addRepeat([at(5, 6)], at(1, 2))).toEqual([at(1, 2), at(5, 6)])
+    expect(addRepeat([at(1, 2), at(4, 6)], at(2, 4, 7))).toEqual([at(2, 4, 7)])
+  })
+  it('stay on their words while the text around them changes', () => {
+    const move = (before: string, after: string, ...all: ReturnType<typeof at>[]) =>
+      moveRepeats(all, before.split(' '), after.split(' '))
+    // c d is what repeats.
+    expect(move('a b c d e', 'a b c d e f', at(3, 4))).toEqual([at(3, 4)])
+    expect(move('a b c d e', 'x a b c d e', at(3, 4))).toEqual([at(4, 5)])
+    expect(move('a b c d e', 'b c d e', at(3, 4))).toEqual([at(2, 3)])
+    expect(move('a b c d e', 'a b c x d e', at(3, 4))).toEqual([at(3, 5)])
+    expect(move('a b c d e', 'a b cc d e', at(3, 4))).toEqual([at(3, 4)])
+    expect(move('a b c d e', 'a b c e', at(3, 4))).toEqual([at(3, 3)])
+    expect(move('a b c d e', 'a b e', at(3, 4))).toEqual([])
+    expect(move('a b c d e', 'a b x e', at(4, 4))).toEqual([at(3, 3)])
+    expect(move('a b c d e', 'z', at(1, 1), at(3, 4))).toEqual([at(1, 1)])
   })
 })
 

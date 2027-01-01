@@ -10,7 +10,10 @@ export { RECITATION_ATTRIBUTION } from './source.js'
 /** The ayahs the booklet has, which is all that the bundle carries. */
 export const bundledAyah: AyahLookup = (surah, ayah) => RECITATION_VERSES[`${surah}:${ayah}`]
 
-type Draft = Omit<TextBlock, 'id'>
+type Draft = Omit<TextBlock, 'id'> & {
+  /** How many numbers it takes up, so that the blocks after it keep the ids they had. */
+  takes?: number
+}
 
 const ayahs = (surah: number, from: number, to = from, words: Partial<Passage> = {}): Draft => ({
   passage: { surah, from, to, ...words },
@@ -26,15 +29,36 @@ const surah = (n: number, ayahCount: number, repeat?: number): Draft =>
   passage(n, 1, ayahCount, { basmalah: true, ...(repeat ? { repeat } : {}) })
 const fatihah = () => passage(1, 1, 7)
 const text = (value: string, more: Draft = {}): Draft => ({ text: value, ...more })
+const countWords = (value: string) => value.split(/\s+/).length
+/** One paragraph in which some sentences are repeated: each with its count, or alone. */
+function paragraph(...sentences: (string | [string, number])[]): Draft {
+  let words = 0
+  const repeats = sentences.flatMap((sentence) => {
+    const from = words + 1
+    words += countWords(typeof sentence === 'string' ? sentence : sentence[0])
+    return typeof sentence === 'string' ? [] : [{ from, to: words, repeat: sentence[1] }]
+  })
+  const whole = sentences.map((sentence) => (typeof sentence === 'string' ? sentence : sentence[0])).join(' ')
+  return { text: whole, repeats, takes: sentences.length }
+}
+/** The words before the last ayah of Al-Baqarah, when it is read from 284. */
+const BEFORE_286 = countWords(bundledAyah(2, 284)!) + countWords(bundledAyah(2, 285)!)
 
 interface BookletText {
   id: RecitationPartId
   blocks: TextBlock[]
 }
-const part = (id: RecitationPartId, drafts: readonly Draft[]): BookletText => ({
-  id,
-  blocks: drafts.map((draft, index) => ({ id: `${id}-${index + 1}`, ...draft })),
-})
+const part = (id: RecitationPartId, drafts: readonly Draft[]): BookletText => {
+  let next = 1
+  return {
+    id,
+    blocks: drafts.map(({ takes = 1, ...draft }) => {
+      const block = { id: `${id}-${next}`, ...draft }
+      next += takes
+      return block
+    }),
+  }
+}
 
 const TAHLIL_TAKBIR = 'لَآ إِلَٰهَ إِلَّا ٱللَّهُ وَٱللَّهُ أَكْبَرُ وَلِلَّهِ ٱلْحَمْدُ'
 const SELAWAT_AFDHAL = (name: string) =>
@@ -70,21 +94,12 @@ export const RECITATION_TEXTS: readonly BookletText[] = [
       { basmalah: true },
     ),
     // 21-22
-    text(
+    paragraph(
       'ٱللَّهُمَّ بِحَقِّ يسٓ وَٱلْقُرْءَانِ ٱلْحَكِيمِ وَبِمَنِ ٱخْتَرْتَهُ لِلرِّسَالَةِ وَٱلنُّبُوَّةِ وَٱلْوِلَايَةِ وَٱلْهِدَايَةِ إِلَىٰ صِرَٰطٍ مُّسْتَقِيمٍ وَبِجَمِيعِ مَا جَآءَ بِهِ مِنْكَ جِبْرِيلُ، تَنزِيلَ ٱلْعَزِيزِ ٱلرَّحِيمِ وَبِخَوَآصِّ ٱلْحُرُوفِ وَٱلْأَسْمَآءِ ٱلتَّآمَّاتِ ۞ وَبِمَآ أَظْهَرْتَ فِي ٱلْوُجُودِ لِكُلِّ مَوْجُودٍ مِّنَ ٱلْآيَاتِ ٱلْبَيِّنَاتِ وَبِخَفِيِّ لُطْفِكَ ٱلْمُفَرِّجِ عَنْ كُلِّ مَهْمُومٍ وَّمَحْزُونٍ ٱلْمُنَفِّسِ عَنْ كُلِّ مَظْلُومٍ وَّمَدْيُونٍ ٱلْمُخَلِّصِ لِكُلِّ مَسْجُونٍ، يَّا مُجْرِيَ ٱلْبِحَارِ وَٱلْعُيُونِ يَا مَنْ جَعَلَ خَزَآئِنَهُ بَيْنَ ٱلْكَافِ وَٱلنُّونِ وَعَلِمَ بِمَا كَانَ قَبْلَ أَن يَّكُونَ نَسْأَلُكَ ٱللَّهُمَّ أَنْ تَسْلُكَ بِنَا جَآدَّةَ رِضَاكَ وَأَنْ تَجْعَلَنَآ أَهْلًا وَّمَحَلًّا لِّسَعَادَتِكَ وَغِنَاكَ ۞ وَأَن تُيَسِّرَ لَنَا جَمِيعَ ٱلْمُرَادَاتِ وَٱلْمَطَالِبِ وَأَن تَجْعَلَنَا بَيْنَ عِبَادِكَ فِي كُلِّ حَالٍ ٱلظَّافِرَ ٱلْغَالِبَ وَأَنْ لَّا تُحْوِجَنَآ إِلَىٰٓ أَحَدٍ مِّنْ خَلْقِكَ فِيٓ أَمْرِ رِزْقِنَا وَأَنْ تَرْبُطَ أَلْسِنَةَ ٱلْمُتَفَوِّهِينَ بِٱلْمَكْرُوهِ فِي حَقِّنَا وَأَنْ تُقْرِنَ حَرَكَاتِنَا بِٱلتَّوْفِيقِ وَأَنْ تَجْعَلَ رِضَاكَ عَنَّا خَيْرَ مُصَاحِبٍ لَّنَا وَرَفِيقٍ وَأَنْ تُتْحِفَنَا بِٱلْجَلَالَةِ وَٱلْمَهَابَةِ ۞',
-    ),
-    // 23
-    text('ٱسْتَجِبِ ٱللَّهُمَّ دُعَآءَنَا', { repeat: 3, joined: true }),
-    // 23-24
-    text(
+      ['ٱسْتَجِبِ ٱللَّهُمَّ دُعَآءَنَا', 3],
       'وَحَقِّقْ فِيكَ رَجَآءَنَا وَأَدْخِلْنَا فِي حِرْزِ لُطْفِكَ ٱلْمَصُونِ بِسِرِّ قَوْلِكَ ٱلْحَقِّ إِنَّمَآ أَمْرُهُۥٓ إِذَآ أَرَادَ شَيْـًٔا أَن يَّقُولَ لَهُۥ كُن فَيَكُونُ، سُبْحَانَ ٱلْمُنَفِّسِ عَنْ كُلِّ مَدْيُونٍ، سُبْحَانَ ٱلْمُفَرِّجِ عَنْ كُلِّ مَحْزُونٍ، سُبْحَانَ ٱلْمُخَلِّصِ لِكُلِّ مَسْجُونٍ، سُبْحَانَ ٱلْعَالِمِ بِكُلِّ مَكْنُونٍ سُبْحَانَ مُجْرِيَ ٱلْبِحَارِ وَٱلْعُيُونِ، سُبْحَانَ مَنْ جَعَلَ خَزَآئِنَهُ بَيْنَ ٱلْكَافِ وَٱلنُّونِ، سُبْحَانَ مَنْ إِذَا قَضَىٰٓ أَمْرًا فَإِنَّمَا يَقُولُ لَهُ كُن فَيَكُونُ، فَسُبْحَٰنَ ٱلَّذِي بِيَدِهِۦ مَلَكُوتُ كُلِّ شَىْءٍ وَّإِلَيْهِ تُرْجَعُونَ ۞',
-      { joined: true },
-    ),
-    // 24
-    text('يَا مُفَرِّجَ ٱلْهُمُومِ', { repeat: 3, joined: true }),
-    text(
+      ['يَا مُفَرِّجَ ٱلْهُمُومِ', 3],
       'يَا حَىُّ يَا قَيُّومُ فَرِّجْ عَنَّا هَمَّنَا وَغَمَّنَا فَرَجًا عَاجِلًا غَيْرَ آجِلٍ يَّا كَرِيمُ، بِرَحْمَتِكَ يَا أَرْحَمَ ٱلرَّاحِمِينَ',
-      { joined: true },
     ),
     { ...ayahs(37, 180, 182), marks: 'none' },
   ]),
@@ -115,9 +130,7 @@ export const RECITATION_TEXTS: readonly BookletText[] = [
     passage(2, 1, 5, { basmalah: true }),
     passage(2, 163),
     passage(2, 255),
-    { ...ayahs(2, 284, 286, { lastWord: 38 }), titled: true },
-    { ...ayahs(2, 286, 286, { firstWord: 39, lastWord: 43 }), repeat: 3, joined: true },
-    { ...ayahs(2, 286, 286, { firstWord: 44 }), joined: true },
+    passage(2, 284, 286, { repeats: [{ from: BEFORE_286 + 39, to: BEFORE_286 + 43, repeat: 3 }], takes: 3 }),
     text('بِرَحْمَتِكَ يَآ أَرْحَمَ ٱلرَّاحِمِينَ ٱرْحَمْنَا'),
     // 32
     text('يَآ أَرْحَمَ ٱلرَّاحِمِينَ ٱرْحَمْنَا', { repeat: 3 }),
@@ -183,14 +196,10 @@ export const RECITATION_TEXTS: readonly BookletText[] = [
       'وَخُصُوصًا إِلَىٰ رُوحِ ٱلْمَرْحُومَةِ ………… وَأُصُولِهَا وَفُرُوعِهَا وَمَنْ يَّنْتَسِبُ إِلَيْهَآ أَجْمَعِينَ.',
       { note: 'woman' },
     ),
-    text(
+    paragraph(
       'أَوْصِلِ ٱللَّهُمَّ ثَوَابَ ذَٰلِكَ مِنَّآ إِلَيْهِمْ وَٱجْعَلْهُ نُورًا يَّسْعَىٰ وَيَتَلَأْلَأُ بَيْنَ أَيْدِيهِمْ، وَٱجْعَلْهُ فَكَاكًا لَّهُمْ مِّنَ ٱلنَّارِ وَسِتْرًا لَّهُمْ مِّنَ ٱلنَّارِ، وَفِدَآءً لَّهُمْ مِّنَ ٱلنَّارِ، وَنَجَاةً لَّهُمْ مِّنَ ٱلنَّارِ ۞',
-    ),
-    text('ٱللَّهُمَّ ٱغْفِرْ لَهُمْ وَٱرْحَمْهُمْ وَعَافِهِمْ وَٱعْفُ عَنْهُمْ', { repeat: 3, joined: true }),
-    // 41-43
-    text(
+      ['ٱللَّهُمَّ ٱغْفِرْ لَهُمْ وَٱرْحَمْهُمْ وَعَافِهِمْ وَٱعْفُ عَنْهُمْ', 3],
       'ثُمَّ ثَوَابًا مِّثْلَ ثَوَابِ ذَٰلِكَ إِلَىٰٓ أَرْوَاحِ وَالِدِينَا وَمَشَايِخِنَا وَوَالِدِيهِمْ وَجَمِيعِ ٱلْمُسْلِمِينَ وَٱلْمُسْلِمَاتِ وَٱلْمُؤْمِنِينَ وَٱلْمُؤْمِنَاتِ مِنْ مَّشَارِقِ ٱلْأَرْضِ إِلَىٰ مَغَارِبِهَا ٱللَّهُمَّ ٱجْعَلْهَا فِي صَحَآئِفِنَا وَصَحَآئِفِ وَالِدِينَا وَمَشَايِخِنَا وَوَالِدِيهِمْ وَٱلسَّادَاتِ ٱلْحَاضِرِينَ وَوَالِدِيهِمْ، عُمَّ ٱلْجَمِيعَ بِٱلرَّحْمَةِ وَٱلرِّضْوَانِ، وَأَدْخِلْنَا وَإِيَّاهُمْ فِي فَسِيحِ ٱلْجِنَانِ يَا حَنَّانُ يَا مَنَّانُ يَا بَدِيعَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ يَا ذَا ٱلْجَلَالِ وَٱلْإِكْرَامِ ۞ ٱللَّهُمَّ ٱنْقُلْهُمْ مِّنْ ضِيقِ ٱلْقَبْرِ وَٱللُّحُودِ إِلَىٰ جَنَّتِكَ جَنَّاتِ ٱلْخُلُودِ، إِلَىٰ ظِلٍّ مَّمْدُودٍ، وَمَآءٍ مَّسْكُوبٍ، وَفَاكِهَةٍ كَثِيرَةٍ لَّا مَقْطُوعَةٍ وَلَا مَمْنُوعَةٍ، وَفُرُشٍ مَّرْفُوعَةٍ مَّعَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ مِّنَ ٱلنَّبِيِّينَ وَٱلصِّدِّيقِينَ وَٱلشُّهَدَآءِ وَٱلصَّالِحِينَ وَحَسُنَ أُو۟لَٰٓئِكَ رَفِيقًا يَّآ أَرْحَمَ ٱلرَّاحِمِينَ ۞',
-      { joined: true },
     ),
     // 43
     { ...ayahs(89, 27, 30), marks: 'star' },

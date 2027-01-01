@@ -86,6 +86,50 @@ describe('validateText', () => {
   })
 })
 
+// specs/recitations/spec.md — blocks: a title, and repeating some of the words.
+describe('a block of one\'s own', () => {
+  const mine = (block: Record<string, unknown>) => check([{ id: 'a', ...block }], 'own', { ms: 'X' })
+  const at = (from: number, to: number, repeat = 3) => ({ from, to, repeat })
+  it('takes any writing and a title; the booklet stays Arabic', () => {
+    expect(mine({ title: ' Niat \n pagi ', text: 'Sengaja aku 3' })).toMatchObject({
+      value: { blocks: [{ title: 'Niat pagi', text: 'Sengaja aku 3' }] },
+    })
+    expect(one({ text: 'Sengaja' })).toMatchObject({ error: 'arabic' })
+    expect(mine({ title: 'x'.repeat(121), text: ALLAH })).toMatchObject({ error: 'titleLong', block: 'a' })
+  })
+  it('refuses repeated words that are not there, overlap or come with a whole repeat', () => {
+    const text = 'a b c d'
+    expect(mine({ text, repeats: [at(1, 1), at(3, 4, 1)] })).toMatchObject({ value: { blocks: [{ repeats: [at(1, 1)] }] } })
+    expect(mine({ text, repeats: [] })).toMatchObject({ value: { blocks: [{ id: 'a', text }] } })
+    for (const repeats of ['x', [null], [at(0, 1)], [at(4, 5)], [at(2, 1)], [at(1, 2), at(2, 3)], [at(1, 1, 1001)]]) {
+      expect(mine({ text, repeats }), JSON.stringify(repeats)).toMatchObject({ error: 'repeat' })
+    }
+    expect(mine({ text, repeat: 3, repeats: [at(1, 1)] })).toMatchObject({ error: 'repeat' })
+  })
+  it('splits into pieces of one paragraph without losing a word or a line', () => {
+    const pieces = toBlocks([{ id: 'a', title: 'T', text: 'a b\nc d\ne', repeats: [at(3, 3, 7), at(4, 4)] }], bundledAyah)!
+    expect(pieces.map(({ id, text, repeat, joined, title }) => [id, text, repeat, joined, title])).toEqual([
+      ['a', 'a b', undefined, undefined, 'T'],
+      ['a.3', '\nc', 7, true, undefined],
+      ['a.4', 'd', 3, true, undefined],
+      ['a.5', '\ne', undefined, true, undefined],
+    ])
+  })
+  it('splits ayahs in their middle and across two', () => {
+    const passage = { surah: 112, from: 1, to: 2 }
+    const whole = toBlocks([{ id: 'a', passage }], bundledAyah)![0]!.verses!.map(({ text }) => text).join(' ')
+    const pieces = toBlocks([{ id: 'a', passage, titled: true, repeats: [at(4, 5)] }], bundledAyah)!
+    expect(pieces.flatMap(({ verses }) => verses!.map(({ text }) => text)).join(' ')).toBe(whole)
+    expect(pieces.map(({ verses }) => verses!.map(({ ayah, ends }) => [ayah, ends]))).toEqual([
+      [[1, false]],
+      [[1, true], [2, false]],
+      [[2, true]],
+    ])
+    expect(pieces.map(({ heading }) => !!heading)).toEqual([true, false, false])
+    expect(toBlocks([{ id: 'a', passage, repeats: [at(4, 50)] }], bundledAyah)).toBeNull()
+  })
+})
+
 describe('reading a text', () => {
   const blocks: TextBlock[] = [
     { id: 'a', passage: { surah: 2, from: 286, to: 286, firstWord: 39, lastWord: 43 }, joined: true, repeat: 3 },

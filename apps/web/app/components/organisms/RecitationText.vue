@@ -1,11 +1,12 @@
 <template>
   <div class="recitation-text">
     <div v-for="group in paragraphs(blocks)" :key="group[0]!.id" class="paragraph">
-      <h3 v-if="group[0]!.heading">{{ headingOf(group[0]!.heading) }}</h3>
+      <h3 v-if="nameOf(group[0]!)" dir="auto">{{ nameOf(group[0]!) }}</h3>
+      <p v-if="group[0]!.heading" class="which">{{ passageNote(group[0]!.heading, locale, t, !!group[0]!.title) }}</p>
       <p v-if="group[0]!.note" class="for">{{ t(`recitation.${group[0]!.note}`) }}</p>
       <div :class="{ repeated: isPassage(group), passage: isPassage(group) }" v-on="isPassage(group) ? taps(group[0]!) : {}">
         <AyahText v-if="group[0]!.basmalah" class="ruled centred" :text="basmalah" />
-        <AyahText class="ruled" :class="{ centred: alone(group) }">
+        <AyahText class="ruled" :class="{ centred: alone(group) }" :script="scriptOf(group)">
           <template v-for="block in group" :key="block.id">
             <!-- Each `data-place` is somewhere the reader can come back to. -->
             <span
@@ -19,8 +20,12 @@
                   >{{ block.marks === 'star' ? ' ۞ ' : ' ' }}
                 </template>
               </template>
-              <span v-else :data-place="block.id">{{ block.text }}</span></span
-            ><template v-if="inSentence(block)"
+              <span v-else :data-place="block.id"
+                ><template v-for="(line, i) in linesOf(block.text, scriptOf(group) === 'mixed')" :key="i"
+                  ><span :class="{ translation: line.other }">{{ line.text }}</span></template
+                ></span
+              ></span
+            ><template v-if="block.repeat && !isPassage(group)"
               >&nbsp;<InlineTasbih
                 :target="block.repeat!"
                 :count="countOf(block)"
@@ -32,7 +37,7 @@
         </AyahText>
       </div>
 
-      <p v-for="block in group.filter((item) => item.repeat && !inSentence(item))" :key="block.id" class="after">
+      <p v-for="block in isPassage(group) ? group : []" :key="block.id" class="after">
         <InlineTasbih
           :target="block.repeat!"
           :count="countOf(block)"
@@ -50,28 +55,47 @@
 // on the words counts too; the counter is what a keyboard and a screen reader use.
 import { useI18n } from 'vue-i18n'
 import { paragraphs, repeatDone, type RecitationBlock } from '@wsb/core'
+import { QURAN_INDEX } from '@wsb/data/quran/index'
 import { RECITATION_VERSES } from '@wsb/data/recitation/verses'
 import AyahText from '../atoms/AyahText.vue'
 import InlineTasbih from '../molecules/InlineTasbih.vue'
 import { HOLD_MS, SLACK } from '~/utils/press'
-import { passageName } from '~/utils/recitation'
+import { passageName, passageNote } from '~/utils/recitation'
 
 const props = defineProps<{ blocks: readonly RecitationBlock[]; counts: Readonly<Record<string, number>> }>()
 const emit = defineEmits<{ step: [block: RecitationBlock, by: 1 | -1]; reset: [block: RecitationBlock] }>()
 
 const { t, locale } = useI18n()
 const basmalah = RECITATION_VERSES['1:1']
-const headingOf = ({ surah, from, to }: NonNullable<RecitationBlock['heading']>) =>
-  passageName(surah, from, to, locale.value)
+/** The title given to it, else the surah. */
+const nameOf = ({ title, heading }: RecitationBlock) =>
+  title ?? (heading && passageName(heading.surah, 1, QURAN_INDEX.suras[heading.surah - 1]!.ayahs, locale.value))
+const ARABIC = /\p{Script=Arabic}/u
+/** Each line with its line break; one without Arabic among Arabic ones is set smaller. */
+const linesOf = (text = '', mixed: boolean) =>
+  mixed
+    ? text.split(/(?<=\n)/).map((line) => ({ text: line, other: !ARABIC.test(line) }))
+    : [{ text, other: false }]
+function scriptOf(group: RecitationBlock[]) {
+  const text = group.map((block) => (block.verses ? 'ا' : block.text)).join(' ')
+  const other = /(?!\p{Script=Arabic})\p{L}/u.test(text)
+  return !other ? 'arabic' : ARABIC.test(text) ? 'mixed' : 'other'
+}
 /** An admin may have lowered the target since. */
 const countOf = ({ id, repeat = 0 }: RecitationBlock) => Math.min(props.counts[id] ?? 0, repeat)
-/** What has a title of its own is a passage, not a sentence. */
-const inSentence = ({ repeat, heading }: RecitationBlock) => repeat !== undefined && !heading
-/** A repeated passage is tinted as one panel, its basmalah included. */
-const isPassage = ([first, next]: RecitationBlock[]) => !next && !!first?.repeat && !!first.heading
+/**
+ * What has a title of its own is a passage, not a sentence: tinted as one panel, its
+ * basmalah included, with the counter below it.
+ */
+const isPassage = ([first, next]: RecitationBlock[]) =>
+  !next && !!first?.repeat && !!(first.heading ?? first.title)
 /** A short text on its own lines: a repeated sentence, or one line for each phrase. */
-const alone = ([first, next]: RecitationBlock[]) =>
-  !next && !!first && (inSentence(first) || !!first.text?.includes('\n'))
+const alone = (group: RecitationBlock[]) => {
+  // Repeated words split a block into pieces, `id` and `id.5`; it is still one text.
+  const [id] = group[0]!.id.split('.')
+  if (group.some((block) => block.id.split('.')[0] !== id)) return false
+  return (group.length === 1 && !!group[0]!.repeat && !isPassage(group)) || group.some(({ text }) => text?.includes('\n'))
+}
 /** The marks belong to the Arabic text, so their digits do too. */
 const arabic = (value: number) => new Intl.NumberFormat('ar-u-nu-arab').format(value)
 
@@ -121,14 +145,27 @@ h3,
   font-size: var(--text-sm);
   font-weight: 600;
 }
-h3 {
+h3,
+.which {
   text-align: center;
+}
+.which {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.which::first-letter {
+  text-transform: uppercase;
 }
 /* One rule under each line, like a page to write on; it moves with the text's size. */
 .ruled {
   background-image: linear-gradient(to top, var(--rule, var(--border)) 1px, transparent 1px);
   background-size: 100% 1lh;
   white-space: pre-line;
+}
+.mixed .translation {
+  font-family: system-ui, sans-serif;
+  font-size: 0.65em;
 }
 .centred {
   text-align: center;

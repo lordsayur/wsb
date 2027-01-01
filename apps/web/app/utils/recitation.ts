@@ -17,6 +17,24 @@ export function passageName(surah: number, from: number, to: number, locale: str
   return `${name} ${from === to ? n(from) : `${n(from)}–${n(to)}`}`
 }
 
+/** A surah opens with it, but At-Tawbah has none and in Al-Fatihah it is the first ayah. */
+export const opensWithBasmalah = ({ surah, from }: { surah: number; from: number }) =>
+  (from === 1 && surah !== 1 && surah !== 9) || undefined
+
+type Translate = (key: string, named: Record<string, unknown>, plural?: number) => string
+/** The small line that says which ayahs these are: with the surah, or only their numbers. */
+export function passageNote(
+  { surah, from, to }: { surah: number; from: number; to: number },
+  locale: string,
+  t: Translate,
+  withSurah = true,
+): string {
+  const n = (value: number) => formatNumber(value, locale)
+  const verses = t('recitation.verses', { range: from === to ? n(from) : `${n(from)}–${n(to)}` }, to - from + 1)
+  const last = QURAN_INDEX.suras[surah - 1]!.ayahs
+  return withSurah ? `${t('recitation.surah', { name: passageName(surah, 1, last, locale) })} · ${verses}` : verses
+}
+
 export interface RecitationPlace {
   part: RecitationPartId
   /** The ayah, when the place is one. */

@@ -17,6 +17,7 @@
     "./quran/audio": "./src/quran/audio.ts",
     "./recitation": "./src/recitation/index.ts",
     "./recitation/doa": "./src/recitation/doa.ts",
+    "./recitation/own": "./src/recitation/own.ts",
     "./recitation/source": "./src/recitation/source.ts",
     "./recitation/text": "./src/recitation/text.ts",
     "./recitation/verses": "./src/recitation/verses.ts",

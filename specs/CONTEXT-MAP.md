@@ -121,6 +121,14 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
   on the device.
 - **Depends on:** Quran Ayat (the corpus), Tasbih (counting within a target).
 
+## Recitations — core domain
+
+- **Owns:** blocks and their repeated words, a reader's own recitations, and how one is shared
+  in a link.
+- **Depends on:** Yasin and tahlil (reading and counting), Quran Ayat (the corpus) and Personal
+  data (keeping and syncing).
+- **Spec:** [`recitations/spec.md`](./recitations/spec.md).
+
 ## Selected doa — core domain
 
 - **Owns:** the text of the twelve selected prayers. See [`doa/spec.md`](./doa/spec.md).

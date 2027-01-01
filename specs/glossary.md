@@ -234,7 +234,8 @@ latch until the ayah changes.
 The audio of one ayah, in Arabic, played on request from its own row. One
 recitation plays at a time and it never reveals the ayah's text by itself. A
 recitation is not a **Reveal**: playing it and revealing the text are
-independent choices.
+independent choices. Not the named list of blocks to read, which the mini app **Recitations** holds;
+see [`recitations/spec.md`](./recitations/spec.md).
 
 ## App version
 
@@ -302,7 +303,7 @@ It gives no access; an **Admin** approves or declines it, and until then only ad
 
 ## Repetition
 
-A text recited more than once in Yasin and tahlil, with its target. Not a **Limit**, which
+A text, or some words of it, recited more than once, with its target. Not a **Limit**, which
 belongs to a reader's own zikir. See [`yasin-tahlil/spec.md`](./yasin-tahlil/spec.md).
 
 ## Paper
