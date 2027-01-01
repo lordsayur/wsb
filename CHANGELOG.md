@@ -3,6 +3,13 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.10.0 — 2027-01-01
+
+- New: Moon sighting. See where the new crescent will stand over Brunei, whether it can be seen, and when any Islamic month may start
+- New: Eclipses. See in 3D how the moon and the sun are eclipsed, and when Brunei sees it
+- Home shows the coming moon sighting from seven days before the evening
+- Both simulations can take the whole screen
+
 ## 4.9.0 — 2027-01-01
 
 - New: Yasin and tahlil with their doa, to read from top to bottom, with a counter at every repetition. Tap the highlighted words or the counter to count

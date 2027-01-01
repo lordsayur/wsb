@@ -73,10 +73,10 @@ describe('guides', () => {
     expect(guideOffer('home', ['home', ...seenKeys('home', home.steps, true)]).steps).toEqual([])
     // A feature already seen in its own place is no news; the others still are.
     const left = (...seen: string[]) => guideOffer('home', ['home', ...seen]).steps.map(({ id }) => id)
-    expect(left()).toEqual(['sync', 'mosques', 'recitation'])
-    expect(left('mosques')).toEqual(['sync', 'recitation'])
-    expect(left('news.mosques')).toEqual(['sync', 'recitation'])
-    expect(left('data.sync', 'mosques', 'recitation')).toEqual([])
+    expect(left()).toEqual(['recitation', 'moon', 'eclipse'])
+    expect(left('recitation')).toEqual(['moon', 'eclipse'])
+    expect(left('news.recitation')).toEqual(['moon', 'eclipse'])
+    expect(left('recitation', 'moon', 'eclipse')).toEqual([])
 
     const data = guideOffer('data', ['data'])
     expect(data.steps.map(({ id }) => id)).toEqual(['sync'])
@@ -92,10 +92,10 @@ describe('guides', () => {
 
   it('reads what was seen, and nothing from a broken value', () => {
     expect(parseSeenGuides('["home","gone",3]')).toEqual(['home'])
-    expect(parseSeenGuides('["data","data.sync","news.sync","news.gone"]')).toEqual([
+    expect(parseSeenGuides('["data","data.sync","news.moon","news.gone"]')).toEqual([
       'data',
       'data.sync',
-      'news.sync',
+      'news.moon',
     ])
     expect(parseSeenGuides(null)).toEqual([])
     expect(parseSeenGuides('{')).toEqual([])

@@ -3,8 +3,8 @@ import { MINI_APP_IDS, fetchHiddenApps, isMiniAppId, toHiddenApps } from './menu
 
 // specs/web/spec.md — Admin menu.
 describe('hidden mini apps', () => {
-  it('knows the eight mini apps and nothing else', () => {
-    expect(MINI_APP_IDS).toHaveLength(8)
+  it('knows the ten mini apps and nothing else', () => {
+    expect(MINI_APP_IDS).toHaveLength(10)
     for (const id of ['home', 'settings', '', null, 1]) expect(isMiniAppId(id)).toBe(false)
   })
   it('hides nothing for what it cannot read', () => {

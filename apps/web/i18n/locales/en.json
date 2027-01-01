@@ -960,9 +960,9 @@
     "new": "New",
     "open": "Show me",
     "news": {
-      "sync": "Sync your missed fasts and zikir between devices. It is in Your data.",
-      "mosques": "Find the mosques near you and what is on there. It is in Mosques.",
-      "recitation": "Read Yasin, tahlil and 12 selected doa, with a counter at every repetition. They are in the menu."
+      "recitation": "Read Yasin, tahlil and 12 selected doa, with a counter at every repetition. They are in the menu.",
+      "moon": "See where the new crescent will be and when the next Islamic month may start. It is in Moon sighting.",
+      "eclipse": "See in 3D how the moon and the sun are eclipsed, and when Brunei sees it next. It is in Eclipses."
     },
     "steps": {
       "home": {
@@ -1017,6 +1017,16 @@
         "outline": "Jump to Yasin, tahlil or their prayers from here.",
         "size": "Change the size of the text and the colour of the paper here.",
         "count": "Where a text is repeated, tap the tinted words or the number to count. Hold the number to take one away or reset."
+      },
+      "moon": {
+        "month": "Choose any Islamic month here.",
+        "time": "Drag to move through the evening and watch the moon and sun go down.",
+        "sites": "The same evening from each place in Brunei where the crescent is looked for."
+      },
+      "eclipse": {
+        "pick": "Choose the moon or the sun, then an eclipse.",
+        "scene": "Drag to turn the scene.",
+        "time": "Drag to move through the eclipse, or jump to one of its stages."
       }
     }
   },
@@ -1036,7 +1046,9 @@
       "zikir": "Set up zikir with limits",
       "data": "Keep your records safe",
       "mosques": "Mosques near you, how to get there and what is on.",
-      "recitation": "Read Yasin and tahlil, and count as you go"
+      "recitation": "Read Yasin and tahlil, and count as you go",
+      "moon": "See when the next month may start, and why",
+      "eclipse": "See in 3D how eclipses happen"
     }
   },
   "data": {
@@ -1341,5 +1353,227 @@
       "istikharah": "Doa Solat Istikharah",
       "penutup": "Doa Penutup"
     }
+  },
+  "moon": {
+    "title": "Moon sighting",
+    "intro": "Where the new crescent will stand over Brunei, and whether it can be seen.",
+    "month": "Islamic month",
+    "year": "Hijri year",
+    "coming": "Coming month",
+    "all": "See the simulation",
+    "unavailable": "The calculation could not be loaded. Check your connection and try again.",
+    "starts": "Starts {date}",
+    "basis": {
+      "announced": "Official announcement",
+      "taqwim": "From the Taqwim",
+      "calculated": "Calculated, not from the Taqwim",
+      "tentative": "Subject to the official announcement"
+    },
+    "announced": {
+      "seen": "Announced: the moon was seen.",
+      "unseen": "Announced: the moon was not seen."
+    },
+    "verdict": {
+      "visible": "On {date} the crescent can be seen in a clear sky.",
+      "hidden": "On {date} the crescent is not expected to be seen."
+    },
+    "reason": {
+      "visible": "It is high enough and far enough from the sun.",
+      "sets": "It is already below the horizon at sunset.",
+      "low": "It is too low at sunset.",
+      "close": "It is high enough, but too close to the sun.",
+      "both": "It is too low and too close to the sun."
+    },
+    "when": {
+      "days": "{count} days to the evening of {date}",
+      "tomorrow": "Tomorrow evening, {date}",
+      "today": "This evening, {date}",
+      "over": "Looked for on {date}"
+    },
+    "ijtimak": "New moon (ijtimak)",
+    "age": "Age at sunset",
+    "height": "Height at sunset",
+    "distance": "Distance from the sun",
+    "needs": "needs {value}",
+    "below": "Below the horizon",
+    "sim": {
+      "title": "The western sky",
+      "day": "Evening",
+      "time": "Time",
+      "play": "Play the evening",
+      "pause": "Pause",
+      "sunset": "Sunset",
+      "moonset": "Moonset",
+      "height": "Moon height",
+      "distance": "Distance from the sun",
+      "lit": "Lit part",
+      "shape": "Shape of the crescent",
+      "picture": "At {time}: moon {moon}, sun {sun}, {distance} apart.",
+      "scale": "The sun and moon are drawn larger than they are."
+    },
+    "sky": {
+      "sun": "Sun",
+      "moon": "Moon",
+      "sw": "South-west",
+      "wsw": "West-southwest",
+      "w": "West",
+      "wnw": "West-northwest",
+      "nw": "North-west"
+    },
+    "site": "Seen from",
+    "sitesTitle": "From each sighting site",
+    "sitesIntro": "At sunset on {date}.",
+    "minutesUp": "Above the horizon",
+    "met": "Meets the criterion",
+    "unmet": "Does not meet the criterion",
+    "sites": {
+      "tanjungBatu": "Tanjung Batu",
+      "bukitAgok": "Bukit Agok",
+      "bukitAmbog": "Bukit Ambog",
+      "bukitLumut": "Bukit Lumut"
+    },
+    "notes": {
+      "title": "About this prediction",
+      "criterion": "The MABIMS criterion asks for a crescent at least {height} above the horizon and {distance} from the sun at sunset.",
+      "decision": "Ramadan, Syawal and Zulhijjah start by sighting the moon. The other months follow this calculation.",
+      "limits": "This is a calculation, not an announcement. It knows nothing of clouds or haze, and official announcements take precedence."
+    },
+    "source": "Criterion and sites",
+    "sourceName": "Survey Department, Brunei",
+    "short": {
+      "visible": "The crescent can be seen in a clear sky.",
+      "hidden": "The crescent is not expected to be seen."
+    }
+  },
+  "eclipse": {
+    "title": "Eclipses",
+    "intro": "See in 3D how the moon and the sun are eclipsed, and what Brunei will see.",
+    "pick": "Eclipse",
+    "prev": "Previous eclipse",
+    "next": "Next eclipse",
+    "all": "Also show those not clearly seen from Brunei",
+    "body": {
+      "label": "Eclipse of",
+      "moon": "Moon",
+      "sun": "Sun"
+    },
+    "kind": {
+      "moon": {
+        "total": "Total eclipse of the moon",
+        "partial": "Partial eclipse of the moon",
+        "penumbral": "Penumbral eclipse of the moon"
+      },
+      "sun": {
+        "total": "Total eclipse of the sun",
+        "annular": "Annular eclipse of the sun",
+        "partial": "Partial eclipse of the sun"
+      }
+    },
+    "short": {
+      "total": "total",
+      "annular": "annular",
+      "partial": "partial",
+      "penumbral": "penumbral"
+    },
+    "brunei": {
+      "none": "Not visible from Brunei.",
+      "faint": {
+        "moon": "Hard to notice from Brunei: only the pale outer shadow touches the moon while it is up.",
+        "sun": "Hard to notice from Brunei: only a sliver of the sun is covered."
+      },
+      "clear": {
+        "moon": "Visible from Brunei from {from} to {to}. Deepest at {best}, with {share} of the moon in the dark shadow.",
+        "sun": "Visible from Brunei from {from} to {to}. Deepest at {best}, with {share} of the sun covered."
+      },
+      "partly": "From Brunei it is only partial."
+    },
+    "safety": "Never look at the sun without proper eclipse glasses. Sunglasses are not enough.",
+    "earth": "Earth",
+    "bruneiName": "Brunei",
+    "covered": {
+      "moon": "Moon in dark shadow",
+      "sun": "Sun covered"
+    },
+    "height": "Height above the horizon",
+    "view": {
+      "label": "View",
+      "side": "Whole view",
+      "along": "Along the shadow",
+      "close": "Close up"
+    },
+    "sim": {
+      "title": "How it happens",
+      "this": "This eclipse",
+      "play": "Play the eclipse",
+      "turn": "Drag to turn the scene.",
+      "local": "Seen from Brunei",
+      "scale": "The Earth, the moon and the shadows are true to size. The sun and the distances are drawn much smaller."
+    },
+    "stage": {
+      "brunei": "Deepest in Brunei",
+      "moon": {
+        "begins": "Pale shadow begins",
+        "partial": "Dark shadow begins",
+        "full": "Fully dark",
+        "greatest": "Deepest",
+        "fullEnds": "Light returns",
+        "partialEnds": "Dark shadow ends",
+        "ends": "Pale shadow ends"
+      },
+      "sun": {
+        "begins": "Shadow reaches the Earth",
+        "full": "Dark spot arrives",
+        "greatest": "Greatest",
+        "fullEnds": "Dark spot leaves",
+        "ends": "Shadow leaves the Earth"
+      }
+    },
+    "says": {
+      "moon": {
+        "before": "The full moon has not reached the Earth's shadow yet.",
+        "begins": "The moon goes into the pale outer shadow and dims a little. It is hard to notice.",
+        "partial": "The dark inner shadow is covering the moon.",
+        "full": "The whole moon is in the dark shadow. Only light bent through the Earth's air reaches it, so it looks red.",
+        "greatest": "The moon is as deep in the shadow as it will get.",
+        "fullEnds": "Sunlight is coming back to one edge of the moon.",
+        "partialEnds": "The moon is out of the dark shadow. The pale one still dims it a little.",
+        "after": "The moon has left the Earth's shadow."
+      },
+      "sun": {
+        "before": "The moon's shadow has not reached the Earth yet.",
+        "begins": "The pale outer shadow is on the Earth. Where it falls, the moon covers part of the sun.",
+        "full": "The dark spot crosses the Earth. Inside it the sun is fully covered, and day turns dark for a few minutes.",
+        "ring": "The centre of the shadow crosses the Earth. The moon is too far away to cover the whole sun, so a ring of light is left.",
+        "greatest": "The centre of the shadow is at its nearest to the middle of the Earth.",
+        "fullEnds": "The centre of the shadow has left the Earth. The pale part is still on it.",
+        "after": "The moon's shadow has left the Earth."
+      }
+    },
+    "why": {
+      "title": "Why not every month?",
+      "month": "Month",
+      "hit": "Eclipse.",
+      "miss": "No eclipse.",
+      "moon": {
+        "text": "The moon's path is tilted by 5° from the Earth's. At most full moons it passes above or below the Earth's shadow. The distances are shortened here, so the tilt looks steeper.",
+        "above": "{date}: the moon passes {km} km above the middle of the shadow.",
+        "below": "{date}: the moon passes {km} km below the middle of the shadow."
+      },
+      "sun": {
+        "text": "The moon's path is tilted by 5° from the Earth's. At most new moons its shadow passes above or below the Earth. The distances are shortened here, so the tilt looks steeper.",
+        "above": "{date}: the shadow passes {km} km above the middle of the Earth.",
+        "below": "{date}: the shadow passes {km} km below the middle of the Earth."
+      }
+    },
+    "notes": {
+      "title": "About this simulation",
+      "umbra": "The dark inner shadow is the umbra: no direct sunlight reaches it. In the pale outer shadow, the penumbra, part of the sun still shines.",
+      "limits": "The times are calculated, in Brunei time. Clouds are not taken into account."
+    },
+    "source": "Pictures of the Earth and the moon"
+  },
+  "fullscreen": {
+    "enter": "Full screen",
+    "leave": "Leave full screen"
   }
 }

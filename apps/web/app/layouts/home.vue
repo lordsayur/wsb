@@ -297,7 +297,7 @@ onMounted(() => {
   }
 })
 
-// --- The summary's pages: the dashboard, fasting on its days, mosques, this month's dates ---
+// --- The summary's pages: the dashboard, fasting and the moon on their days, mosques, this month's dates ---
 
 const turnEl = ref<HTMLButtonElement | null>(null)
 const pageNavEl = ref<HTMLElement | null>(null)
@@ -305,6 +305,8 @@ const pageNavEl = ref<HTMLElement | null>(null)
 const summaryPage = ref(0)
 /** The slide has a fasting page today. */
 const hasFasting = ref(false)
+/** A new crescent is near, so the slide has a page for it. */
+const hasMoon = ref(false)
 
 const summaryEl = () =>
   mainEl.value?.querySelector<HTMLElement>('.slide-summary') ?? null
@@ -365,6 +367,7 @@ onBeforeUnmount(() => clearTimeout(pageRest))
 const summaryPages = computed(() => [
   { id: 'summary', label: t('home.summaryTitle') },
   ...(hasFasting.value ? [{ id: 'fasting', label: t('fasting.title') }] : []),
+  ...(hasMoon.value ? [{ id: 'moon', label: t('moon.title') }] : []),
   { id: 'mosques', label: t('mosques.title') },
   { id: 'dates', label: t('dates.title') },
 ])
@@ -381,7 +384,7 @@ const fastingOpen = computed(
 )
 
 // The pages move under the reader: one on a page that stays keeps it, one on the
-// fasting page that goes starts again at the dashboard.
+// page that goes starts again at the dashboard.
 watch(summaryPages, (pages, before) => {
   const id = before[summaryPage.value]?.id
   const page = Math.max(0, pages.findIndex((entry) => entry.id === id))
@@ -880,6 +883,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
                   v-if="page.id === 'summary'"
                   :fasting-open="fastingOpen"
                   @fasting="hasFasting = $event"
+                  @moon="hasMoon = $event"
                   @place="place = $event"
                 />
                 <TodaySlide v-else-if="page.id === 'today'" />

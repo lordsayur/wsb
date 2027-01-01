@@ -960,9 +960,9 @@
     "new": "Baharu",
     "open": "Lihat",
     "news": {
-      "sync": "Selaraskan puasa yang tertinggal dan zikir antara peranti. Ia ada dalam Data anda.",
-      "mosques": "Cari masjid berdekatan dan aktivitinya. Ia ada dalam Masjid.",
-      "recitation": "Baca Yasin, tahlil dan 12 doa pilihan, dengan tasbih pada setiap bacaan berulang. Semuanya ada dalam menu."
+      "recitation": "Baca Yasin, tahlil dan 12 doa pilihan, dengan tasbih pada setiap bacaan berulang. Semuanya ada dalam menu.",
+      "moon": "Lihat kedudukan anak bulan dan bila bulan Islam seterusnya mungkin bermula. Ia ada dalam Anak bulan.",
+      "eclipse": "Lihat dalam 3D bagaimana gerhana bulan dan matahari berlaku, dan bila ia kelihatan dari Brunei. Ia ada di Gerhana."
     },
     "steps": {
       "home": {
@@ -1017,6 +1017,16 @@
         "outline": "Pergi terus ke Yasin, tahlil atau doanya dari sini.",
         "size": "Ubah saiz teks dan warna kertas di sini.",
         "count": "Ketik teks berwarna atau nombor untuk mengira bacaan yang berulang. Tekan lama nombor untuk tolak satu atau set semula."
+      },
+      "moon": {
+        "month": "Pilih mana-mana bulan Islam di sini.",
+        "time": "Seret untuk menggerakkan masa dan lihat bulan serta matahari terbenam.",
+        "sites": "Petang yang sama dari setiap tempat anak bulan dilihat di Brunei."
+      },
+      "eclipse": {
+        "pick": "Pilih bulan atau matahari, kemudian satu gerhana.",
+        "scene": "Seret untuk memusingkan paparan.",
+        "time": "Seret untuk melalui gerhana, atau lompat ke satu peringkatnya."
       }
     }
   },
@@ -1036,7 +1046,9 @@
       "zikir": "Tetapkan zikir dengan had",
       "data": "Pastikan catatan anda selamat",
       "mosques": "Masjid berdekatan, arah ke sana dan aktivitinya.",
-      "recitation": "Baca Yasin dan tahlil sambil mengira"
+      "recitation": "Baca Yasin dan tahlil sambil mengira",
+      "moon": "Lihat bila bulan seterusnya mungkin bermula, dan sebabnya",
+      "eclipse": "Lihat dalam 3D bagaimana gerhana berlaku"
     }
   },
   "data": {
@@ -1341,5 +1353,227 @@
       "istikharah": "Doa Solat Istikharah",
       "penutup": "Doa Penutup"
     }
+  },
+  "moon": {
+    "title": "Anak bulan",
+    "intro": "Kedudukan anak bulan di langit Brunei, dan sama ada ia boleh kelihatan.",
+    "month": "Bulan Islam",
+    "year": "Tahun Hijrah",
+    "coming": "Bulan akan datang",
+    "all": "Lihat simulasi",
+    "unavailable": "Kiraan tidak dapat dimuatkan. Semak sambungan anda dan cuba lagi.",
+    "starts": "Bermula {date}",
+    "basis": {
+      "announced": "Pengumuman rasmi",
+      "taqwim": "Daripada Taqwim",
+      "calculated": "Kiraan, bukan daripada Taqwim",
+      "tentative": "Tertakluk kepada pengumuman rasmi"
+    },
+    "announced": {
+      "seen": "Diumumkan: anak bulan kelihatan.",
+      "unseen": "Diumumkan: anak bulan tidak kelihatan."
+    },
+    "verdict": {
+      "visible": "Pada {date}, anak bulan boleh kelihatan jika langit cerah.",
+      "hidden": "Pada {date}, anak bulan dijangka tidak kelihatan."
+    },
+    "reason": {
+      "visible": "Ia cukup tinggi dan cukup jauh dari matahari.",
+      "sets": "Ia sudah berada di bawah ufuk semasa matahari terbenam.",
+      "low": "Ia terlalu rendah semasa matahari terbenam.",
+      "close": "Ia cukup tinggi, tetapi terlalu dekat dengan matahari.",
+      "both": "Ia terlalu rendah dan terlalu dekat dengan matahari."
+    },
+    "when": {
+      "days": "{count} hari lagi ke petang {date}",
+      "tomorrow": "Petang esok, {date}",
+      "today": "Petang ini, {date}",
+      "over": "Dilihat pada {date}"
+    },
+    "ijtimak": "Ijtimak",
+    "age": "Umur semasa matahari terbenam",
+    "height": "Tinggi semasa matahari terbenam",
+    "distance": "Jarak lengkung dari matahari",
+    "needs": "perlu {value}",
+    "below": "Di bawah ufuk",
+    "sim": {
+      "title": "Langit barat",
+      "day": "Petang",
+      "time": "Masa",
+      "play": "Mainkan petang ini",
+      "pause": "Jeda",
+      "sunset": "Matahari terbenam",
+      "moonset": "Bulan terbenam",
+      "height": "Tinggi bulan",
+      "distance": "Jarak dari matahari",
+      "lit": "Bahagian bercahaya",
+      "shape": "Bentuk anak bulan",
+      "picture": "Pada {time}: bulan {moon}, matahari {sun}, jarak {distance}.",
+      "scale": "Matahari dan bulan dilukis lebih besar daripada sebenar."
+    },
+    "sky": {
+      "sun": "Matahari",
+      "moon": "Bulan",
+      "sw": "Barat daya",
+      "wsw": "Barat barat daya",
+      "w": "Barat",
+      "wnw": "Barat barat laut",
+      "nw": "Barat laut"
+    },
+    "site": "Dilihat dari",
+    "sitesTitle": "Dari setiap tempat cerapan",
+    "sitesIntro": "Semasa matahari terbenam pada {date}.",
+    "minutesUp": "Tempoh di atas ufuk",
+    "met": "Memenuhi kriteria",
+    "unmet": "Tidak memenuhi kriteria",
+    "sites": {
+      "tanjungBatu": "Tanjung Batu",
+      "bukitAgok": "Bukit Agok",
+      "bukitAmbog": "Bukit Ambog",
+      "bukitLumut": "Bukit Lumut"
+    },
+    "notes": {
+      "title": "Tentang ramalan ini",
+      "criterion": "Kriteria imkanur rukyah MABIMS memerlukan anak bulan sekurang-kurangnya {height} di atas ufuk dan {distance} dari matahari semasa matahari terbenam.",
+      "decision": "Ramadan, Syawal dan Zulhijjah ditetapkan melalui rukyah anak bulan. Bulan lain mengikut kiraan ini.",
+      "limits": "Ini kiraan, bukan pengumuman. Ia tidak mengambil kira awan atau jerebu, dan pengumuman rasmi diutamakan."
+    },
+    "source": "Kriteria dan tempat cerapan",
+    "sourceName": "Jabatan Ukur, Brunei",
+    "short": {
+      "visible": "Anak bulan boleh kelihatan jika langit cerah.",
+      "hidden": "Anak bulan dijangka tidak kelihatan."
+    }
+  },
+  "eclipse": {
+    "title": "Gerhana",
+    "intro": "Lihat dalam 3D bagaimana gerhana bulan dan matahari berlaku, dan apa yang kelihatan dari Brunei.",
+    "pick": "Gerhana",
+    "prev": "Gerhana sebelumnya",
+    "next": "Gerhana seterusnya",
+    "all": "Tunjuk juga yang tidak jelas kelihatan dari Brunei",
+    "body": {
+      "label": "Gerhana",
+      "moon": "Bulan",
+      "sun": "Matahari"
+    },
+    "kind": {
+      "moon": {
+        "total": "Gerhana bulan penuh",
+        "partial": "Gerhana bulan separa",
+        "penumbral": "Gerhana bulan penumbra"
+      },
+      "sun": {
+        "total": "Gerhana matahari penuh",
+        "annular": "Gerhana matahari anulus",
+        "partial": "Gerhana matahari separa"
+      }
+    },
+    "short": {
+      "total": "penuh",
+      "annular": "anulus",
+      "partial": "separa",
+      "penumbral": "penumbra"
+    },
+    "brunei": {
+      "none": "Tidak kelihatan dari Brunei.",
+      "faint": {
+        "moon": "Sukar dilihat dari Brunei: hanya bayang samar di luar menyentuh bulan semasa ia di atas ufuk.",
+        "sun": "Sukar dilihat dari Brunei: hanya secebis matahari terlindung."
+      },
+      "clear": {
+        "moon": "Kelihatan dari Brunei dari {from} hingga {to}. Kemuncak pada {best}, dengan {share} bulan dalam bayang gelap.",
+        "sun": "Kelihatan dari Brunei dari {from} hingga {to}. Kemuncak pada {best}, dengan {share} matahari terlindung."
+      },
+      "partly": "Dari Brunei ia hanya separa."
+    },
+    "safety": "Jangan sekali-kali melihat matahari tanpa cermin mata khas gerhana. Cermin mata hitam biasa tidak memadai.",
+    "earth": "Bumi",
+    "bruneiName": "Brunei",
+    "covered": {
+      "moon": "Bulan dalam bayang gelap",
+      "sun": "Matahari terlindung"
+    },
+    "height": "Ketinggian dari ufuk",
+    "view": {
+      "label": "Pandangan",
+      "side": "Keseluruhan",
+      "along": "Arah bayang",
+      "close": "Dekat"
+    },
+    "sim": {
+      "title": "Bagaimana ia berlaku",
+      "this": "Gerhana ini",
+      "play": "Mainkan gerhana",
+      "turn": "Seret untuk memusingkan paparan.",
+      "local": "Dilihat dari Brunei",
+      "scale": "Saiz bumi, bulan dan bayang adalah tepat. Matahari dan jarak dilukis jauh lebih kecil."
+    },
+    "stage": {
+      "brunei": "Kemuncak di Brunei",
+      "moon": {
+        "begins": "Bayang samar bermula",
+        "partial": "Bayang gelap bermula",
+        "full": "Gelap sepenuhnya",
+        "greatest": "Kemuncak",
+        "fullEnds": "Cahaya kembali",
+        "partialEnds": "Bayang gelap berakhir",
+        "ends": "Bayang samar berakhir"
+      },
+      "sun": {
+        "begins": "Bayang sampai ke bumi",
+        "full": "Tompok gelap tiba",
+        "greatest": "Kemuncak",
+        "fullEnds": "Tompok gelap pergi",
+        "ends": "Bayang meninggalkan bumi"
+      }
+    },
+    "says": {
+      "moon": {
+        "before": "Bulan purnama belum sampai ke bayang bumi.",
+        "begins": "Bulan memasuki bayang samar di luar dan malap sedikit. Ia sukar disedari.",
+        "partial": "Bayang gelap di dalam sedang menutupi bulan.",
+        "full": "Seluruh bulan berada dalam bayang gelap. Hanya cahaya yang dibiaskan oleh udara bumi sampai kepadanya, maka ia kelihatan merah.",
+        "greatest": "Bulan berada paling dalam di dalam bayang.",
+        "fullEnds": "Cahaya matahari kembali ke satu sisi bulan.",
+        "partialEnds": "Bulan sudah keluar dari bayang gelap. Bayang samar masih memalapkannya sedikit.",
+        "after": "Bulan sudah meninggalkan bayang bumi."
+      },
+      "sun": {
+        "before": "Bayang bulan belum sampai ke bumi.",
+        "begins": "Bayang samar di luar berada di bumi. Di tempat ia jatuh, bulan melindungi sebahagian matahari.",
+        "full": "Tompok gelap melintasi bumi. Di dalamnya matahari terlindung sepenuhnya, dan siang menjadi gelap beberapa minit.",
+        "ring": "Pusat bayang melintasi bumi. Bulan terlalu jauh untuk melindungi seluruh matahari, maka tinggal satu cincin cahaya.",
+        "greatest": "Pusat bayang berada paling hampir dengan tengah bumi.",
+        "fullEnds": "Pusat bayang sudah meninggalkan bumi. Bahagian yang samar masih di atasnya.",
+        "after": "Bayang bulan sudah meninggalkan bumi."
+      }
+    },
+    "why": {
+      "title": "Kenapa bukan setiap bulan?",
+      "month": "Bulan",
+      "hit": "Gerhana.",
+      "miss": "Tiada gerhana.",
+      "moon": {
+        "text": "Laluan bulan condong 5° dari laluan bumi. Pada kebanyakan bulan purnama, ia lalu di atas atau di bawah bayang bumi. Jarak dipendekkan di sini, maka condongnya nampak lebih curam.",
+        "above": "{date}: bulan lalu {km} km di atas tengah bayang.",
+        "below": "{date}: bulan lalu {km} km di bawah tengah bayang."
+      },
+      "sun": {
+        "text": "Laluan bulan condong 5° dari laluan bumi. Pada kebanyakan anak bulan, bayangnya lalu di atas atau di bawah bumi. Jarak dipendekkan di sini, maka condongnya nampak lebih curam.",
+        "above": "{date}: bayang lalu {km} km di atas tengah bumi.",
+        "below": "{date}: bayang lalu {km} km di bawah tengah bumi."
+      }
+    },
+    "notes": {
+      "title": "Tentang simulasi ini",
+      "umbra": "Bayang gelap di dalam ialah umbra: cahaya matahari tidak sampai terus kepadanya. Dalam bayang samar di luar, iaitu penumbra, sebahagian matahari masih bersinar.",
+      "limits": "Waktu dikira, mengikut waktu Brunei. Awan tidak diambil kira."
+    },
+    "source": "Gambar bumi dan bulan"
+  },
+  "fullscreen": {
+    "enter": "Skrin penuh",
+    "leave": "Keluar dari skrin penuh"
   }
 }

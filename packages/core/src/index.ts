@@ -818,9 +818,12 @@ export function formatTime(
   }).format(date)
 }
 
-/** Formats a whole number for an explicit locale (Arabic-Indic for ar/Jawi). */
-export function formatNumber(value: number, locale: string): string {
-  return new Intl.NumberFormat(intlLocale(locale)).format(value)
+/** Formats a number for an explicit locale (Arabic-Indic for ar/Jawi), with so many decimals. */
+export function formatNumber(value: number, locale: string, decimals?: number): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value)
 }
 
 export function createPrayerTimes(

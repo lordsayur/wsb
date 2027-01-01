@@ -5,6 +5,8 @@ export const MINI_APP_IDS = [
   'importantDates',
   'missedFasts',
   'mosques',
+  'moonSighting',
+  'eclipses',
   'tasbih',
   'recitation',
   'doa',

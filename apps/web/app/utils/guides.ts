@@ -41,6 +41,16 @@ export const GUIDES = {
     { id: 'near', target: 'mosques-near' },
     { id: 'find', target: 'mosques-find' },
   ],
+  moon: [
+    { id: 'month', target: 'moon-month' },
+    { id: 'time', target: 'moon-time' },
+    { id: 'sites', target: 'moon-sites' },
+  ],
+  eclipse: [
+    { id: 'pick', target: 'eclipse-pick' },
+    { id: 'scene', target: 'eclipse-scene' },
+    { id: 'time', target: 'eclipse-time' },
+  ],
   tasbih: [
     { id: 'count', target: 'tasbih-count' },
     { id: 'zikir', target: 'tasbih-zikir' },
@@ -76,9 +86,9 @@ export const NEWS: readonly (GuideStep & {
   /** The guide or new step that shows the feature; who saw that needs no news of it. */
   shownBy?: string
 })[] = [
-  { id: 'sync', target: 'home-menu', to: '/your-data', shownBy: 'data.sync' },
-  { id: 'mosques', target: 'home-menu', to: '/mosques', shownBy: 'mosques' },
   { id: 'recitation', target: 'home-menu', to: '/yasin-tahlil', shownBy: 'recitation' },
+  { id: 'moon', target: 'home-menu', to: '/moon-sighting', shownBy: 'moon' },
+  { id: 'eclipse', target: 'home-menu', to: '/eclipses', shownBy: 'eclipse' },
 ]
 
 /** What the device keeps once a new step or a piece of news was shown. */
@@ -122,6 +132,8 @@ export const GUIDE_PAGES: Record<GuideId, { path: string; icon: string; name: st
   },
   dates: { path: '/important-dates', icon: 'lucide:calendar-days', name: 'dates.title' },
   mosques: { path: '/mosques', icon: 'lucide:map-pin', name: 'mosques.title' },
+  moon: { path: '/moon-sighting', icon: 'lucide:moon', name: 'moon.title' },
+  eclipse: { path: '/eclipses', icon: 'lucide:eclipse', name: 'eclipse.title' },
   tasbih: { path: '/tasbih', icon: 'lucide:circle-dot-dashed', name: 'tasbih.title' },
   zikir: { path: '/my-zikir', icon: 'lucide:pencil', name: 'zikir.title' },
   recitation: { path: '/yasin-tahlil', icon: 'lucide:scroll-text', name: 'recitation.title' },

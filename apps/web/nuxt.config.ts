@@ -19,11 +19,11 @@ export default defineNuxtConfig({
     // idled-in the admin layout and, through it, `supabase-js` (about 200 KB).
     // Only the admin needs that; it loads when an admin opens it.
     // The guides' library waits the same way, for a guide to start, and the map's for
-    // the map to be opened.
+    // the map to be opened, and the astronomy library for a crescent to be near.
     "build:manifest": (manifest) => {
       for (const [key, file] of Object.entries(manifest)) {
         const text = `${key} ${file.src ?? ""} ${file.file ?? ""} ${file.name ?? ""}`;
-        if (/admin|supabase|guideTour|driver\.js|MapCanvas|maplibre/i.test(text)) {
+        if (/admin|supabase|guideTour|driver\.js|MapCanvas|maplibre|moon-sighting|\bmoon$|eclipse|OrbitControls/i.test(text)) {
           file.prefetch = false;
           file.preload = false;
         }
@@ -109,7 +109,7 @@ export default defineNuxtConfig({
           options: { cacheName: "i18n-messages", expiration: { maxEntries: 12 } },
         },
         {
-          urlPattern: /\/(patterns|mosaic|quran)\/[^/]+\.(webp|svg|json)$/,
+          urlPattern: /\/(patterns|mosaic|quran|eclipse)\/[^/]+\.(webp|svg|json)$/,
           handler: "CacheFirst",
           options: {
             cacheName: "lazy-assets",

@@ -79,6 +79,37 @@ Hijri month. Seen, the next month starts the following day; not seen, the month
 completes 30 days. An **Admin** records the official announcement for Ramadan,
 Syawal and Zulhijjah; until then those dates are **tentative**.
 
+## Ijtimak
+
+The new moon: the moment the moon passes the sun in the sky. A Hijri month starts after it,
+never at it.
+
+## Sighting evening
+
+The evening of the 29th of a Hijri month, when the next month's crescent is looked for.
+
+## Sighting site
+
+A place in Brunei where the crescent is looked for: Tanjung Batu, Bukit Agok, Bukit Ambog
+or Bukit Lumut.
+
+## Visibility criterion
+
+The MABIMS rule (imkanur rukyah): at sunset the crescent stands at least 3° above the horizon
+(**altitude**) and at least 6.4° from the sun (**elongation**), both as seen from the site.
+
+## Umbra and penumbra
+
+The two parts of a shadow in sunlight. In the **umbra** the sun is wholly hidden; in the
+**penumbra** round it, part of the sun still shines.
+
+## Eclipse kinds
+
+Of the moon: **total** (the whole moon in the umbra), **partial** (part of it) or
+**penumbral** (only in the penumbra, hard to notice). Of the sun: **total**, **annular** (the
+moon is too far away to hide all of it and leaves a ring) or **partial**. The kind is the
+greatest anywhere on Earth; one place may see less.
+
 ## Missed fast
 
 A fast of Ramadan the reader did not keep and has to repay (qadha), counted under

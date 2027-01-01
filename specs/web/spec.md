@@ -220,12 +220,14 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   eve it says Ramadan starts tomorrow, or may start tomorrow while the moon sighting
   is not recorded. The rest of the year, on a phone on its side, and with no known
   Hijri months, there is nothing.
-- **Three or four pages.** The summary turns up and down too: page one is the
+- **Three to five pages.** The summary turns up and down too: page one is the
   dashboard, the last page is **Special days**, this month's important dates, and before it
   stands **Mosques**, the nearest one and what is on (see
   [`../mosques/spec.md`](../mosques/spec.md)). In
   Ramadan, and from three days before a day planned to repay a missed fast, the **fasting page** stands
-  right after the dashboard while it has something to ask or show. The rules below for page
+  right after the dashboard while it has something to ask or show. From seven days before a
+  sighting evening until the month starts, the **moon page** stands before Mosques (see
+  [`../moon-sighting/spec.md`](../moon-sighting/spec.md)). The rules below for page
   two hold for each later page in turn. A swipe up, the
   wheel, the down arrow or Page Down opens page two; the opposite goes back. The
   pages loop: going on from the end of page two brings page one in from below, as
@@ -622,7 +624,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 ### Guides
 
 - Each module with controls that are easy to miss has a short guide of its own: Home,
-  Missed fasts, the monthly table, the graph, Special days, Tasbih, My zikir, the Quran verse
+  Missed fasts, the monthly table, the graph, Special days, Moon sighting, Eclipses, Tasbih, My zikir, the Quran verse
   challenge and Your data. There is no tour of the whole app. The steps are listed in
   `apps/web/app/utils/guides.ts`, their sentences in the catalogues.
 - A step dims the page, lights one real control and says in one sentence what it is
@@ -812,7 +814,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 ### Admin menu
 
 - `/admin/menu` has a switch for each mini app: prayer times, special days, missed fasts,
-  mosques, tasbih, Yasin and tahlil, selected doa and the Quran verse challenge. A switch saves
+  mosques, moon sighting, eclipses, tasbih, Yasin and tahlil, selected doa and the Quran verse challenge. A switch saves
   at once; when that fails it goes back and says so. Admins only.
 - A hidden mini app is in neither menu, its guides are not on `/help`, and news of it is not
   told, nor counted as seen, until it is back. Its pages still open by address, and links
@@ -1649,3 +1651,6 @@ None published. Consumes core and the Data port.
   grey instead of black.
 - 2027-01-01 — add `/admin/menu`, to show or hide each mini app.
 - 2027-01-01 — add `/yasin-tahlil` and `/doa`; Home's news of missed fasts makes room for it.
+- 2027-01-01 — add `/moon-sighting` and a moon page on Home; Home's news of syncing makes
+  room for it.
+- 2027-01-01 — add `/eclipses`; Home's news of mosques makes room for it.

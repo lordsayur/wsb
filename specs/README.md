@@ -29,6 +29,8 @@ language; see [`CONTEXT-MAP.md`](./CONTEXT-MAP.md) for how they relate.
 | Tasbih (core domain) | `packages/core` + `apps/web` | [`tasbih/spec.md`](./tasbih/spec.md) |
 | Yasin and tahlil (core domain) | `packages/core` + `packages/data` + `apps/web` | [`yasin-tahlil/spec.md`](./yasin-tahlil/spec.md) |
 | Selected doa (core domain) | `packages/data` + `apps/web` | [`doa/spec.md`](./doa/spec.md) |
+| Moon sighting (core domain) | `packages/core` + `apps/web` | [`moon-sighting/spec.md`](./moon-sighting/spec.md) |
+| Eclipses (core domain) | `packages/core` + `apps/web` | [`eclipses/spec.md`](./eclipses/spec.md) |
 | Personal data (supporting domain) | `packages/core` + `apps/web` | [`personal-data/spec.md`](./personal-data/spec.md) |
 | Analytics (supporting domain) | `supabase/migrations` + `packages/data` + `apps/web` | [`analytics/spec.md`](./analytics/spec.md) |
 | Notifications (supporting domain) | `packages/data` + `supabase/migrations` + `apps/web` | [`notifications/spec.md`](./notifications/spec.md) |

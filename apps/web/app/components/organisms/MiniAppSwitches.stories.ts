@@ -15,7 +15,7 @@ type Story = StoryObj<typeof MiniAppSwitches>
 export const Default: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getAllByRole('switch', { checked: true })).toHaveLength(7)
+    await expect(canvas.getAllByRole('switch', { checked: true })).toHaveLength(MINI_APP_IDS.length - 1)
     const doa = canvas.getByRole('switch', { name: 'Doa pilihan' })
     await expect(doa).not.toBeChecked()
     await userEvent.click(doa)

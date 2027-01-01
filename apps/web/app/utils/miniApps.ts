@@ -18,6 +18,8 @@ export const MINI_APPS: readonly MiniApp[] = [
   { id: 'importantDates', path: '/important-dates', icon: 'lucide:calendar-days', name: 'action.importantDates', group: 'times' },
   { id: 'missedFasts', path: '/missed-fasts', icon: 'lucide:calendar-check', name: 'action.missedFasts', group: 'times' },
   { id: 'mosques', path: '/mosques', icon: 'lucide:map-pin', name: 'mosques.title', group: 'times' },
+  { id: 'moonSighting', path: '/moon-sighting', icon: 'lucide:moon', name: 'moon.title', group: 'times' },
+  { id: 'eclipses', path: '/eclipses', icon: 'lucide:eclipse', name: 'eclipse.title', group: 'times' },
   { id: 'tasbih', path: '/tasbih', icon: 'lucide:circle-dot-dashed', name: 'action.tasbih', group: 'worship', also: '/my-zikir' },
   { id: 'recitation', path: '/yasin-tahlil', icon: 'lucide:scroll-text', name: 'action.recitation', group: 'worship' },
   { id: 'doa', path: '/doa', icon: 'lucide:book-heart', name: 'doa.title', group: 'worship' },

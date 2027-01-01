@@ -53,6 +53,7 @@ import {
   type PrayerBoundaries,
 } from '~/utils/background'
 import { DEFAULT_MODE, type ThemeMode } from '~/utils/theme'
+import { supportsWebGL } from '~/utils/webgl'
 
 // specs/web/spec.md — the 3D scene is its own chunk: a reader on the aurora (or
 // without WebGL) never downloads three.js, and the light arrives after paint.
@@ -94,16 +95,6 @@ let motionQuery: MediaQueryList | null = null
 
 function onMotionChange(event: MediaQueryListEvent) {
   reducedMotion.value = event.matches
-}
-
-/** No WebGL means no scene: the flat band is the whole backdrop then. */
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    return canvas.getContext('webgl2') != null
-  } catch {
-    return false
-  }
 }
 
 /** specs/web/spec.md — Data Saver or a slow link keeps the flat band: the

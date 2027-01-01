@@ -138,6 +138,27 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
 - **Depends on:** Prayer Times (prayer times and districts), Data (same Supabase project,
   same allowlist).
 
+## Moon sighting — core domain
+
+- **Owns:** where the new crescent stands over Brunei's sighting sites, the visibility
+  criterion, and the forecast start of any Hijri month.
+- **Published language:** `MoonForecast`, `Evening`, `Sky`, `SightingSiteId`. See
+  [`moon-sighting/spec.md`](./moon-sighting/spec.md).
+- **Invariant:** it predicts and never decides: a recorded sighting and the Taqwim always
+  win, and nothing it works out is stored. It is its own entry, `@wsb/core/moon`, so no other
+  shell bundles the astronomy library.
+- **Depends on:** Prayer Times (Hijri months in force, districts).
+
+## Eclipses — core domain
+
+- **Owns:** when the moon and the sun are eclipsed, how the shadows lie at any minute, and
+  what of it Brunei sees.
+- **Published language:** `Eclipse`, `Shadow`, `LocalView`, `Pass`. See
+  [`eclipses/spec.md`](./eclipses/spec.md).
+- **Invariant:** it is its own entry, `@wsb/core/eclipse`, so no other shell bundles the
+  astronomy library. Shadows are plain numbers; only the shell knows 3D.
+- **Depends on:** nothing.
+
 ## Personal data — supporting domain
 
 - **Owns:** entries, how two copies merge, the backup file, and sync through the reader's

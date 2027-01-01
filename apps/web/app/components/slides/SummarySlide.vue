@@ -21,6 +21,15 @@
     </FastingToday>
   </div>
 
+  <div v-if="moon" class="page">
+    <HomeMoon v-bind="moon" :stale="datesStale" :background="background" @retry="loadMoon">
+      <NuxtLink class="all" to="/moon-sighting">
+        {{ t('moon.all') }}
+        <Icon name="lucide:chevron-right" class="chevron" aria-hidden="true" />
+      </NuxtLink>
+    </HomeMoon>
+  </div>
+
   <div class="page">
     <HomeMosques
       v-bind="mosquePage"
@@ -64,16 +73,18 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — the summary slide (`/`), fed by the deck: the dashboard,
-// then fasting on the days it matters, the mosques close by, and this month's important
+// then fasting on the days it matters, the moon when a crescent is near, the mosques close by, and this month's important
 // dates. The layout's slide scrolls them.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { districtAt, mosqueDigest, type District } from '@wsb/core'
 import FastingToday from '~/components/organisms/FastingToday.vue'
 import HomeDates from '~/components/organisms/HomeDates.vue'
+import HomeMoon from '~/components/organisms/HomeMoon.vue'
 import HomeMosques from '~/components/organisms/HomeMosques.vue'
 import HomeSummary from '~/components/organisms/HomeSummary.vue'
 import { useFasting } from '~/composables/useFasting'
+import { useHomeMoon } from '~/composables/useHomeMoon'
 import { useHomeDeckContext } from '~/composables/useHomeDeck'
 import { useImportantDates } from '~/composables/useImportantDates'
 import { useFavouriteMosques } from '~/composables/useFavouriteMosques'
@@ -86,7 +97,7 @@ const props = defineProps<{
   /** The fasting page is on show, or a page is still turning. */
   fastingOpen: boolean
 }>()
-const emit = defineEmits<{ fasting: [shown: boolean]; place: [district: District | null] }>()
+const emit = defineEmits<{ fasting: [shown: boolean]; moon: [shown: boolean]; place: [district: District | null] }>()
 
 const { t } = useI18n()
 const { background, timeFormat } = useSettings()
@@ -133,6 +144,20 @@ const summary = computed(() => ({
   headingNote: ramadanNote.value,
   districtLabel: t(`district.${district.value}`),
 }))
+
+// --- The moon: from seven days before its crescent is looked for ---
+
+const { moon, load: loadMoon } = useHomeMoon(
+  () => months.value,
+  () => today.value,
+  () => district.value,
+  () => timeFormat.value,
+)
+watch(
+  () => moon.value !== null,
+  (shown) => emit('moon', shown),
+  { immediate: true },
+)
 
 // --- Mosques: the nearest, and what is on for four days ---
 

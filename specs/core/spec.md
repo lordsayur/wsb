@@ -339,3 +339,4 @@ Names only; shapes finalized in code.
 - 2026-12-27 — add Hijri months with moon sighting, and the important dates
   derived from them.
 - 2026-12-27 — add the countdown to Ramadan.
+- 2027-01-01 — add `moonWatch`, the month whose crescent is near; `formatNumber` takes decimals.

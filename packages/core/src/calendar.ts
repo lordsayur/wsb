@@ -87,6 +87,34 @@ export function sightingDate(
   return previous ? shiftDate(previous.start, 28) : null
 }
 
+/** The MABIMS criterion, at sunset: both at least this, in degrees. */
+export const MIN_ALTITUDE = 3
+export const MIN_ELONGATION = 6.4
+
+/** The crescent is announced this many days before the evening it is looked for. */
+export const MOON_WATCH_DAYS = 7
+
+export interface MoonWatch {
+  month: HijriMonth
+  /** The evening its crescent is looked for. */
+  evening: string
+  /** Days left to that evening: 0 on it, negative once it is over. */
+  days: number
+}
+
+/** specs/moon-sighting/spec.md — the month whose crescent is near, until it starts. */
+export function moonWatch(
+  hijriMonths: readonly HijriMonth[],
+  today: string,
+): MoonWatch | null {
+  const months = applySightings(hijriMonths)
+  const month = months.find(({ start }) => start > today)
+  const evening = month && sightingDate(months, month)
+  if (!month || !evening) return null
+  const days = daysBetween(today, evening)
+  return days <= MOON_WATCH_DAYS ? { month, evening, days } : null
+}
+
 /** Spellings MORA has used that differ from `HIJRI_MONTHS`. */
 const MONTH_ALIASES: Readonly<Record<string, number>> = {
   muharam: 1,
