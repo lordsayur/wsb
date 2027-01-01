@@ -58,21 +58,15 @@
                 {{ settingsLabel }}
               </button>
               <hr class="divider" />
-              <button type="button" role="menuitem" @click="openPrayerTimes">
-                <Icon name="lucide:chart-line" aria-hidden="true" />
-                {{ prayerTimesLabel }}
-              </button>
-              <button type="button" role="menuitem" @click="openImportantDates">
-                <Icon name="lucide:calendar-days" aria-hidden="true" />
-                {{ importantDatesLabel }}
-              </button>
-              <button type="button" role="menuitem" @click="openMissedFasts">
-                <Icon name="lucide:calendar-check" aria-hidden="true" />
-                {{ missedFastsLabel }}
-              </button>
-              <button type="button" role="menuitem" @click="openMosques">
-                <Icon name="lucide:map-pin" aria-hidden="true" />
-                {{ mosquesLabel }}
+              <button
+                v-for="app in apps.filter(({ group }) => group === 'times')"
+                :key="app.id"
+                type="button"
+                role="menuitem"
+                @click="openApp(app.id)"
+              >
+                <Icon :name="app.icon" aria-hidden="true" />
+                {{ app.label }}
               </button>
               <button type="button" role="menuitem" @click="openNotifications">
                 <Icon name="lucide:bell" aria-hidden="true" />
@@ -84,13 +78,15 @@
                 />
                 <span v-if="hasUnread" class="visually-hidden">{{ unreadLabel }}</span>
               </button>
-              <button type="button" role="menuitem" @click="openTasbih">
-                <Icon name="lucide:circle-dot-dashed" aria-hidden="true" />
-                {{ tasbihLabel }}
-              </button>
-              <button type="button" role="menuitem" @click="openAyat">
-                <Icon name="lucide:book-open" aria-hidden="true" />
-                {{ ayatLabel }}
+              <button
+                v-for="app in apps.filter(({ group }) => group === 'worship')"
+                :key="app.id"
+                type="button"
+                role="menuitem"
+                @click="openApp(app.id)"
+              >
+                <Icon :name="app.icon" aria-hidden="true" />
+                {{ app.label }}
               </button>
               <button type="button" role="menuitem" @click="openDownloads">
                 <Icon name="lucide:download" aria-hidden="true" />
@@ -209,6 +205,7 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — organism: footer with district + menu and data source.
+import type { MiniAppId } from '@wsb/data/menu'
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import DistrictSelector, {
   type DistrictOption,
@@ -262,18 +259,14 @@ defineProps<{
   installLabel: string
   /** Install is offered only while the app is not already installed. */
   showInstall?: boolean
-  prayerTimesLabel: string
-  importantDatesLabel: string
-  missedFastsLabel: string
-  mosquesLabel: string
+  /** The mini apps on the menu, in order. */
+  apps: readonly { id: MiniAppId; icon: string; label: string; group: 'times' | 'worship' }[]
   notificationsLabel: string
   helpLabel: string
   aboutLabel: string
   feedbackLabel: string
   unreadLabel: string
   hasUnread?: boolean
-  tasbihLabel: string
-  ayatLabel: string
   reloadDataLabel: string
   reloadAppLabel: string
   yourDataLabel: string
@@ -300,16 +293,11 @@ const emit = defineEmits<{
   shareOpen: []
   downloads: []
   install: []
-  prayerTimes: []
-  importantDates: []
-  missedFasts: []
-  mosques: []
+  app: [id: MiniAppId]
   notifications: []
   help: []
   about: []
   feedback: []
-  tasbih: []
-  ayat: []
   reloadData: []
   reloadApp: []
   yourData: []
@@ -355,33 +343,13 @@ function openDownloads() {
   close()
 }
 
-function openPrayerTimes() {
-  emit('prayerTimes')
-  close()
-}
-
-function openImportantDates() {
-  emit('importantDates')
-  close()
-}
-
-function openMissedFasts() {
-  emit('missedFasts')
-  close()
-}
-
-function openMosques() {
-  emit('mosques')
+function openApp(id: MiniAppId) {
+  emit('app', id)
   close()
 }
 
 function openInstall() {
   emit('install')
-  close()
-}
-
-function openTasbih() {
-  emit('tasbih')
   close()
 }
 
@@ -402,11 +370,6 @@ function openAbout() {
 
 function openFeedback() {
   emit('feedback')
-  close()
-}
-
-function openAyat() {
-  emit('ayat')
   close()
 }
 

@@ -3,6 +3,15 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.9.0 — 2027-01-01
+
+- New: Yasin and tahlil with their doa, to read from top to bottom, with a counter at every repetition. Tap the highlighted words or the counter to count
+- New: twelve selected doa, such as Selamat, Kesyukuran, Tolak Bala, Hajat and Istikharah
+- Choose the text size and the paper colour for Yasin, tahlil and doa
+- Every page now takes the colour of the background you chose on Home
+- Woven cloth is now dark grey instead of black in dark mode
+- For admins: edit the texts, add doa, and choose which mini apps the menu shows
+
 ## 4.8.0 — 2026-12-31
 
 - Share prayer times as an image

@@ -52,6 +52,11 @@ export const GUIDES = {
     { id: 'edit', target: 'zikir-edit' },
     { id: 'add', target: 'zikir-add' },
   ],
+  recitation: [
+    { id: 'outline', target: 'recitation-outline' },
+    { id: 'size', target: 'recitation-size' },
+    { id: 'count', target: 'recitation-count' },
+  ],
   quran: [
     { id: 'scope', target: 'quran-scope' },
     { id: 'start', target: 'quran-start' },
@@ -71,9 +76,9 @@ export const NEWS: readonly (GuideStep & {
   /** The guide or new step that shows the feature; who saw that needs no news of it. */
   shownBy?: string
 })[] = [
-  { id: 'fasts', target: 'home-menu', to: '/missed-fasts', shownBy: 'fasts' },
   { id: 'sync', target: 'home-menu', to: '/your-data', shownBy: 'data.sync' },
   { id: 'mosques', target: 'home-menu', to: '/mosques', shownBy: 'mosques' },
+  { id: 'recitation', target: 'home-menu', to: '/yasin-tahlil', shownBy: 'recitation' },
 ]
 
 /** What the device keeps once a new step or a piece of news was shown. */
@@ -119,6 +124,7 @@ export const GUIDE_PAGES: Record<GuideId, { path: string; icon: string; name: st
   mosques: { path: '/mosques', icon: 'lucide:map-pin', name: 'mosques.title' },
   tasbih: { path: '/tasbih', icon: 'lucide:circle-dot-dashed', name: 'tasbih.title' },
   zikir: { path: '/my-zikir', icon: 'lucide:pencil', name: 'zikir.title' },
+  recitation: { path: '/yasin-tahlil', icon: 'lucide:scroll-text', name: 'recitation.title' },
   quran: { path: '/quran-verse-challenge', icon: 'lucide:book-open', name: 'ayat.title' },
   data: { path: '/your-data', icon: 'lucide:save', name: 'data.title' },
 }

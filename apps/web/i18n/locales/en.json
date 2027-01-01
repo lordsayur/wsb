@@ -44,7 +44,8 @@
     "install": "Install app",
     "importantDates": "Special days",
     "missedFasts": "Missed fasts",
-    "help": "Help"
+    "help": "Help",
+    "recitation": "Yasin and tahlil"
   },
   "source": {
     "label": "Data source",
@@ -425,6 +426,96 @@
       "ownerHint": "This decides which proof the form to manage the page asks for. Readers do not see it.",
       "usePhoto": "Use this photo",
       "hasPhoto": "Has a photo"
+    },
+    "texts": {
+      "title": "Recitations",
+      "intro": "Change Yasin, tahlil and the doa, or add a doa. Readers see a change once you publish it.",
+      "signInHint": "Sign in with an authorized Google account to change the recitations.",
+      "all": "All recitations",
+      "newDoa": "New doa",
+      "state": {
+        "booklet": "Booklet",
+        "edited": "Edited",
+        "live": "Published",
+        "hidden": "Hidden",
+        "draft": "Draft"
+      },
+      "names": "Name and visibility",
+      "nameHint": "Malay is required. A language left empty shows the Malay name.",
+      "bookletNameHint": "Leave empty to keep the booklet's name.",
+      "locale": {
+        "ms": "Malay",
+        "en": "English",
+        "ms-Arab": "Malay (Jawi)",
+        "ar": "Arabic"
+      },
+      "hide": "Hide from readers",
+      "pieces": "Text",
+      "piecesHint": "Tap a piece to change it. Quran verses are locked.",
+      "emptyPiece": "Empty",
+      "locked": "Locked",
+      "lockedHint": "The words come from the Quran text in the app. Choose which verses to show.",
+      "partAyah": "Part of a verse, as in the booklet. It can be moved or removed.",
+      "surah": "Surah",
+      "fromAyah": "From verse",
+      "toAyah": "To verse",
+      "words": "Arabic text",
+      "repeat": "Times to recite",
+      "note": "Label",
+      "noNote": "None",
+      "marks": "After each verse",
+      "markNumber": "Verse number",
+      "mark": {
+        "star": "Star ۞",
+        "none": "Nothing"
+      },
+      "joined": "Continue the paragraph above",
+      "basmalah": "Basmalah above it",
+      "titled": "Show the surah name above it",
+      "up": "Move up",
+      "down": "Move down",
+      "removePiece": "Delete this piece",
+      "removeConfirm": "Delete this piece?",
+      "wordsBelow": "Add text below",
+      "versesBelow": "Add verses below",
+      "addWords": "Add text",
+      "addVerses": "Add Quran verses",
+      "preview": "Preview",
+      "edit": "Edit",
+      "save": "Save draft",
+      "publish": "Publish",
+      "publishConfirm": "Publish this to every reader?",
+      "restore": "Restore booklet text",
+      "restoreConfirm": "Replace what is here with the booklet text? Readers see it once you publish.",
+      "discard": "Discard draft",
+      "discardConfirm": "Discard this draft? It cannot be brought back.",
+      "delete": "Delete doa",
+      "deleteConfirm": "Delete {name} for every reader? It cannot be brought back.",
+      "saved": "Draft saved.",
+      "published": "Published.",
+      "discarded": "Draft discarded.",
+      "deleted": "Deleted.",
+      "changed": "Someone else changed this text, so yours was not saved. Copy what you need, then open it again from the list.",
+      "noAyahs": "The Quran text could not be loaded. Check your connection.",
+      "invalid": {
+        "shape": "This text could not be read.",
+        "title": "Write the Malay name.",
+        "titleLong": "The name is too long.",
+        "noBlocks": "Add at least one piece.",
+        "tooMany": "There are too many pieces.",
+        "empty": "Write the Arabic text, or delete this piece.",
+        "arabic": "Use Arabic letters only. Remove any Latin letters or digits.",
+        "long": "This piece is too long. Split it in two.",
+        "passage": "These verses do not exist.",
+        "repeat": "Use a whole number from 1 to 1000."
+      }
+    },
+    "menu": {
+      "title": "Menu",
+      "intro": "Choose which mini apps readers find in the menu. A hidden one still opens from a link. Changes show the next time the app is opened.",
+      "signInHint": "Sign in with an authorized Google account to change the menu.",
+      "shown": "Shown",
+      "hidden": "Hidden"
     }
   },
   "hijri": {
@@ -869,9 +960,9 @@
     "new": "New",
     "open": "Show me",
     "news": {
-      "fasts": "Keep count of the Ramadan fasts you missed and plan when to repay them. It is in Missed fasts.",
       "sync": "Sync your missed fasts and zikir between devices. It is in Your data.",
-      "mosques": "Find the mosques near you and what is on there. It is in Mosques."
+      "mosques": "Find the mosques near you and what is on there. It is in Mosques.",
+      "recitation": "Read Yasin, tahlil and 12 selected doa, with a counter at every repetition. They are in the menu."
     },
     "steps": {
       "home": {
@@ -921,6 +1012,11 @@
       "mosques": {
         "near": "Let the app use your location to put the nearest mosque first. Your location stays on your device.",
         "find": "Search by name or place, or choose a district."
+      },
+      "recitation": {
+        "outline": "Jump to Yasin, tahlil or their prayers from here.",
+        "size": "Change the size of the text and the colour of the paper here.",
+        "count": "Where a text is repeated, tap the tinted words or the number to count. Hold the number to take one away or reset."
       }
     }
   },
@@ -939,7 +1035,8 @@
       "quran": "Test yourself on a random verse",
       "zikir": "Set up zikir with limits",
       "data": "Keep your records safe",
-      "mosques": "Mosques near you, how to get there and what is on."
+      "mosques": "Mosques near you, how to get there and what is on.",
+      "recitation": "Read Yasin and tahlil, and count as you go"
     }
   },
   "data": {
@@ -1181,6 +1278,68 @@
       "closer": "Zoom in until you see the buildings.",
       "outside": "This spot is not in Brunei.",
       "failed": "The map could not be loaded. It needs a connection. You can fill in the form without it."
+    }
+  },
+  "recitation": {
+    "title": "Yasin and tahlil",
+    "intro": "Yasin, tahlil and their prayers on one page, with a counter at every repetition.",
+    "outline": "Parts of this page",
+    "parts": {
+      "yasin": "Yasin",
+      "doaYasin": "Doa Yasin",
+      "tahlil": "Tahlil",
+      "doaTahlil": "Doa Tahlil"
+    },
+    "size": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "resume": "Continue from {place}",
+    "ayah": "{surah} {ayah}",
+    "tap": "Tap to count",
+    "undo": "Minus one",
+    "reset": "Reset",
+    "again": "Start again",
+    "againConfirm": "Clear every count on this page?",
+    "man": "For a man",
+    "woman": "For a woman",
+    "source": "Order, prayers and counts follow",
+    "quran": "Quran text",
+    "saveFailed": "This device is not keeping your place.",
+    "hold": "Hold to take one away or reset",
+    "otherNeed": "For someone else, in place of حَاجَتِنَا",
+    "clear": "Reset all counts"
+  },
+  "reader": {
+    "settings": "Text and paper",
+    "paper": "Paper",
+    "papers": {
+      "home": "Same as Home",
+      "sepia": "Sepia",
+      "white": "White",
+      "green": "Green",
+      "grey": "Grey",
+      "night": "Night",
+      "own": "Your own"
+    }
+  },
+  "doa": {
+    "title": "Selected doa",
+    "intro": "Doa commonly read in Brunei, in Arabic.",
+    "all": "All doa",
+    "next": "Next: {name}",
+    "names": {
+      "kanzulArasy": "Doa Kanzul ‘Arasy",
+      "sultan": "Doa Peliharakan Sultan dan Negara Brunei Darussalam",
+      "selamat": "Doa Selamat",
+      "kesyukuran": "Doa Kesyukuran",
+      "jamuan": "Doa Lepas Jamuan",
+      "tolakBala": "Doa Tolak Bala",
+      "hajat": "Doa Hajat",
+      "nisfuSyaban": "Doa Nisfu Sya‘ban",
+      "akhirTahun": "Doa Akhir Tahun Hijrah",
+      "awalTahun": "Doa Awal Tahun Hijrah",
+      "istikharah": "Doa Solat Istikharah",
+      "penutup": "Doa Penutup"
     }
   }
 }

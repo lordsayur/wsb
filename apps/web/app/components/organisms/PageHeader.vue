@@ -1,5 +1,5 @@
 <template>
-  <header class="page-header">
+  <header class="page-header" :class="{ slim: !title }">
     <div class="bar">
       <PageMenu class="menu" />
 
@@ -12,7 +12,7 @@
       </div>
     </div>
 
-    <div class="head">
+    <div v-if="title" class="head">
       <h1 class="title">{{ title }}</h1>
       <slot name="badge" />
     </div>
@@ -29,12 +29,13 @@
 // specs/web/spec.md — organism: every page outside the home deck shares one
 // header. The nav row holds the menu (settings plus every destination) and the
 // basmalah; below it come the page title, an optional intro and an optional row
-// of tabs. Flat: one bottom rule, no card and no pill.
+// of tabs. Flat: one bottom rule, no card and no pill. Without a title only the
+// nav row and the tabs stay in sight, for a page that shows its title in the text.
 import BasmalahText from '../atoms/BasmalahText.vue'
 import PageMenu from './PageMenu.vue'
 
 defineProps<{
-  title: string
+  title?: string
   intro?: string
 }>()
 </script>
@@ -53,6 +54,17 @@ defineProps<{
   padding: calc(var(--space-4) + var(--safe-top)) 0 var(--space-4);
   background: var(--bg);
   border-bottom: 1px solid var(--border);
+}
+
+.slim {
+  gap: 0;
+  /* To the page's edges: Arabic letters reach a little past their column. */
+  width: auto;
+  margin-inline: calc(-1 * var(--space-5));
+  padding: calc(var(--space-2) + var(--safe-top)) var(--space-5) 0;
+}
+.slim .extra {
+  padding: 0;
 }
 
 /* The nav row: three equal tracks, so the basmalah is always dead centre no

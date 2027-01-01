@@ -1,0 +1,95 @@
+import type { Meta, StoryObj } from '@storybook/vue3'
+import { expect, fireEvent, fn, userEvent, within } from '@storybook/test'
+import { RECITATION } from '@wsb/data/recitation'
+import { DOA } from '@wsb/data/recitation/doa'
+import RecitationText from './RecitationText.vue'
+import { PAPER_IDS, paperStyle, type PaperChoice } from '~/utils/paper'
+
+// specs/yasin-tahlil/spec.md — organism: text on ruled lines, on every paper.
+const on = (paper: PaperChoice, own = '') => () => ({
+  setup: () => ({ style: { ...paperStyle(paper, own), background: 'var(--bg)', color: 'var(--fg)', padding: '1rem', maxWidth: '390px' } }),
+  template: '<div :style="style"><story /></div>',
+})
+const doaYasin = RECITATION[1]!.blocks
+const meta: Meta<typeof RecitationText> = {
+  title: 'Organisms/RecitationText',
+  component: RecitationText,
+  args: { blocks: doaYasin, counts: {}, onStep: fn(), onReset: fn() },
+  decorators: [on('sepia')],
+}
+export default meta
+type Story = StoryObj<typeof RecitationText>
+
+/** The repeated sentences stay inside their paragraph. */
+export const Sentence: Story = {
+  play: async ({ canvasElement }) => {
+    const texts = canvasElement.querySelectorAll('.ayah-text:has(.repeated)')
+    await expect(texts).toHaveLength(1)
+    await expect(within(texts[0] as HTMLElement).getAllByRole('button')).toHaveLength(2)
+    // A counter never makes its line taller than the others.
+    const line = parseFloat(getComputedStyle(texts[0]!).lineHeight)
+    const lines = texts[0]!.getBoundingClientRect().height / line
+    await expect(Math.abs(lines - Math.round(lines))).toBeLessThan(0.02)
+  },
+}
+export const Passage: Story = {
+  args: { blocks: RECITATION[2]!.blocks.filter(({ heading }) => heading?.surah === 112) },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.after .inline-tasbih')).toBeVisible()
+    // Tinted whole, with its basmalah, and its lines stay as wide as the others.
+    await expect(canvasElement.querySelectorAll('.passage .ayah-text')).toHaveLength(2)
+  },
+}
+const textsOf = (canvasElement: HTMLElement) => canvasElement.querySelectorAll<HTMLElement>('.repeated')
+export const TapTheWords: Story = {
+  args: { counts: { 'doaYasin-5': 3 } },
+  play: async ({ canvasElement, args }) => {
+    const [first, full] = textsOf(canvasElement)
+    await userEvent.click(first!)
+    await expect(args.onStep).toHaveBeenCalledTimes(1)
+    await expect(args.onStep).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'doaYasin-3' }), 1)
+    // At its target, and words that do not repeat.
+    await userEvent.click(full!)
+    await userEvent.click(canvasElement.querySelector('[data-place="doaYasin-1"]')!)
+    // A finger that moved, and one that stayed.
+    fireEvent.pointerDown(first!, { clientX: 10, clientY: 10 })
+    fireEvent.click(first!, { clientX: 10, clientY: 40 })
+    fireEvent.pointerDown(first!, { clientX: 10, clientY: 10 })
+    await new Promise((done) => setTimeout(done, 500))
+    fireEvent.click(first!, { clientX: 10, clientY: 10 })
+    await expect(args.onStep).toHaveBeenCalledTimes(1)
+    // The counter itself counts once, not twice.
+    await userEvent.click(within(canvasElement).getAllByRole('button')[0]!)
+    await expect(args.onStep).toHaveBeenCalledTimes(2)
+  },
+}
+export const TapThePassage: Story = {
+  args: Passage.args,
+  play: async ({ canvasElement, args }) => {
+    for (const line of canvasElement.querySelectorAll('.passage .ayah-text')) await userEvent.click(line)
+    await expect(args.onStep).toHaveBeenCalledTimes(2)
+  },
+}
+export const OnePhrasePerLine: Story = { args: { blocks: DOA[0]!.blocks } }
+export const SomeoneElsesNeed: Story = {
+  args: { blocks: DOA[6]!.blocks },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText(/Bagi hajat orang lain/)).toBeVisible()
+  },
+}
+export const Papers: Story = {
+  render: (args) => ({
+    components: { RecitationText },
+    setup: () => ({
+      args,
+      styles: [...PAPER_IDS.map((id) => paperStyle(id, '')), paperStyle('own', '#24405a')].map((style) => ({
+        ...style,
+        background: 'var(--bg)',
+        color: 'var(--fg)',
+        padding: '1rem',
+      })),
+    }),
+    template: '<div v-for="(style, i) in styles" :key="i" :style="style"><RecitationText v-bind="args" /></div>',
+  }),
+  args: { blocks: doaYasin.slice(2, 3), counts: { 'doaYasin-3': 2 } },
+}

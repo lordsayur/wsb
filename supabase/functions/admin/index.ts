@@ -17,6 +17,8 @@ import { MORA_PAGE_URL, fetchMoraItems, normalizeMoraItems } from '@wsb/data/mor
 import { isMonth, validateRecordEdit, type AdminRecord } from '@wsb/data/admin.ts'
 import { validateAnnouncement } from '@wsb/data/notifications.ts'
 import { findCaller, mosqueAction } from './mosques.ts'
+import { menuAction } from './menu.ts'
+import { recitationAction } from './recitations.ts'
 
 interface AdminRow {
   prayer_date: string
@@ -188,6 +190,11 @@ export default {
       if (mosque) return json(mosque.body, mosque.status)
       // specs/mosques/spec.md — everything below is for admins only.
       if (caller.role !== 'admin') return json({ error: 'Forbidden' }, 403)
+
+      const recitation = await recitationAction(db, body)
+      if (recitation) return json(recitation.body, recitation.status)
+      const menu = await menuAction(db, body)
+      if (menu) return json(menu.body, menu.status)
 
       if (body.action === 'import') {
         const target = isMonth(body.month) ? body.month : monthOf(bruneiNow().date)

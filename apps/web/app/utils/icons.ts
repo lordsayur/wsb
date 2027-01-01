@@ -2,6 +2,8 @@
 // this list so stories render offline without the Nuxt runtime.
 export const ICONS = [
   'lucide:archive',
+  'lucide:a-arrow-down',
+  'lucide:a-arrow-up',
   'lucide:arrow-down',
   'lucide:arrow-left',
   'lucide:arrow-up',
@@ -14,6 +16,7 @@ export const ICONS = [
   'lucide:cloud-check',
   'lucide:cloud-off',
   'lucide:copy',
+  'lucide:book-heart',
   'lucide:book-open',
   'lucide:calendar-check',
   'lucide:calendar-days',
@@ -37,12 +40,14 @@ export const ICONS = [
   'lucide:pencil',
   'lucide:play',
   'lucide:loader-circle',
+  'lucide:lock',
   'lucide:maximize-2',
   'lucide:moon',
   'lucide:plus',
   'lucide:refresh-cw',
   'lucide:rotate-ccw',
   'lucide:save',
+  'lucide:scroll-text',
   'lucide:settings',
   'lucide:share-2',
   'lucide:shield-check',
@@ -52,5 +57,6 @@ export const ICONS = [
   'lucide:sun-dim',
   'lucide:trash-2',
   'lucide:star',
+  'lucide:undo-2',
   'lucide:x',
 ] as const

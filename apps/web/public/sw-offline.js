@@ -35,3 +35,11 @@ async function navigate(request) {
 // A first install has no earlier worker to hand over from, so take the open
 // page at once: the first visit can already be cached and answered offline.
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+
+// Drawings are cached first under a fixed name, so one that was redrawn has to be let go.
+const REDRAWN = ['/patterns/tenunan-dark.webp', '/patterns/thumb-tenunan-dark.webp']
+self.addEventListener('activate', (event) =>
+  event.waitUntil(
+    caches.open('lazy-assets').then((cache) => Promise.all(REDRAWN.map((path) => cache.delete(path)))),
+  ),
+)

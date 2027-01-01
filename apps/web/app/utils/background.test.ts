@@ -4,10 +4,13 @@ import {
   DEFAULT_BACKGROUND,
   isBackgroundStyle,
   mosaicLayout,
+  pageColour,
   patternTile,
   readBackground,
   wallLight,
 } from './background'
+import { contrast, inkFor } from './paper'
+import { PALETTES } from './theme'
 
 // specs/web/spec.md — the summary backdrop's choice, tile size and sun/moon cycle.
 describe('background choice', () => {
@@ -121,5 +124,21 @@ describe('mosaic layout', () => {
     expect(mosaicLayout(844, 390).panel.spring).toBeLessThan(
       mosaicLayout(390, 844).panel.spring,
     )
+  })
+})
+
+// specs/web/spec.md — Page colour.
+describe('page colour', () => {
+  it('can be read on, by the theme and by the long texts, in every look', () => {
+    for (const look of BACKGROUNDS)
+      for (const { color } of PALETTES) {
+        const [dark, light] = [pageColour(look, 'dark', color), pageColour(look, 'light', color)]
+        expect(contrast(dark, '#f4f4f1'), `${look} dark`).toBeGreaterThanOrEqual(7)
+        expect(contrast(light, '#1c1917'), `${look} light`).toBeGreaterThanOrEqual(7)
+        for (const page of [dark, light]) expect(contrast(page, inkFor(page)), look).toBeGreaterThanOrEqual(7)
+      }
+  })
+  it('gives the aurora a breath of the accent', () => {
+    expect(pageColour('aurora', 'dark', '#000000')).not.toBe(pageColour('aurora', 'dark', '#ffffff'))
   })
 })

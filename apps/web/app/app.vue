@@ -31,6 +31,8 @@
 import InstallPrompt from '~/components/molecules/InstallPrompt.vue'
 import InstallHelp from '~/components/molecules/InstallHelp.vue'
 import { useGuideRunning } from '~/composables/useGuide'
+import { loadHiddenApps } from '~/composables/useHiddenApps'
+import { usePageColour } from '~/composables/usePageColour'
 import { providePwaInstall } from '~/composables/usePwaInstall'
 
 const { t, locale, localeProperties } = useI18n()
@@ -39,8 +41,12 @@ const install = providePwaInstall()
 // The nudge waits while a guide points at the page.
 const guideRunning = useGuideRunning()
 const origin = useRequestURL().origin
+// specs/web/spec.md — Admin menu: read once, while every menu is still closed.
+const { supabaseUrl, supabaseAnonKey } = useRuntimeConfig().public
+onMounted(() => void loadHiddenApps({ url: supabaseUrl, anonKey: supabaseAnonKey }))
 const { theme, primary } = useTheme()
 const { handMode } = useSettings()
+const page = usePageColour()
 const primaryFg = computed(() => readableOn(primary.value))
 
 const isRtl = computed(() => localeProperties.value?.dir === 'rtl')
@@ -97,7 +103,7 @@ useHead({
     'data-hand': computed(() => handMode.value),
     style: computed(
       () =>
-        `--accent:${primary.value};--primary-fg:${primaryFg.value}`,
+        `--accent:${primary.value};--primary-fg:${primaryFg.value};--page:${page.value}`,
     ),
   },
   link: [

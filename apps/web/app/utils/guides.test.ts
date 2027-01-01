@@ -73,10 +73,10 @@ describe('guides', () => {
     expect(guideOffer('home', ['home', ...seenKeys('home', home.steps, true)]).steps).toEqual([])
     // A feature already seen in its own place is no news; the others still are.
     const left = (...seen: string[]) => guideOffer('home', ['home', ...seen]).steps.map(({ id }) => id)
-    expect(left()).toEqual(['fasts', 'sync', 'mosques'])
-    expect(left('fasts')).toEqual(['sync', 'mosques'])
-    expect(left('news.fasts')).toEqual(['sync', 'mosques'])
-    expect(left('fasts', 'data.sync', 'mosques')).toEqual([])
+    expect(left()).toEqual(['sync', 'mosques', 'recitation'])
+    expect(left('mosques')).toEqual(['sync', 'recitation'])
+    expect(left('news.mosques')).toEqual(['sync', 'recitation'])
+    expect(left('data.sync', 'mosques', 'recitation')).toEqual([])
 
     const data = guideOffer('data', ['data'])
     expect(data.steps.map(({ id }) => id)).toEqual(['sync'])

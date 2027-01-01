@@ -35,6 +35,7 @@
           :roughness="1"
           :metalness="1"
           :transparent="pattern === 'lattice'"
+          :emissive="shown.name === 'tenunan-dark' ? CLOTH_GLOW : '#000000'"
         />
       </TresMesh>
     </TresCanvas>
@@ -92,6 +93,10 @@ const props = defineProps<{
 }>()
 
 // --- material ----------------------------------------------------------------
+
+/** The renderer sinks near-black tones to black; this keeps the dark cloth's ground at the
+ *  grey it is drawn in, the wall's own. slop-ok: matched to the drawing. */
+const CLOTH_GLOW = '#34353a'
 
 interface Look {
   name: string

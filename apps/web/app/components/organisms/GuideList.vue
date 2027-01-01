@@ -15,12 +15,20 @@
 
 <script setup lang="ts">
 // specs/web/spec.md — organism: every guide, each a link that opens its page
-// and starts it.
+// and starts it. A mini app that is off the menu is not offered here either.
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useHiddenApps } from '~/composables/useHiddenApps'
 import { GUIDE_PAGES } from '~/utils/guides'
+import { isHiddenPath } from '~/utils/miniApps'
 
 const { t } = useI18n()
-const items = Object.entries(GUIDE_PAGES).map(([id, page]) => ({ id, ...page }))
+const hidden = useHiddenApps()
+const items = computed(() =>
+  Object.entries(GUIDE_PAGES)
+    .map(([id, page]) => ({ id, ...page }))
+    .filter(({ path }) => !isHiddenPath(path, hidden.value)),
+)
 </script>
 
 <style scoped>

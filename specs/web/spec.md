@@ -151,7 +151,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - Every page outside the home deck (`/about`, `/changelog`, `/download`,
   `/important-dates`, `/missed-fasts`, `/my-zikir`, `/help`, `/your-data`,
   `/privacy`, `/notifications`, `/feedback`, `/tasbih`,
-  `/quran-verse-challenge`, `/prayer-times` and `/prayer-times/graph`) shares
+  `/quran-verse-challenge`, `/yasin-tahlil`, `/doa`, `/prayer-times` and `/prayer-times/graph`) shares
   one header organism. Its top nav row holds a menu button and the basmalah;
   below it come the page title, an optional intro, and an optional row of tabs.
   The menu is the same everywhere and offers **Settings** (theme, palette, time
@@ -159,7 +159,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   **Privacy**. Settings therefore live on every page, not only in the deck's
   footer. Home opens `/`, the summary, with the reader's saved district. The header is flat and solid — the page colour with a single bottom rule, no
   card, no pill and no blur — and sticks to the top of the page, with no gap
-  above it.
+  above it. On `/yasin-tahlil` and `/doa/<id>` only its nav row and tabs stick; the
+  title is part of the text.
 - The deck's top bar carries the basmalah, centred, and the page dots under it,
   with no back link (the deck is home) and no rule. It is drawn once, above the
   slides, and takes the wall's text colours on the summary and the theme's on the
@@ -282,7 +283,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   height (`TEXT_SHARE`), and a drawn **pattern band** below it.
 - **The patterns.** Original drawings, studied from photographs, not copies:
   - **Woven cloth** (`tenunan`): Brunei kain tenunan, drawn stitch by stitch. Gold
-    thread, tall lozenges, flowers and an air muleh border, on black by dark and
+    thread, tall lozenges, flowers and an air muleh border, on dark grey by dark and
     ivory by light. A few loose flowers stand beside the words, never under them.
   - **Star screen** (`lattice`): the twelve-spoke star screens of Balai Khazanah
     Islam. White stone by light; by dark, green bronze (never near black) with a
@@ -321,7 +322,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   drawing is the whole backdrop and no scene mounts. The scene mounts when the
   browser is idle after the first paint (`requestIdleCallback`, 2s at most).
 - **Band light.** Physically based: gold is metal; stone, plaster and dyed thread
-  are matte, so black stays black and white stays white. Three sources. A small
+  are matte, so white stays white; the dark cloth glows just enough to keep its grey. Three sources. A small
   built-in room of soft light panels is what gold reflects; it is made in the
   browser, not downloaded. The sun or moon follows the day's own syuruk, asar,
   maghrib and subuh, never a fixed clock hour, on Brunei's clock (`bruneiNow`):
@@ -687,7 +688,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   between the options. It has no visible group label; its accessible name
   carries the "District" label instead.
 - The menu button opens a panel with **Settings**, **Prayer times**,
-  **Special days**, **Missed fasts**, **Notifications**, **Tasbih**, **Quran verse challenge**, **Other platforms**, **Your data**, **Help** and
+  **Special days**, **Missed fasts**, **Mosques**, **Notifications**, **Tasbih**, **Yasin and
+  tahlil**, **Selected doa**, **Quran verse challenge**, **Other platforms**, **Your data**, **Help** and
   **About**; it closes on Escape, on a tap outside it, or after choosing an
   action. Below 40rem (a phone) the menu, in the footer and in the page header
   alike, is a **bottom sheet**: it rises from the bottom edge over a dimmed
@@ -749,7 +751,7 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 
 ### Admin pages
 
-- The admin surface is split into six separate, non-indexed pages, none
+- The admin surface is split into eight separate, non-indexed pages, none
   linked from the app UI:
   - `/admin` — prayer times, the default page.
   - `/admin/moon-sighting` — record moon sightings.
@@ -758,10 +760,13 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   - `/admin/notifications` — publish and delete announcements.
   - `/admin/mosques` — mosques and their activities (see
     [`../mosques/spec.md`](../mosques/spec.md)).
+  - `/admin/recitations` — the texts of Yasin, tahlil and the doa (see
+    [`../yasin-tahlil/spec.md`](../yasin-tahlil/spec.md#editing)).
+  - `/admin/menu` — which mini apps the menu offers.
 - A mosque editor, a main one too, is offered only `/admin/mosques` and `/admin/settings`. Any
   other page shows them nothing and leads to `/admin/mosques`, and the function refuses them.
 - All pages share one shell (`layouts/admin.vue`): a left menu listing every
-  admin page (prayer times, moon sighting, mosques, analytics, settings, notifications)
+  admin page (prayer times, moon sighting, mosques, recitations, menu, analytics, settings, notifications)
   plus a link
   back to the app, and the signed-in account's email with **Sign out** at the
   top right. The menu marks the current page and gains an entry per new admin
@@ -803,6 +808,17 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - The buttons are disabled before that evening's date, with the date they open.
 - An answer changes dates for every reader, so it asks for confirmation first. The
   `admin` function decides; the page shows the calendar it returns.
+
+### Admin menu
+
+- `/admin/menu` has a switch for each mini app: prayer times, special days, missed fasts,
+  mosques, tasbih, Yasin and tahlil, selected doa and the Quran verse challenge. A switch saves
+  at once; when that fails it goes back and says so. Admins only.
+- A hidden mini app is in neither menu, its guides are not on `/help`, and news of it is not
+  told, nor counted as seen, until it is back. Its pages still open by address, and links
+  inside other pages stay. Everything else on the menu cannot be hidden.
+- The app reads the list once per visit, after its first paint, and keeps it on the device for
+  the next visit and for offline. Without a list, or with a broken one, all are shown.
 
 ### Admin analytics
 
@@ -1008,6 +1024,11 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
   The UI slop gate (`specs/testing/spec.md`) exempts them with `slop-ok:`.
 - No glass blur on floating chrome or on the sticky header. The page background
   is a flat `--bg`: there is no decorative glow behind it.
+- **Page colour.** `--bg` is the wall colour of the backdrop chosen for Home, without its
+  pattern, in the current theme (`pageColour`, `background.ts`), so leaving Home changes the
+  page and not the mood. It is in the server's markup. Surfaces, borders and muted text are
+  mixed from it, and text stays at 4.5:1 or better in every look and palette. The aurora has no
+  wall: its page is the theme's own with a little of the accent.
 - Further tokens in `theme.css`: safe-area insets (`--safe-top|right|bottom|left`),
   motion (`--dur-fast`, `--dur-base`, `--ease-out`), stacking
   (`--z-header|popover|banner|fab|sheet`) and elevation (`--elev-1`, `--shadow`).
@@ -1364,6 +1385,8 @@ Uses core terms from [`../glossary.md`](../glossary.md). Owns none.
 - [ ] Editing one cell stages it, shows the pending count, writes nothing until
       **Save**, and then reloads the month with the new value; **Discard**
       clears staged edits.
+- [x] A mini app switched off on `/admin/menu` is gone from both menus and `/help` on the next
+      visit, also offline, its page still opens, and switching it on brings it back.
 - [ ] Every admin page (`/admin`, `/admin/moon-sighting`, `/admin/analytics`,
       `/admin/settings`, `/admin/notifications`) carries a `noindex` robots meta tag and is
       reachable from the shared menu.
@@ -1622,3 +1645,7 @@ None published. Consumes core and the Data port.
 - 2026-12-31 — the summary's floating dock becomes a bottom sheet: district and menu lowest, a swipe down closes it, no close button.
 - 2026-12-31 — share can make an image of the day's times; a tap now opens the
   menu, replacing press-and-hold.
+- 2027-01-01 — every page takes the colour of Home's backdrop; the dark woven cloth is dark
+  grey instead of black.
+- 2027-01-01 — add `/admin/menu`, to show or hide each mini app.
+- 2027-01-01 — add `/yasin-tahlil` and `/doa`; Home's news of missed fasts makes room for it.

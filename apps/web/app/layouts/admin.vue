@@ -34,6 +34,16 @@ const allLinks = computed(() => [
     label: t('mosques.title'),
   },
   {
+    to: '/admin/recitations',
+    icon: 'lucide:book-open',
+    label: t('admin.texts.title'),
+  },
+  {
+    to: '/admin/menu',
+    icon: 'lucide:menu',
+    label: t('admin.menu.title'),
+  },
+  {
     to: '/admin/analytics',
     icon: 'lucide:chart-line',
     label: t('admin.nav.analytics'),

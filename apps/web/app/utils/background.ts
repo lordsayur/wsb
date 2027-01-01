@@ -2,6 +2,8 @@
 // mosaic wall and the CSS aurora. This module is pure: the choice, the size of
 // each tile, the mosaic's layout and the sun/moon maths, so the scene only draws what it is told.
 
+import type { ThemeMode } from './theme'
+
 /** The pattern designs: a flat drawing, and the same drawing lit in 3D. */
 export type PatternStyle = 'tenunan' | 'lattice' | 'kipas' | 'zellij'
 export type BackgroundStyle = PatternStyle | 'mosaic' | 'aurora'
@@ -172,3 +174,25 @@ export function wallLight(
   }
 }
 
+
+/** Each look's wall, as one flat colour for every other page. Matched to SummaryBackdrop.vue. */
+const PAGE_COLOURS: Record<Exclude<BackgroundStyle, 'aurora'>, Record<ThemeMode, string>> = {
+  lattice: { dark: '#35463d', light: '#eee8dc' },
+  tenunan: { dark: '#2a2b2f', light: '#f6efdd' },
+  kipas: { dark: '#12263a', light: '#faf8f4' },
+  // The plaster's own colour, a shade calmer: whole pages are read on it.
+  zellij: { dark: '#5a3728', light: '#f6d8bc' },
+  // The panel that carries the words.
+  mosaic: { dark: '#14424f', light: '#f1e8d6' },
+}
+/** The aurora has no wall: the theme's own page with a breath of its accent. */
+const AURORA = { dark: ['#191c1f', 0.14], light: ['#faf8f2', 0.16] } as const
+
+export function pageColour(style: BackgroundStyle, mode: ThemeMode, primary: string): string {
+  if (style !== 'aurora') return PAGE_COLOURS[style][mode]
+  const [base, share] = AURORA[mode]
+  const at = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16)
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(at(base, i) * (1 - share) + at(primary, i) * share).toString(16).padStart(2, '0'))
+    .join('')}`
+}

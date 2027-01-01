@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import { expect, fn, userEvent, waitFor, within } from '@storybook/test'
 import AppFooter from './AppFooter.vue'
+import { MINI_APPS } from '~/utils/miniApps'
+
+const NAMES = ['Waktu sembahyang', 'Hari istimewa', 'Qadha puasa', 'Masjid', 'Tasbih', 'Yasin dan tahlil', 'Doa pilihan', 'Cabaran Ayat Al-Quran']
 
 // specs/web/spec.md — organism: district + menu controls.
 const meta: Meta<typeof AppFooter> = {
@@ -52,18 +55,14 @@ const meta: Meta<typeof AppFooter> = {
     downloadsLabel: 'Platform lain',
     installLabel: 'Pasang aplikasi',
     showInstall: true,
-    prayerTimesLabel: 'Waktu sembahyang',
-    importantDatesLabel: 'Hari istimewa',
-    missedFastsLabel: 'Qadha puasa',
-    mosquesLabel: 'Masjid',
+    apps: MINI_APPS.map(({ id, icon, group }, i) => ({ id, icon, group, label: NAMES[i]! })),
+    onApp: fn(),
     notificationsLabel: 'Notifikasi',
     helpLabel: 'Bantuan',
     aboutLabel: 'Perihal',
     feedbackLabel: 'Maklum balas',
     unreadLabel: 'Ada notifikasi belum dibaca',
     hasUnread: false,
-    tasbihLabel: 'Tasbih',
-    ayatLabel: 'Cabaran Ayat Al-Quran',
     reloadDataLabel: 'Muat semula data',
     reloadAppLabel: 'Muat semula aplikasi',
     yourDataLabel: 'Data anda',
@@ -85,15 +84,10 @@ const meta: Meta<typeof AppFooter> = {
     onShare: fn(),
     onDownloads: fn(),
     onInstall: fn(),
-    onPrayerTimes: fn(),
-    onImportantDates: fn(),
-    onMissedFasts: fn(),
     onHelp: fn(),
     onNotifications: fn(),
     onAbout: fn(),
     onFeedback: fn(),
-    onTasbih: fn(),
-    onAyat: fn(),
     onReloadData: fn(),
     onReloadApp: fn(),
     onYourData: fn(),
@@ -303,7 +297,25 @@ export const OpenTasbih: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Tasbih' }))
-    await expect(args.onTasbih).toHaveBeenCalledTimes(1)
+    await expect(args.onApp).toHaveBeenCalledWith('tasbih')
+  },
+}
+
+export const OpenRecitation: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Yasin dan tahlil' }))
+    await expect(args.onApp).toHaveBeenCalledWith('recitation')
+  },
+}
+
+export const OpenDoa: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(canvas.getByRole('menuitem', { name: 'Doa pilihan' }))
+    await expect(args.onApp).toHaveBeenCalledWith('doa')
   },
 }
 
@@ -314,7 +326,7 @@ export const OpenAyat: Story = {
     await userEvent.click(
       canvas.getByRole('menuitem', { name: 'Cabaran Ayat Al-Quran' }),
     )
-    await expect(args.onAyat).toHaveBeenCalledTimes(1)
+    await expect(args.onApp).toHaveBeenCalledWith('ayat')
   },
 }
 
@@ -325,7 +337,7 @@ export const OpenPrayerTimes: Story = {
     await userEvent.click(
       canvas.getByRole('menuitem', { name: 'Waktu sembahyang' }),
     )
-    await expect(args.onPrayerTimes).toHaveBeenCalledTimes(1)
+    await expect(args.onApp).toHaveBeenCalledWith('prayerTimes')
   },
 }
 
@@ -334,7 +346,7 @@ export const OpenImportantDates: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Hari istimewa' }))
-    await expect(args.onImportantDates).toHaveBeenCalledTimes(1)
+    await expect(args.onApp).toHaveBeenCalledWith('importantDates')
   },
 }
 
@@ -343,7 +355,7 @@ export const OpenMissedFasts: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByRole('button', { name: 'Menu' }))
     await userEvent.click(canvas.getByRole('menuitem', { name: 'Qadha puasa' }))
-    await expect(args.onMissedFasts).toHaveBeenCalledTimes(1)
+    await expect(args.onApp).toHaveBeenCalledWith('missedFasts')
   },
 }
 
@@ -449,5 +461,19 @@ export const OpenFeedback: Story = {
       canvas.getByRole('menuitem', { name: 'Maklum balas' }),
     )
     await expect(args.onFeedback).toHaveBeenCalledTimes(1)
+  },
+}
+
+/** Every mini app off the menu: what is left still works by keyboard. */
+export const NoMiniApps: Story = {
+  args: { apps: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    canvas.getByRole('button', { name: 'Menu' }).focus()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    await expect(canvas.getByRole('menuitem', { name: 'Notifikasi' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await expect(canvas.getByRole('menuitem', { name: 'Platform lain' })).toHaveFocus()
+    await expect(canvas.queryByRole('menuitem', { name: 'Tasbih' })).toBeNull()
   },
 }

@@ -111,42 +111,43 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #191c1f;
-  --surface: #23282c;
-  --surface-2: #2c3237;
+  /* --page is injected at render time: the wall of Home's chosen backdrop. */
+  --bg: var(--page, #191c1f);
+  --surface: color-mix(in srgb, #ffffff 5%, var(--bg));
+  --surface-2: color-mix(in srgb, #ffffff 9%, var(--bg));
   --surface-alt: color-mix(in srgb, var(--fg) 6%, transparent);
-  --danger: #f87171;
+  --danger: #fca5a5;
   --danger-fg: #1c1917;
   --success: #4ade80;
   --fg: #f4f4f1;
-  --muted: color-mix(in srgb, var(--fg) 60%, transparent);
+  --muted: color-mix(in srgb, var(--fg) 74%, transparent);
   --border: color-mix(in srgb, var(--fg) 16%, transparent);
   --shadow: 0 16px 40px rgb(0 0 0 / 32%);
   --elev-1: 0 1px 2px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 18%);
   /* --accent is injected at render time from the chosen palette. */
   --primary: var(--accent, #facc15);
   /* The accent as text. Fills and borders use --primary. */
-  --accent-text: var(--primary);
+  --accent-text: color-mix(in srgb, var(--primary) 65%, var(--fg));
   --primary-fg: #1c1917;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #faf8f2;
-  --surface: #ffffff;
-  --surface-2: #f3f0e8;
+  --bg: var(--page, #faf8f2);
+  --surface: color-mix(in srgb, #ffffff 70%, var(--bg));
+  --surface-2: color-mix(in srgb, var(--fg) 4%, var(--bg));
   --surface-alt: color-mix(in srgb, var(--fg) 5%, transparent);
-  --danger: #dc2626;
+  --danger: #b91c1c;
   --danger-fg: #ffffff;
-  --success: #16a34a;
+  --success: #166534;
   --fg: #1c1917;
-  --muted: color-mix(in srgb, var(--fg) 64%, transparent);
+  --muted: color-mix(in srgb, var(--fg) 74%, transparent);
   --border: color-mix(in srgb, var(--fg) 14%, transparent);
   --shadow: 0 16px 40px rgb(28 25 23 / 12%);
   --elev-1: 0 1px 2px rgb(28 25 23 / 10%), 0 2px 8px rgb(28 25 23 / 8%);
   --primary: var(--accent, #eab308);
   /* A yellow accent on a pale page fails contrast, so as text it darkens. */
-  --accent-text: color-mix(in srgb, var(--primary) 45%, var(--fg));
+  --accent-text: color-mix(in srgb, var(--primary) 35%, var(--fg));
   --primary-fg: #1c1917;
 }
 

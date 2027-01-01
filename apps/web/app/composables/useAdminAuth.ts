@@ -26,6 +26,7 @@ export async function callAdmin(
     const status = (error as { context?: { status?: number } }).context?.status
     if (status === 403) return { error: 'forbidden' }
     if (status === 401) return { error: 'unauthorized' }
+    if (status === 409) return { error: 'changed' }
     throw error
   }
   return (data ?? {}) as AdminResponse

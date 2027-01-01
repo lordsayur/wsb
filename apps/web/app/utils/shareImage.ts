@@ -61,7 +61,7 @@ const BAND_TOP = HEIGHT * TEXT_SHARE
 /** The flat walls of SummaryBackdrop.vue, dark then light. */
 const WALLS: Record<PatternStyle | 'mosaic', Record<ThemeMode, string[]>> = {
   lattice: { dark: ['#35463d'], light: ['#eee8dc'] },
-  tenunan: { dark: ['#121012'], light: ['#f6efdd'] },
+  tenunan: { dark: ['#2a2b2f'], light: ['#f6efdd'] },
   kipas: { dark: ['#0c1a2a', '#142b40'], light: ['#ffffff', '#f5f1ea'] },
   zellij: { dark: ['#4a3029'], light: ['#f3c6a0'] },
   mosaic: { dark: ['#1d5a86'], light: ['#a9cfc8'] },

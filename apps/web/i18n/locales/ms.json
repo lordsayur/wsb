@@ -44,7 +44,8 @@
     "install": "Pasang aplikasi",
     "importantDates": "Hari istimewa",
     "missedFasts": "Qadha puasa",
-    "help": "Bantuan"
+    "help": "Bantuan",
+    "recitation": "Yasin dan tahlil"
   },
   "source": {
     "label": "Sumber data",
@@ -425,6 +426,96 @@
       "ownerHint": "Ini menentukan bukti yang diminta dalam borang untuk menguruskan halaman. Pengguna tidak melihatnya.",
       "usePhoto": "Guna gambar ini",
       "hasPhoto": "Ada gambar"
+    },
+    "texts": {
+      "title": "Bacaan",
+      "intro": "Ubah Yasin, tahlil dan doa, atau tambah doa. Pembaca melihat perubahan selepas anda menerbitkannya.",
+      "signInHint": "Masuk dengan akaun Google yang dibenarkan untuk mengubah bacaan.",
+      "all": "Semua bacaan",
+      "newDoa": "Doa baharu",
+      "state": {
+        "booklet": "Buku asal",
+        "edited": "Diubah",
+        "live": "Diterbitkan",
+        "hidden": "Disembunyikan",
+        "draft": "Draf"
+      },
+      "names": "Nama dan paparan",
+      "nameHint": "Bahasa Melayu wajib diisi. Bahasa yang kosong memaparkan nama Melayu.",
+      "bookletNameHint": "Biarkan kosong untuk mengekalkan nama daripada buku.",
+      "locale": {
+        "ms": "Melayu",
+        "en": "Inggeris",
+        "ms-Arab": "Melayu (Jawi)",
+        "ar": "Arab"
+      },
+      "hide": "Sembunyikan daripada pembaca",
+      "pieces": "Teks",
+      "piecesHint": "Ketik satu bahagian untuk mengubahnya. Ayat al-Quran dikunci.",
+      "emptyPiece": "Kosong",
+      "locked": "Dikunci",
+      "lockedHint": "Ayat diambil daripada teks al-Quran dalam aplikasi. Pilih ayat yang hendak dipaparkan.",
+      "partAyah": "Sebahagian ayat, seperti dalam buku. Ia boleh dialih atau dibuang.",
+      "surah": "Surah",
+      "fromAyah": "Dari ayat",
+      "toAyah": "Hingga ayat",
+      "words": "Teks Arab",
+      "repeat": "Bilangan bacaan",
+      "note": "Label",
+      "noNote": "Tiada",
+      "marks": "Selepas setiap ayat",
+      "markNumber": "Nombor ayat",
+      "mark": {
+        "star": "Bintang ۞",
+        "none": "Tiada"
+      },
+      "joined": "Sambung perenggan di atas",
+      "basmalah": "Basmalah di atasnya",
+      "titled": "Papar nama surah di atasnya",
+      "up": "Alih ke atas",
+      "down": "Alih ke bawah",
+      "removePiece": "Padam bahagian ini",
+      "removeConfirm": "Padam bahagian ini?",
+      "wordsBelow": "Tambah teks di bawah",
+      "versesBelow": "Tambah ayat di bawah",
+      "addWords": "Tambah teks",
+      "addVerses": "Tambah ayat al-Quran",
+      "preview": "Pratonton",
+      "edit": "Ubah",
+      "save": "Simpan draf",
+      "publish": "Terbitkan",
+      "publishConfirm": "Terbitkan kepada semua pembaca?",
+      "restore": "Pulihkan teks buku",
+      "restoreConfirm": "Ganti teks di sini dengan teks buku? Pembaca melihatnya selepas anda menerbitkannya.",
+      "discard": "Buang draf",
+      "discardConfirm": "Buang draf ini? Ia tidak boleh dikembalikan.",
+      "delete": "Padam doa",
+      "deleteConfirm": "Padam {name} bagi semua pembaca? Ia tidak boleh dikembalikan.",
+      "saved": "Draf disimpan.",
+      "published": "Diterbitkan.",
+      "discarded": "Draf dibuang.",
+      "deleted": "Dipadam.",
+      "changed": "Orang lain telah mengubah teks ini, jadi perubahan anda tidak disimpan. Salin yang perlu, kemudian buka semula dari senarai.",
+      "noAyahs": "Teks al-Quran tidak dapat dimuatkan. Semak sambungan anda.",
+      "invalid": {
+        "shape": "Teks ini tidak dapat dibaca.",
+        "title": "Tulis nama dalam bahasa Melayu.",
+        "titleLong": "Nama terlalu panjang.",
+        "noBlocks": "Tambah sekurang-kurangnya satu bahagian.",
+        "tooMany": "Terlalu banyak bahagian.",
+        "empty": "Tulis teks Arab, atau padam bahagian ini.",
+        "arabic": "Guna huruf Arab sahaja. Buang huruf rumi atau angka.",
+        "long": "Bahagian ini terlalu panjang. Pecahkan kepada dua.",
+        "passage": "Ayat ini tidak wujud.",
+        "repeat": "Guna nombor bulat dari 1 hingga 1000."
+      }
+    },
+    "menu": {
+      "title": "Menu",
+      "intro": "Pilih aplikasi mini yang dipaparkan dalam menu. Yang disembunyikan masih boleh dibuka melalui pautan. Perubahan kelihatan apabila aplikasi dibuka semula.",
+      "signInHint": "Masuk dengan akaun Google yang dibenarkan untuk mengubah menu.",
+      "shown": "Dipaparkan",
+      "hidden": "Disembunyikan"
     }
   },
   "hijri": {
@@ -869,9 +960,9 @@
     "new": "Baharu",
     "open": "Lihat",
     "news": {
-      "fasts": "Kira puasa Ramadan yang tertinggal dan rancang hari untuk menggantikannya. Ia ada dalam Qadha puasa.",
       "sync": "Selaraskan puasa yang tertinggal dan zikir antara peranti. Ia ada dalam Data anda.",
-      "mosques": "Cari masjid berdekatan dan aktivitinya. Ia ada dalam Masjid."
+      "mosques": "Cari masjid berdekatan dan aktivitinya. Ia ada dalam Masjid.",
+      "recitation": "Baca Yasin, tahlil dan 12 doa pilihan, dengan tasbih pada setiap bacaan berulang. Semuanya ada dalam menu."
     },
     "steps": {
       "home": {
@@ -921,6 +1012,11 @@
       "mosques": {
         "near": "Benarkan lokasi supaya masjid terdekat disenaraikan dahulu. Lokasi anda kekal pada peranti anda.",
         "find": "Cari mengikut nama atau tempat, atau pilih daerah."
+      },
+      "recitation": {
+        "outline": "Pergi terus ke Yasin, tahlil atau doanya dari sini.",
+        "size": "Ubah saiz teks dan warna kertas di sini.",
+        "count": "Ketik teks berwarna atau nombor untuk mengira bacaan yang berulang. Tekan lama nombor untuk tolak satu atau set semula."
       }
     }
   },
@@ -939,7 +1035,8 @@
       "quran": "Uji diri dengan ayat rawak",
       "zikir": "Tetapkan zikir dengan had",
       "data": "Pastikan catatan anda selamat",
-      "mosques": "Masjid berdekatan, arah ke sana dan aktivitinya."
+      "mosques": "Masjid berdekatan, arah ke sana dan aktivitinya.",
+      "recitation": "Baca Yasin dan tahlil sambil mengira"
     }
   },
   "data": {
@@ -1181,6 +1278,68 @@
       "closer": "Zum masuk sehingga bangunan kelihatan.",
       "outside": "Lokasi ini bukan di Brunei.",
       "failed": "Peta tidak dapat dimuatkan. Ia memerlukan sambungan. Anda boleh mengisi borang tanpanya."
+    }
+  },
+  "recitation": {
+    "title": "Yasin dan tahlil",
+    "intro": "Yasin, tahlil dan doanya dalam satu halaman, dengan tasbih pada setiap bacaan berulang.",
+    "outline": "Bahagian halaman ini",
+    "parts": {
+      "yasin": "Yasin",
+      "doaYasin": "Doa Yasin",
+      "tahlil": "Tahlil",
+      "doaTahlil": "Doa Tahlil"
+    },
+    "size": "Saiz teks",
+    "smaller": "Kecilkan teks",
+    "larger": "Besarkan teks",
+    "resume": "Sambung dari {place}",
+    "ayah": "{surah} {ayah}",
+    "tap": "Ketik untuk mengira",
+    "undo": "Tolak satu",
+    "reset": "Set semula",
+    "again": "Mula semula",
+    "againConfirm": "Kosongkan semua kiraan pada halaman ini?",
+    "man": "Bagi lelaki",
+    "woman": "Bagi perempuan",
+    "source": "Susunan, doa dan bilangan mengikut",
+    "quran": "Teks al-Quran",
+    "saveFailed": "Peranti ini tidak menyimpan tempat bacaan anda.",
+    "hold": "Tekan lama untuk tolak satu atau set semula",
+    "otherNeed": "Bagi hajat orang lain, ganti حَاجَتِنَا dengan",
+    "clear": "Set semula semua kiraan"
+  },
+  "reader": {
+    "settings": "Teks dan kertas",
+    "paper": "Kertas",
+    "papers": {
+      "home": "Ikut laman utama",
+      "sepia": "Sepia",
+      "white": "Putih",
+      "green": "Hijau",
+      "grey": "Kelabu",
+      "night": "Malam",
+      "own": "Pilihan anda"
+    }
+  },
+  "doa": {
+    "title": "Doa pilihan",
+    "intro": "Doa yang biasa dibaca di Brunei, dalam bahasa Arab.",
+    "all": "Semua doa",
+    "next": "Seterusnya: {name}",
+    "names": {
+      "kanzulArasy": "Doa Kanzul ‘Arasy",
+      "sultan": "Doa Peliharakan Sultan dan Negara Brunei Darussalam",
+      "selamat": "Doa Selamat",
+      "kesyukuran": "Doa Kesyukuran",
+      "jamuan": "Doa Lepas Jamuan",
+      "tolakBala": "Doa Tolak Bala",
+      "hajat": "Doa Hajat",
+      "nisfuSyaban": "Doa Nisfu Sya‘ban",
+      "akhirTahun": "Doa Akhir Tahun Hijrah",
+      "awalTahun": "Doa Awal Tahun Hijrah",
+      "istikharah": "Doa Solat Istikharah",
+      "penutup": "Doa Penutup"
     }
   }
 }

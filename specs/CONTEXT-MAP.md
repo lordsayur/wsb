@@ -112,6 +112,21 @@ apps/web ──▶ Quran Ayat (core) ──▶ Quran corpus (static, bundled)
 - **Invariant:** counts stay on the device; only the list of zikir is personal data.
 - **Depends on:** Personal data (how the list is kept).
 
+## Yasin and tahlil — core domain
+
+- **Owns:** the recitation's parts, blocks and repetitions, and their text.
+- **Published language:** `RecitationPart`, `RecitationBlock`. See
+  [`yasin-tahlil/spec.md`](./yasin-tahlil/spec.md).
+- **Invariant:** every ayah is copied from the Quran corpus; the place and the counts stay
+  on the device.
+- **Depends on:** Quran Ayat (the corpus), Tasbih (counting within a target).
+
+## Selected doa — core domain
+
+- **Owns:** the text of the twelve selected prayers. See [`doa/spec.md`](./doa/spec.md).
+- **Published language:** `DOA`, `DoaId`.
+- **Depends on:** Yasin and tahlil (blocks and reading).
+
 ## Mosques — core domain
 
 - **Owns:** mosques, their activities (one-time and weekly), which come first for a

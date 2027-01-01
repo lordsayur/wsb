@@ -2,6 +2,7 @@
 // What a later version adds to it is shown once, alone.
 import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useHiddenApps } from '~/composables/useHiddenApps'
 import {
   GUIDES,
   canShow,
@@ -12,6 +13,7 @@ import {
   type GuideId,
   type GuideStep,
 } from '~/utils/guides'
+import { isHiddenPath } from '~/utils/miniApps'
 
 const STORAGE_KEY = 'wsb.guides.v1'
 /** Lets the page paint and settle before anything is pointed at. */
@@ -52,6 +54,7 @@ export function useGuide(
 ) {
   const { t } = useI18n()
   const running = useGuideRunning()
+  const hidden = useHiddenApps()
   const route = useRoute()
   const router = useRouter()
   /** Asked for on the Help page, and not started yet. */
@@ -138,7 +141,10 @@ export function useGuide(
     timer = setTimeout(() => {
       const seen = readSeen()
       if (!seen || options.auto?.() === false || document.querySelector(BUSY)) return
-      const { steps, fresh } = guideOffer(id, seen)
+      const offered = guideOffer(id, seen)
+      const { fresh } = offered
+      // News of what is off the menu waits, unseen, until it is back.
+      const steps = offered.steps.filter((step) => !step.to || !isHiddenPath(step.to, hidden.value))
       if (showable(steps).length) void run(steps, fresh)
     }, SETTLE_MS)
   }

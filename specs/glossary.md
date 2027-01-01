@@ -268,3 +268,13 @@ government mosque, or the owner of a private one. Only an **Admin** makes someon
 A name, an email and documents of proof, sent in by the imam or the owner of a mosque to manage
 its page. It is about a mosque, or about a **Suggestion** until that has become one.
 It gives no access; an **Admin** approves or declines it, and until then only admins see it.
+
+## Repetition
+
+A text recited more than once in Yasin and tahlil, with its target. Not a **Limit**, which
+belongs to a reader's own zikir. See [`yasin-tahlil/spec.md`](./yasin-tahlil/spec.md).
+
+## Paper
+
+The background a long Arabic text is read on, with the ink that goes with it. Not the theme,
+which colours the rest of the app.

@@ -179,6 +179,21 @@ See [`../glossary.md`](../glossary.md). Owned terms: *Data port*, *Refresh*.
   records the published start of each month whose first day it contains.
 - Prayer dates before the first row keep the Hijri date they were imported with.
 
+### Recitation texts
+
+- `recitation_texts` holds a text an admin changed or added, at most one row each as `draft`
+  and as `published`. A text without a row is the booklet's, which the app carries itself.
+- Row-level security shows published rows to everyone and drafts to nobody; only the service
+  role writes. The `admin` function takes `recitations.list`, `.save`, `.publish`, `.discard`
+  and `.delete` from allowlisted admins, validates with the same code as the page, and
+  compares the time of the row the caller read before it writes.
+
+### Hidden mini apps
+
+- `hidden_apps` has one row for each mini app that is off the menu (see
+  [`../web/spec.md`](../web/spec.md#admin-menu)). Anyone may read it; only the service role
+  writes, for `menu.set` of the `admin` function, which refuses an unknown id.
+
 ### Analytics storage
 
 - The `analytics_events` table holds one row per recorded event; the browser

@@ -15,10 +15,16 @@
     "./quran": "./src/quran/loader.ts",
     "./quran/index": "./src/quran/index.ts",
     "./quran/audio": "./src/quran/audio.ts",
+    "./recitation": "./src/recitation/index.ts",
+    "./recitation/doa": "./src/recitation/doa.ts",
+    "./recitation/source": "./src/recitation/source.ts",
+    "./recitation/text": "./src/recitation/text.ts",
+    "./recitation/verses": "./src/recitation/verses.ts",
     "./analytics": "./src/analytics.ts",
     "./notifications": "./src/notifications.ts",
     "./feedback": "./src/feedback.ts",
     "./cloud": "./src/cloud.ts",
+    "./menu": "./src/menu.ts",
     "./mosques": "./src/mosques.ts"
   },
   "scripts": {

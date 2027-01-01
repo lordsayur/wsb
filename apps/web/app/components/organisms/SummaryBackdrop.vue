@@ -95,7 +95,7 @@ withDefaults(
 .is-tenunan {
   --drawing: url('/patterns/tenunan-dark.webp');
   --echo: url('/patterns/tenunan-wall-dark.webp');
-  background: #121012;
+  background: #2a2b2f;
 }
 :root[data-theme='light'] .is-tenunan {
   --drawing: url('/patterns/tenunan-light.webp');

@@ -27,7 +27,8 @@ const fetchJuz: JuzLoader = async (juz) => {
 
 let corpus: QuranCorpus | null = null
 
-function getCorpus(): QuranCorpus {
+/** Shared, so a juz is fetched once. */
+export function getCorpus(): QuranCorpus {
   corpus ??= new QuranCorpus(fetchJuz)
   return corpus
 }

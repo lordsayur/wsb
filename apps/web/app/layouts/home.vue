@@ -31,8 +31,11 @@ import WeekSlide from '~/components/slides/WeekSlide.vue'
 import PageIndicator from '~/components/molecules/PageIndicator.vue'
 import Banner from '~/components/molecules/Banner.vue'
 import UpdatePrompt from '~/components/molecules/UpdatePrompt.vue'
+import type { MiniAppId } from '@wsb/data/menu'
+import { MINI_APPS, shownApps } from '~/utils/miniApps'
 import { useDistrictPrompt } from '~/composables/useDistrictPrompt'
 import { useGuide, useGuideRunning } from '~/composables/useGuide'
+import { useHiddenApps } from '~/composables/useHiddenApps'
 import { provideHomeDeck, type HomeEntry, type HomeStripStop } from '~/composables/useHomeDeck'
 import { useNotifications } from '~/composables/useNotifications'
 import { usePrayerNotifications } from '~/composables/usePrayerNotifications'
@@ -589,14 +592,6 @@ function openDownloads() {
   void navigateTo('/download')
 }
 
-function openTasbih() {
-  void navigateTo('/tasbih')
-}
-
-function openAyat() {
-  void navigateTo('/quran-verse-challenge')
-}
-
 function openYourData() {
   void navigateTo('/your-data')
 }
@@ -605,16 +600,13 @@ function openPrivacy() {
   void navigateTo('/privacy')
 }
 
-function openPrayerTimes() {
-  void navigateTo(prayerTimesLink(district.value))
-}
-
-function openImportantDates() {
-  void navigateTo('/important-dates')
-}
-
-function openMissedFasts() {
-  void navigateTo('/missed-fasts')
+const hiddenApps = useHiddenApps()
+function openApp(id: MiniAppId) {
+  void navigateTo(
+    id === 'prayerTimes'
+      ? prayerTimesLink(district.value)
+      : MINI_APPS.find((app) => app.id === id)!.path,
+  )
 }
 
 function openNotifications() {
@@ -719,18 +711,13 @@ const footerProps = computed(() => ({
   handMode: handMode.value,
   handModeOptions: handModeOptions.value,
   downloadsLabel: t('action.downloads'),
-  prayerTimesLabel: t('action.prayerTimes'),
-  importantDatesLabel: t('action.importantDates'),
-  missedFastsLabel: t('action.missedFasts'),
-  mosquesLabel: t('mosques.title'),
+  apps: shownApps(hiddenApps.value).map(({ id, icon, name, group }) => ({ id, icon, group, label: t(name) })),
   notificationsLabel: t('action.notifications'),
   helpLabel: t('action.help'),
   aboutLabel: t('action.about'),
   feedbackLabel: t('action.feedback'),
   unreadLabel: t('notifications.unreadDot'),
   hasUnread: unread.value > 0,
-  tasbihLabel: t('action.tasbih'),
-  ayatLabel: t('action.ayat'),
   reloadDataLabel: t('action.reloadData'),
   reloadAppLabel: t('action.reloadApp'),
   yourDataLabel: t('data.title'),
@@ -762,16 +749,11 @@ const footerHandlers = {
   'update:timeFormat': setTimeFormat,
   'update:handMode': setHandMode,
   downloads: openDownloads,
-  prayerTimes: openPrayerTimes,
-  importantDates: openImportantDates,
-  missedFasts: openMissedFasts,
-  mosques: () => void navigateTo('/mosques'),
+  app: openApp,
   notifications: openNotifications,
   help: openHelp,
   about: openAbout,
   feedback: openFeedback,
-  tasbih: openTasbih,
-  ayat: openAyat,
   reloadData: reloadCurrent,
   reloadApp: reloadApp,
   yourData: openYourData,

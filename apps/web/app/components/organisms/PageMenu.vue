@@ -125,9 +125,11 @@ import { useI18n } from 'vue-i18n'
 import ThemeControls from '../molecules/ThemeControls.vue'
 import TimeFormatControls from '../molecules/TimeFormatControls.vue'
 import HandModeControls from '../molecules/HandModeControls.vue'
+import { useHiddenApps } from '~/composables/useHiddenApps'
 import { usePwaInstall } from '~/composables/usePwaInstall'
 import { useSettings } from '~/composables/useSettings'
 import { useTheme } from '~/composables/useTheme'
+import { shownApps, type MiniApp } from '~/utils/miniApps'
 import { PALETTES, type PaletteId, type ThemeMode } from '~/utils/theme'
 
 const { t, locale, locales, setLocale } = useI18n()
@@ -138,15 +140,16 @@ const { timeFormat, setTimeFormat, handMode, setHandMode } = useSettings()
 // specs/web/spec.md — install stays reachable from every page's menu.
 const install = usePwaInstall()
 
+const hidden = useHiddenApps()
+const appsOf = (group: MiniApp['group']) =>
+  shownApps(hidden.value)
+    .filter((app) => app.group === group)
+    .map(({ path, icon, name }) => ({ to: path, icon, label: t(name) }))
 const items = computed(() => [
   { to: '/', icon: 'lucide:house', label: t('action.home') },
-  { to: '/prayer-times', icon: 'lucide:chart-line', label: t('action.prayerTimes') },
-  { to: '/important-dates', icon: 'lucide:calendar-days', label: t('action.importantDates') },
-  { to: '/missed-fasts', icon: 'lucide:calendar-check', label: t('action.missedFasts') },
-  { to: '/mosques', icon: 'lucide:map-pin', label: t('mosques.title') },
+  ...appsOf('times'),
   { to: '/notifications', icon: 'lucide:bell', label: t('action.notifications') },
-  { to: '/tasbih', icon: 'lucide:circle-dot-dashed', label: t('action.tasbih') },
-  { to: '/quran-verse-challenge', icon: 'lucide:book-open', label: t('action.ayat') },
+  ...appsOf('worship'),
   { to: '/download', icon: 'lucide:download', label: t('action.downloads') },
   { to: '/your-data', icon: 'lucide:save', label: t('data.title') },
   { to: '/help', icon: 'lucide:circle-question-mark', label: t('action.help') },
