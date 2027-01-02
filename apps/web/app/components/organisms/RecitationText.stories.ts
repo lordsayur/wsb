@@ -71,6 +71,52 @@ export const TapThePassage: Story = {
     await expect(args.onStep).toHaveBeenCalledTimes(2)
   },
 }
+/** No vibration, a finger and a native switch, as on an iPhone; see `ticksBySwitch`. */
+function iPhone() {
+  const fakes = [
+    [navigator, 'vibrate', undefined],
+    [navigator, 'maxTouchPoints', 5],
+    [HTMLInputElement.prototype, 'switch', false],
+  ] as const
+  const kept = fakes.map(([on, key]) => Object.getOwnPropertyDescriptor(on, key))
+  for (const [on, key, value] of fakes) Object.defineProperty(on, key, { value, configurable: true })
+  return () =>
+    fakes.forEach(([on, key], i) => {
+      if (kept[i]) Object.defineProperty(on, key, kept[i])
+      else delete (on as unknown as Record<string, unknown>)[key]
+    })
+}
+/** The words flip a hidden switch, for its tick, only when the tap counts. */
+export const TapTheWordsOnIPhone: Story = {
+  args: TapTheWords.args,
+  beforeEach: iPhone,
+  play: async ({ canvasElement, args }) => {
+    const [first, full] = textsOf(canvasElement)
+    const switchOf = (words: HTMLElement) => (words as HTMLLabelElement).control as HTMLInputElement
+    await expect(switchOf(first!)).toHaveAttribute('switch')
+    await userEvent.click(first!)
+    await expect(args.onStep).toHaveBeenCalledTimes(1)
+    await expect(switchOf(first!)).toBeChecked()
+    // At its target, and a finger that moved.
+    await userEvent.click(full!)
+    await expect(switchOf(full!)).not.toBeChecked()
+    fireEvent.pointerDown(first!, { clientX: 10, clientY: 10 })
+    fireEvent.click(first!, { clientX: 10, clientY: 40 })
+    await expect(args.onStep).toHaveBeenCalledTimes(1)
+    await expect(switchOf(first!)).toBeChecked()
+  },
+}
+export const TapThePassageOnIPhone: Story = {
+  args: Passage.args,
+  beforeEach: iPhone,
+  play: async ({ canvasElement, args }) => {
+    const [passage] = textsOf(canvasElement)
+    await expect(getComputedStyle(passage!).display).toBe('block')
+    await userEvent.click(passage!.querySelector('.ayah-text')!)
+    await expect(args.onStep).toHaveBeenCalledTimes(1)
+    await expect((passage as HTMLLabelElement).control).toBeChecked()
+  },
+}
 // specs/recitations/spec.md — what a reader put together.
 const mine: TextBlock[] = [
   { id: 'a', title: 'Pembuka', passage: { surah: 112, from: 1, to: 4 }, titled: true, basmalah: true, repeats: [{ from: 5, to: 6, repeat: 3 }] },

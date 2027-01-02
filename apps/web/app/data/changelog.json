@@ -1,6 +1,13 @@
 {
-  "version": "4.12.0",
+  "version": "4.12.1",
   "entries": [
+    {
+      "version": "4.12.1",
+      "date": "2027-01-02",
+      "changes": [
+        "On an iPhone, tapping repeated words now ticks like the counter does."
+      ]
+    },
     {
       "version": "4.12.0",
       "date": "2027-01-01",

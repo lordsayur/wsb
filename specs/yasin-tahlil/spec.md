@@ -65,8 +65,9 @@ and count each repetition without leaving the text.
 - The pill keeps its size from the first tap to the last and never makes a line taller, so
   counting never moves the page. At the target it is filled, shows a tick, and further taps
   do nothing.
-- Each tap asks for a short vibration, and for a longer one at the target; see
-  [`../tasbih/spec.md`](../tasbih/spec.md) for iPhones, where only the pill can vibrate.
+- Each tap asks for a short vibration, and for a longer one at the target. An iPhone instead
+  ticks, as in [`../tasbih/spec.md`](../tasbih/spec.md), for a tap that counts on the pill or
+  on the words; the tick at the target is the same.
 - From the first count on, the header has **reset all counts**, in the place of the guide
   button, so nothing moves. It asks, then clears this page's counts and stays at the line being
   read. A doa's page has it too. Each page clears only its own counts.

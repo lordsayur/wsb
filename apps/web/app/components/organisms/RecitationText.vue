@@ -6,12 +6,19 @@
         <h3 v-if="nameOf(group[0]!)" dir="auto">{{ nameOf(group[0]!) }}</h3>
         <p v-if="group[0]!.heading" class="which">{{ passageNote(group[0]!.heading, locale, t, !!group[0]!.title) }}</p>
         <p v-if="group[0]!.note" class="for">{{ t(`recitation.${group[0]!.note}`) }}</p>
-        <div :class="{ repeated: isPassage(group), passage: isPassage(group) }" v-on="isPassage(group) ? taps(group[0]!) : {}">
+        <component
+          :is="switched && isPassage(group) ? 'label' : 'div'"
+          :for="switched && isPassage(group) ? switchId(group[0]!) : undefined"
+          :class="{ repeated: isPassage(group), passage: isPassage(group) }"
+          v-on="isPassage(group) ? taps(group[0]!) : {}"
+        >
           <AyahText v-if="group[0]!.basmalah" class="ruled centred" :text="basmalah" />
           <AyahText class="ruled" :class="{ centred: alone(group) }" :script="scriptOf(group)">
             <template v-for="block in group" :key="block.id">
               <!-- Each `data-place` is somewhere the reader can come back to. -->
-              <span
+              <component
+                :is="switched && block.repeat && !isPassage(group) ? 'label' : 'span'"
+                :for="switched && block.repeat && !isPassage(group) ? switchId(block) : undefined"
                 :class="{ repeated: block.repeat && !isPassage(group) }"
                 v-on="block.repeat && !isPassage(group) ? taps(block) : {}"
               >
@@ -26,9 +33,17 @@
                   ><template v-for="(line, i) in linesOf(block.text, scriptOf(group) === 'mixed')" :key="i"
                     ><span :class="{ translation: line.other }">{{ line.text }}</span></template
                   ></span
-                ></span
+                ></component
               ><template v-if="block.repeat && !isPassage(group)"
-                >&nbsp;<InlineTasbih
+                ><input
+                  v-if="switched"
+                  :id="switchId(block)"
+                  v-bind="{ '^switch': '' }"
+                  type="checkbox"
+                  class="visually-hidden"
+                  tabindex="-1"
+                  aria-hidden="true"
+                />&nbsp;<InlineTasbih
                   :target="block.repeat!"
                   :count="countOf(block)"
                   @step="emit('step', block, $event)"
@@ -37,7 +52,16 @@
               {{ ' ' }}
             </template>
           </AyahText>
-        </div>
+        </component>
+        <input
+          v-if="switched && isPassage(group)"
+          :id="switchId(group[0]!)"
+          v-bind="{ '^switch': '' }"
+          type="checkbox"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-hidden="true"
+        />
 
         <p v-for="block in isPassage(group) ? group : []" :key="block.id" class="after">
           <InlineTasbih
@@ -56,12 +80,15 @@
 // specs/yasin-tahlil/spec.md — organism: Arabic text by paragraph, on ruled lines. A
 // repeated sentence has its counter after its last word; a repeated passage below it. A tap
 // on the words counts too; the counter is what a keyboard and a screen reader use.
+// On an iPhone the words are the label of a hidden switch, for its tick; see `ticksBySwitch`.
+import { onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { paragraphs, repeatDone, type RecitationBlock } from '@wsb/core'
 import { QURAN_INDEX } from '@wsb/data/quran/index'
 import { RECITATION_VERSES } from '@wsb/data/recitation/verses'
 import AyahText from '../atoms/AyahText.vue'
 import InlineTasbih from '../molecules/InlineTasbih.vue'
+import { ticksBySwitch } from '~/utils/haptics'
 import { HOLD_MS, SLACK } from '~/utils/press'
 import { passageName, passageNote } from '~/utils/recitation'
 
@@ -104,6 +131,13 @@ const arabic = (value: number) => new Intl.NumberFormat('ar-u-nu-arab').format(v
 
 // --- Tapping the words ---
 
+const switched = ref(false)
+onMounted(() => {
+  switched.value = ticksBySwitch()
+})
+const uid = useId()
+const switchId = ({ id }: RecitationBlock) => `${uid}-${id}`
+
 let pressed = { at: 0, x: 0, y: 0 }
 /** A hold is for selecting text and a moving finger scrolls, so neither counts. */
 const taps = (block: RecitationBlock) => ({
@@ -116,8 +150,9 @@ const taps = (block: RecitationBlock) => ({
   },
   click: (event: MouseEvent) => {
     const moved = Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y)
-    if (event.timeStamp - pressed.at >= HOLD_MS || moved > SLACK) return
-    if (repeatDone(block.repeat!, countOf(block))) return
+    const held = event.timeStamp - pressed.at >= HOLD_MS || moved > SLACK
+    // What does not count must not flip the switch either.
+    if (held || repeatDone(block.repeat!, countOf(block))) return event.preventDefault()
     flash(event.currentTarget as HTMLElement)
     emit('step', block, 1)
   },
@@ -199,6 +234,8 @@ h3,
 }
 /* Room beside the words that takes none from them. */
 .passage {
+  /* A label on an iPhone. */
+  display: block;
   --rule: color-mix(in srgb, var(--accent-text) 28%, transparent);
   margin-block-start: var(--space-2);
   margin-inline: calc(var(--space-3) * -1);

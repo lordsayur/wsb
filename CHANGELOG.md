@@ -3,6 +3,10 @@
 Every version the web app ships, newest first. `pnpm version:bump` writes a new
 entry; the app renders this list at `/changelog`.
 
+## 4.12.1 — 2027-01-02
+
+- On an iPhone, tapping repeated words now ticks like the counter does.
+
 ## 4.12.0 — 2027-01-01
 
 - New: headings in your recitations. They are listed at the top of the page, so you can jump to any of them
